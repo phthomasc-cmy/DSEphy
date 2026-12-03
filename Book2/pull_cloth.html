@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>拉桌布物理遊戲：牛頓第一運動定律（慣性）</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --accent: #e11d48;
+      --accent-dark: #be123c;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      padding: 14px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .levels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .level-btn {
+      flex: 1 1 160px;
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .level-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .level-btn.active {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+
+    .level-btn .lvl-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .level-btn .lvl-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      touch-action: none;
+      cursor: grab;
+      background: #fffcf7;
+    }
+
+    canvas.dragging {
+      cursor: grabbing;
+    }
+
+    .sandbox-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .sandbox-bar.visible {
+      display: flex;
+    }
+
+    .sandbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .demo-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-slow { background: #fef3c7; color: #92400e; }
+    .btn-slow:hover { background: #fde68a; }
+    .btn-med { background: #e0f2fe; color: #075985; }
+    .btn-med:hover { background: #bae6fd; }
+    .btn-fast { background: #dcfce7; color: #166534; }
+    .btn-fast:hover { background: #bbf7d0; }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-idle { background: #f1f5f9; color: #475569; }
+    .badge-static { background: #fee2e2; color: #b91c1c; }
+    .badge-kinetic { background: #dbeafe; color: #1d4ed8; }
+    .badge-win { background: #dcfce7; color: #15803d; }
+    .badge-fail { background: #fee2e2; color: #b91c1c; }
+
+    .feedback-box {
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: #ecfdf5;
+      border: 2px solid #86efac;
+      color: #14532d;
+    }
+
+    .feedback-box.fail {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .science-card {
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #334155;
+    }
+
+    .science-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .formula {
+      display: inline-block;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .grid-explain {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .explain-item {
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-left: 4px solid var(--blue);
+    }
+
+    .explain-item.warn {
+      border-left-color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      header { padding: 12px 14px; }
+      .title-group h1 { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>🎩 拉桌布挑戰：物理慣性實驗</h1>
+        <p>抓住桌布右側邊緣，<strong>向右快速猛拉</strong>，看看餐具能否留在原地！</p>
+      </div>
+      <div class="header-actions">
+        <button id="soundBtn" class="btn-ghost" title="切換音效">🔊 音效開</button>
+        <button id="resetBtn" class="btn-primary">🔄 重新擺放</button>
+      </div>
+    </header>
+
+    <div class="levels" id="levelSelector">
+      <button class="level-btn active" data-level="0">
+        <span class="lvl-title">第 1 關：絲綢瓷碗</span>
+        <span class="lvl-sub">光滑桌布 (μ=0.16)｜入門體驗</span>
+      </button>
+      <button class="level-btn" data-level="1">
+        <span class="lvl-title">第 2 關：晚宴高腳杯</span>
+        <span class="lvl-sub">標準亞麻 (μ=0.22)｜重心高易傾倒</span>
+      </button>
+      <button class="level-btn" data-level="2">
+        <span class="lvl-title">第 3 關：粗糙棉布</span>
+        <span class="lvl-sub">高摩擦力 (μ=0.32)｜考驗極限手速</span>
+      </button>
+      <button class="level-btn" data-level="3">
+        <span class="lvl-title">⚙️ 自由實驗室</span>
+        <span class="lvl-sub">自訂摩擦係數與餐具組合</span>
+      </button>
+    </div>
+
+    <div class="stage-wrapper">
+      <canvas id="gameCanvas" width="900" height="440"></canvas>
+
+      <div class="sandbox-bar" id="sandboxBar">
+        <div class="sandbox-item">
+          <label for="frictionSlider"><strong>桌布粗糙度 (μk)：</strong></label>
+          <input type="range" id="frictionSlider" min="0.08" max="0.45" step="0.02" value="0.22" />
+          <span id="frictionVal">0.22</span>
+        </div>
+        <div class="sandbox-item">
+          <label for="presetSelect"><strong>餐具組合：</strong></label>
+          <select id="presetSelect" style="padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: inherit;">
+            <option value="all">全套餐具 (碗+盤+高腳杯)</option>
+            <option value="bowl">單一瓷碗</option>
+            <option value="wine">高腳酒杯挑戰</option>
+            <option value="pot">重型湯鍋 + 疊盤</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="demo-controls">
+        <span class="demo-label">💡 滑鼠/手指可直接向右拖曳桌布，或點擊自動對比測試：</span>
+        <div class="demo-buttons">
+          <button class="btn-slow" id="autoSlow">🐢 慢速拉 (0.7 m/s)</button>
+          <button class="btn-med" id="autoMed">🚶 中速拉 (2.2 m/s)</button>
+          <button class="btn-fast" id="autoFast">⚡ 極速拉 (6.5 m/s)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <div id="feedbackText"></div>
+      <button class="btn-primary" id="feedbackResetBtn">再試一次</button>
+    </div>
+
+    <div class="telemetry">
+      <div class="metric-card">
+        <span class="metric-label">目前 / 最高拉動速度</span>
+        <span class="metric-value" id="velMetric">0.00 m/s</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">摩擦接觸狀態</span>
+        <span id="frictionState"><span class="badge badge-idle">等待拉動桌布</span></span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">桌布打滑時間 (Δt)</span>
+        <span class="metric-value" id="slipMetric">0.00 s</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">餐具最大位移</span>
+        <span class="metric-value" id="dispMetric">0.0 cm</span>
+      </div>
+    </div>
+
+    <div class="science-card">
+      <h3>📖 物理原理解析：為什麼拉得夠快，餐具就不會動？</h3>
+      <p>
+        根據<strong>牛頓第一運動定律（慣性定律）</strong>：靜止的物體有維持原本靜止狀態的傾向。要改變餐具的運動狀態，必須對它施加「衝量」
+        <span class="formula">J = F × Δt = Δp</span>（摩擦力 × 作用時間 = 動量變化）。
+      </p>
+      <div class="grid-explain">
+        <div class="explain-item warn">
+          <strong>🐢 為什麼拉太慢會失敗？</strong><br />
+          慢慢拉動時，加速度小於最大靜摩擦極限，<strong>靜摩擦力</strong>會把餐具「鎖」在桌布上，餐具會與桌布以相同速度移動，最後直接掉出桌緣摔碎！
+        </div>
+        <div class="explain-item">
+          <strong>⚡ 為什麼拉越快越穩？</strong><br />
+          猛力快拉會瞬間突破靜摩擦，改由大小固定的<strong>動摩擦力</strong>作用。拉得越快，桌布抽出的時間 <span class="formula">Δt</span> 極短，餐具獲得的速度與位移幾乎為零（與 <span class="formula">1/v²</span> 成反比）！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // UI Elements
+      const velMetric = document.getElementById('velMetric');
+      const frictionStateEl = document.getElementById('frictionState');
+      const slipMetric = document.getElementById('slipMetric');
+      const dispMetric = document.getElementById('dispMetric');
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackText = document.getElementById('feedbackText');
+      const sandboxBar = document.getElementById('sandboxBar');
+      const frictionSlider = document.getElementById('frictionSlider');
+      const frictionVal = document.getElementById('frictionVal');
+      const presetSelect = document.getElementById('presetSelect');
+      const soundBtn = document.getElementById('soundBtn');
+
+      // Physics Constants (1 meter = 245 px)
+      const PX_PER_M = 245;
+      const GRAVITY = 9.8 * PX_PER_M; // ~2401 px/s^2
+      const TABLE_LEFT = 85;
+      const TABLE_RIGHT = 585;
+      const TABLE_TOP = 270;
+      const FLOOR_Y = 408;
+
+      const CLOTH_START_LEFT = 105;
+      const CLOTH_TOTAL_LEN = 600; // Covers up to 705 (120px hangs off the 585 right edge)
+      const TABLE_SURFACE_MU = 0.34; // Wood table friction once cloth leaves
+
+      // Audio Synthesizer (Web Audio API)
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playWhoosh(speedNorm) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const duration = Math.max(0.08, 0.25 - speedNorm * 0.12);
+        const bufferSize = ac.sampleRate * duration;
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = ac.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(300 + speedNorm * 900, ac.currentTime);
+        filter.Q.value = 1.5;
+
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.18 * Math.min(1, speedNorm + 0.3), ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        noise.start();
+      }
+
+      function playCrash(isGlass) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        // Impact thud / shatter bursts
+        const count = isGlass ? 5 : 2;
+        for (let c = 0; c < count; c++) {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = isGlass ? 'triangle' : 'sine';
+          const baseFreq = isGlass ? 1600 + Math.random() * 2200 : 180 + Math.random() * 140;
+          osc.frequency.setValueAtTime(baseFreq, now + c * 0.025);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.4, now + c * 0.025 + 0.12);
+          gain.gain.setValueAtTime(0.16, now + c * 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + c * 0.025 + 0.14);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now + c * 0.025);
+          osc.stop(now + c * 0.025 + 0.15);
+        }
+      }
+
+      function playSuccess() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          const t = ac.currentTime + idx * 0.07;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        });
+      }
+
+      // Game State
+      let currentLevel = 0;
+      const levels = [
+        {
+          name: '絲綢瓷碗',
+          clothColor: '#e11d48',
+          clothPattern: 'silk',
+          muK: 0.16,
+          muS: 0.22,
+          items: ['bowl']
+        },
+        {
+          name: '晚宴高腳杯',
+          clothColor: '#b91c1c',
+          clothPattern: 'linen',
+          muK: 0.22,
+          muS: 0.30,
+          items: ['plates', 'wine']
+        },
+        {
+          name: '粗糙棉布',
+          clothColor: '#0f766e',
+          clothPattern: 'cotton',
+          muK: 0.32,
+          muS: 0.42,
+          items: ['pot', 'bowl', 'wine']
+        },
+        {
+          name: '自由實驗室',
+          clothColor: '#4338ca',
+          clothPattern: 'linen',
+          muK: 0.22,
+          muS: 0.30,
+          items: ['bowl', 'plates', 'wine']
+        }
+      ];
+
+      let clothOffset = 0;
+      let prevClothOffset = 0;
+      let clothVel = 0;
+      let maxPullVel = 0;
+      let slipTime = 0;
+      let whooshPlayed = false;
+
+      let dragging = false;
+      let dragStartX = 0;
+      let dragStartOffset = 0;
+      let targetClothOffset = 0;
+      let dragPointerY = TABLE_TOP + 60;
+
+      let autoPull = null; // { speed: number }
+      let gameStatus = 'idle'; // 'idle' | 'playing' | 'won' | 'lost'
+      let statusMessage = '';
+      let failReason = '';
+
+      let items = [];
+      let particles = [];
+      let confetti = [];
+      let lastTime = performance.now();
+      let pulseTime = 0;
+
+      function createItem(type, x) {
+        const defs = {
+          bowl: {
+            type: 'bowl',
+            label: '青花瓷碗',
+            baseW: 56,
+            topW: 78,
+            height: 40,
+            hCm: 20,
+            isGlass: false
+          },
+          plates: {
+            type: 'plates',
+            label: '疊瓷盤',
+            baseW: 68,
+            topW: 92,
+            height: 30,
+            hCm: 16,
+            isGlass: false
+          },
+          pot: {
+            type: 'pot',
+            label: '陶土湯鍋',
+            baseW: 72,
+            topW: 76,
+            height: 54,
+            hCm: 26,
+            isGlass: false
+          },
+          wine: {
+            type: 'wine',
+            label: '高腳紅酒杯',
+            baseW: 28,
+            topW: 36,
+            height: 92,
+            hCm: 64,
+            isGlass: true
+          }
+        };
+        const d = defs[type];
+        return {
+          ...d,
+          startX: x,
+          x: x,
+          y: TABLE_TOP,
+          vx: 0,
+          vy: 0,
+          theta: 0,
+          omega: 0,
+          wineTilt: 0,
+          wineTiltVel: 0,
+          onCloth: true,
+          falling: false,
+          broken: false,
+          tipped: false,
+          frictionMode: 'idle' // 'idle' | 'static' | 'kinetic' | 'table'
+        };
+      }
+
+      function getActiveConfig() {
+        const lvl = levels[currentLevel];
+        if (currentLevel === 3) {
+          const muK = parseFloat(frictionSlider.value);
+          return {
+            ...lvl,
+            muK,
+            muS: Math.min(0.65, muK + 0.08),
+            items:
+              presetSelect.value === 'all'
+                ? ['bowl', 'plates', 'wine']
+                : presetSelect.value === 'bowl'
+                ? ['bowl']
+                : presetSelect.value === 'wine'
+                ? ['wine']
+                : ['pot', 'plates']
+          };
+        }
+        return lvl;
+      }
+
+      function resetGame() {
+        const cfg = getActiveConfig();
+        clothOffset = 0;
+        prevClothOffset = 0;
+        targetClothOffset = 0;
+        clothVel = 0;
+        maxPullVel = 0;
+        slipTime = 0;
+        whooshPlayed = false;
+        dragging = false;
+        autoPull = null;
+        gameStatus = 'idle';
+        statusMessage = '';
+        failReason = '';
+        particles = [];
+        confetti = [];
+
+        // Position items neatly on the table
+        const count = cfg.items.length;
+        const positions =
+          count === 1 ? [330] : count === 2 ? [250, 395] : [215, 330, 440];
+        items = cfg.items.map((type, idx) => createItem(type, positions[idx]));
+
+        canvas.classList.remove('dragging');
+        feedbackBox.classList.remove('show', 'success', 'fail');
+        updateTelemetry();
+      }
+
+      function spawnShards(x, y, isGlass) {
+        const color = isGlass ? 'rgba(186, 230, 253, 0.9)' : '#f8fafc';
+        const wineColor = '#be123c';
+        const count = isGlass ? 22 : 16;
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: x + (Math.random() - 0.5) * 24,
+            y: y - 5 - Math.random() * 15,
+            vx: (Math.random() - 0.5) * 320,
+            vy: -120 - Math.random() * 240,
+            size: 3 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 14,
+            color: isGlass && i % 3 === 0 ? wineColor : color,
+            alpha: 1
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        const colors = ['#e11d48', '#2563eb', '#16a34a', '#f59e0b', '#9333ea'];
+        for (let i = 0; i < 45; i++) {
+          confetti.push({
+            x: 200 + Math.random() * 350,
+            y: 120 + Math.random() * 80,
+            vx: (Math.random() - 0.5) * 380,
+            vy: -180 - Math.random() * 220,
+            size: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 10,
+            color: colors[i % colors.length],
+            life: 2.2
+          });
+        }
+      }
+
+      function showFeedback(won, message) {
+        feedbackBox.className = 'feedback-box show ' + (won ? 'success' : 'fail');
+        feedbackText.innerHTML = message;
+      }
+
+      function stepPhysics(dt) {
+        const cfg = getActiveConfig();
+
+        // Update auto-pull if active
+        if (autoPull) {
+          targetClothOffset += autoPull.speed * dt;
+          if (CLOTH_START_LEFT + targetClothOffset > TABLE_RIGHT + 180) {
+            autoPull = null;
+          }
+        }
+
+        // Sub-stepping for accurate collision & short slip times
+        const subSteps = 12;
+        const subDt = dt / subSteps;
+        const stepTargetDelta = (targetClothOffset - clothOffset) / subSteps;
+
+        let anySlipping = false;
+        let anyStatic = false;
+
+        for (let s = 0; s < subSteps; s++) {
+          const prevOff = clothOffset;
+          clothOffset = Math.max(0, Math.min(820, clothOffset + stepTargetDelta));
+          const instVel = (clothOffset - prevOff) / subDt;
+          // Smooth cloth velocity slightly for numerical stability
+          clothVel = clothVel * 0.35 + instVel * 0.65;
+
+          if (clothVel > maxPullVel) maxPullVel = clothVel;
+          if (clothVel > 700 && !whooshPlayed) {
+            whooshPlayed = true;
+            playWhoosh(Math.min(1, clothVel / 2200));
+          }
+
+          const clothLeft = CLOTH_START_LEFT + clothOffset;
+          const clothRight = clothLeft + CLOTH_TOTAL_LEN;
+
+          let stepSlipping = false;
+
+          for (const item of items) {
+            if (item.broken) continue;
+
+            // Check if off table edge
+            if (!item.falling && item.x > TABLE_RIGHT + item.baseW * 0.25) {
+              item.falling = true;
+              item.onCloth = false;
+              item.frictionMode = 'idle';
+            }
+
+            if (item.falling) {
+              item.vy += GRAVITY * subDt;
+              item.x += item.vx * subDt;
+              item.y += item.vy * subDt;
+              item.omega += 3.2 * subDt;
+              item.theta += item.omega * subDt;
+
+              if (item.y >= FLOOR_Y) {
+                item.y = FLOOR_Y;
+                item.broken = true;
+                spawnShards(item.x, FLOOR_Y, item.isGlass);
+                playCrash(item.isGlass);
+                if (!failReason) {
+                  failReason = 'fall';
+                  statusMessage = `<strong>💥 哎呀！「${item.label}」跟著桌布掉下桌子摔碎了！</strong><br>拉動速度不夠快時，摩擦力把大量動量傳給了餐具。試著再快一點猛拉！`;
+                }
+              }
+              continue;
+            }
+
+            // Still supported by table
+            item.onCloth = item.x + item.baseW * 0.3 > clothLeft && item.x - item.baseW * 0.3 < clothRight;
+
+            let ax = 0;
+
+            if (item.onCloth && !item.tipped) {
+              const relVel = clothVel - item.vx;
+              const lockThreshold = 18; // px/s
+
+              if (Math.abs(relVel) <= lockThreshold && clothVel <= cfg.muS * GRAVITY * 0.18) {
+                // Static friction lock
+                item.vx = clothVel;
+                item.frictionMode = clothVel > 8 ? 'static' : 'idle';
+                if (clothVel > 12) anyStatic = true;
+              } else if (Math.abs(relVel) <= lockThreshold && Math.abs(instVel - item.vx) < cfg.muS * GRAVITY * subDt * 4) {
+                item.vx = clothVel;
+                item.frictionMode = clothVel > 8 ? 'static' : 'idle';
+                if (clothVel > 12) anyStatic = true;
+              } else {
+                // Kinetic friction slipping!
+                const dir = Math.sign(relVel);
+                ax = dir * cfg.muK * GRAVITY;
+                const nextVx = item.vx + ax * subDt;
+
+                // Check if velocity caught up to clothVel during this substep
+                if (dir > 0 && nextVx >= clothVel && clothVel > 0) {
+                  item.vx = clothVel;
+                  item.frictionMode = 'static';
+                  anyStatic = true;
+                } else {
+                  item.vx = nextVx;
+                  item.frictionMode = 'kinetic';
+                  anySlipping = true;
+                  stepSlipping = true;
+                }
+              }
+            } else if (!item.tipped) {
+              // Directly on the wooden table
+              item.frictionMode = Math.abs(item.vx) > 2 ? 'table' : 'idle';
+              if (Math.abs(item.vx) > 1) {
+                const dir = -Math.sign(item.vx);
+                ax = dir * TABLE_SURFACE_MU * GRAVITY;
+                const nextVx = item.vx + ax * subDt;
+                if (Math.sign(nextVx) !== Math.sign(item.vx)) {
+                  item.vx = 0;
+                  ax = 0;
+                } else {
+                  item.vx = nextVx;
+                }
+              } else {
+                item.vx = 0;
+              }
+            }
+
+            item.x += item.vx * subDt;
+
+            // Tipping physics (torque from horizontal acceleration ax)
+            const halfBase = item.baseW / 2;
+            const thetaCrit = Math.atan2(halfBase, item.hCm);
+            const axTipThresh = GRAVITY * (halfBase / item.hCm);
+            const inertiaFactor = item.hCm * item.hCm + halfBase * halfBase;
+
+            if (!item.tipped) {
+              if (ax > axTipThresh) {
+                // Torque tips backward (theta < 0)
+                const alpha = -((ax - axTipThresh) * item.hCm) / inertiaFactor;
+                item.omega += alpha * subDt;
+              } else if (ax < -axTipThresh) {
+                const alpha = ((-ax - axTipThresh) * item.hCm) / inertiaFactor;
+                item.omega += alpha * subDt;
+              } else if (item.theta !== 0 || item.omega !== 0) {
+                // Restoring torque from gravity
+                if (Math.abs(item.theta) < thetaCrit) {
+                  const restoreDir = item.theta < 0 ? 1 : -1;
+                  const restoreMag =
+                    (GRAVITY * halfBase * Math.sin(thetaCrit - Math.abs(item.theta)) * 2.2) /
+                    inertiaFactor;
+                  item.omega += restoreDir * restoreMag * subDt;
+                } else {
+                  // Past tipping point! Gravity pulls it down
+                  const fallDir = item.theta < 0 ? -1 : 1;
+                  item.omega += (fallDir * GRAVITY * item.hCm * 1.4) / inertiaFactor * subDt;
+                }
+              }
+
+              const prevTheta = item.theta;
+              item.theta += item.omega * subDt;
+
+              // Clatter damping if crossing upright 0
+              if (
+                Math.abs(item.theta) < thetaCrit &&
+                ((prevTheta < 0 && item.theta >= 0) || (prevTheta > 0 && item.theta <= 0))
+              ) {
+                if (Math.abs(item.omega) < 0.8) {
+                  item.theta = 0;
+                  item.omega = 0;
+                } else {
+                  item.theta = 0;
+                  item.omega *= -0.35;
+                }
+              }
+
+              // Check if fully tipped onto table
+              if (Math.abs(item.theta) >= Math.PI / 2 - 0.12) {
+                item.tipped = true;
+                item.broken = true;
+                spawnShards(item.x + Math.sign(item.theta) * 28, TABLE_TOP, item.isGlass);
+                playCrash(item.isGlass);
+                if (!failReason) {
+                  failReason = 'tip';
+                  statusMessage = `<strong>🍷 哎呀！「${item.label}」向後傾倒摔破了！</strong><br>高腳杯重心高、底盤窄，當桌布動摩擦力作用時間太長，產生的力矩就會把它推倒。試著拉得更乾脆快速！`;
+                }
+              }
+            }
+
+            // Wine slosh visual spring
+            const targetWineTilt = Math.max(-0.45, Math.min(0.45, -ax / 2400 - item.theta * 0.7));
+            item.wineTiltVel += (targetWineTilt - item.wineTilt) * 140 * subDt;
+            item.wineTiltVel *= Math.exp(-8 * subDt);
+            item.wineTilt += item.wineTiltVel * subDt;
+          }
+
+          if (stepSlipping) {
+            slipTime += subDt;
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += GRAVITY * 0.75 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+          if (p.y > FLOOR_Y) {
+            p.y = FLOOR_Y;
+            p.vy *= -0.3;
+            p.vx *= 0.6;
+          }
+          p.alpha -= dt * 0.7;
+          if (p.alpha <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.vy += 450 * dt;
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vRot * dt;
+          c.life -= dt;
+          if (c.life <= 0) confetti.splice(i, 1);
+        }
+
+        // Evaluate game outcome
+        const clothLeft = CLOTH_START_LEFT + clothOffset;
+        const maxItemX = items.reduce((m, it) => (it.broken ? m : Math.max(m, it.x)), 0);
+        const allCleared = items.every((it) => it.broken || clothLeft > it.x + it.baseW * 0.5);
+        const allSettled = items.every(
+          (it) =>
+            it.broken ||
+            (!it.falling && Math.abs(it.vx) < 2 && Math.abs(it.omega) < 0.05 && Math.abs(it.theta) < 0.05)
+        );
+        const anyBroken = items.some((it) => it.broken);
+        const anyFalling = items.some((it) => it.falling && !it.broken);
+
+        if (gameStatus === 'idle' && clothOffset > 2) {
+          gameStatus = 'playing';
+        }
+
+        if (gameStatus === 'playing') {
+          if (anyBroken && !anyFalling) {
+            // Check if other items are still moving; wait briefly if falling, otherwise show fail
+            const stillMoving = items.some((it) => !it.broken && (it.falling || Math.abs(it.vx) > 25));
+            if (!stillMoving) {
+              gameStatus = 'lost';
+              showFeedback(false, statusMessage);
+            }
+          } else if (allCleared && allSettled && !anyBroken) {
+            gameStatus = 'won';
+            const maxDispCm = getMaxDispCm();
+            playSuccess();
+            spawnConfetti();
+            showFeedback(
+              true,
+              `<strong>🎉 挑戰成功！完美展現牛頓慣性定律！</strong><br>你以最高 <strong>${(maxPullVel / PX_PER_M).toFixed(2)} m/s</strong> 的速度抽出桌布，動摩擦接觸僅 <strong>${slipTime.toFixed(2)} 秒</strong>，餐具最大位移只有 <strong>${maxDispCm.toFixed(1)} cm</strong>，穩穩留在桌上！`
+            );
+          }
+        }
+
+        updateTelemetry(anyStatic, anySlipping);
+      }
+
+      function getMaxDispCm() {
+        let maxPx = 0;
+        for (const it of items) {
+          const d = Math.abs(it.x - it.startX);
+          if (d > maxPx) maxPx = d;
+        }
+        return (maxPx / PX_PER_M) * 100;
+      }
+
+      function updateTelemetry(anyStatic = false, anySlipping = false) {
+        const currentMs = clothVel / PX_PER_M;
+        const maxMs = maxPullVel / PX_PER_M;
+        velMetric.textContent = `${currentMs.toFixed(2)} / ${maxMs.toFixed(2)} m/s`;
+        slipMetric.textContent = `${slipTime.toFixed(2)} s`;
+        dispMetric.textContent = `${getMaxDispCm().toFixed(1)} cm`;
+
+        if (gameStatus === 'won') {
+          frictionStateEl.innerHTML = `<span class="badge badge-win">✅ 慣性成功！</span>`;
+        } else if (gameStatus === 'lost') {
+          frictionStateEl.innerHTML = `<span class="badge badge-fail">💥 挑戰失敗</span>`;
+        } else if (anySlipping) {
+          frictionStateEl.innerHTML = `<span class="badge badge-kinetic">💨 動摩擦（桌布打滑中!）</span>`;
+        } else if (anyStatic) {
+          frictionStateEl.innerHTML = `<span class="badge badge-static">🔒 靜摩擦（餐具跟著動!）</span>`;
+        } else if (clothOffset > 5) {
+          frictionStateEl.innerHTML = `<span class="badge badge-idle">桌布移動中</span>`;
+        } else {
+          frictionStateEl.innerHTML = `<span class="badge badge-idle">等待拉動桌布</span>`;
+        }
+      }
+
+      // Drawing helpers
+      function drawScene() {
+        const W = canvas.width;
+        const H = canvas.height;
+        const cfg = getActiveConfig();
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Background wall & floor
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+        wallGrad.addColorStop(0, '#fef9ef');
+        wallGrad.addColorStop(1, '#f3ebd9');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, W, FLOOR_Y);
+
+        // Subtle window light beam
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(140, 0);
+        ctx.lineTo(390, 0);
+        ctx.lineTo(540, FLOOR_Y);
+        ctx.lineTo(240, FLOOR_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Floor
+        ctx.fillStyle = '#d6c7b2';
+        ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+        ctx.strokeStyle = '#bfa98e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, FLOOR_Y);
+        ctx.lineTo(W, FLOOR_Y);
+        ctx.stroke();
+
+        // Wooden Table
+        drawTable();
+
+        // Ghost outlines of starting positions
+        for (const item of items) {
+          if (Math.abs(item.x - item.startX) > 4 || item.broken) {
+            ctx.save();
+            ctx.translate(item.startX, TABLE_TOP);
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(-item.baseW / 2, -item.height, item.baseW, item.height);
+            ctx.restore();
+          }
+        }
+
+        // Tablecloth
+        drawTablecloth(cfg);
+
+        // Items
+        for (const item of items) {
+          if (!item.broken) {
+            drawItem(item);
+          }
+        }
+
+        // Particles & Confetti
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(-p.size, -p.size * 0.5);
+          ctx.lineTo(p.size, 0);
+          ctx.lineTo(0, p.size);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const c of confetti) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65);
+          ctx.restore();
+        }
+
+        // On-canvas Level Badge
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.78)';
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        ctx.fillText(`關卡：${cfg.name}  |  動摩擦係數 μk = ${cfg.muK.toFixed(2)}`, 22, 30);
+        ctx.restore();
+      }
+
+      function drawTable() {
+        const tableW = TABLE_RIGHT - TABLE_LEFT;
+        // Legs
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(TABLE_LEFT + 28, TABLE_TOP + 20, 22, FLOOR_Y - (TABLE_TOP + 20));
+        ctx.fillRect(TABLE_RIGHT - 50, TABLE_TOP + 20, 22, FLOOR_Y - (TABLE_TOP + 20));
+
+        // Leg shadows
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(TABLE_LEFT + 28, TABLE_TOP + 20, 22, 12);
+        ctx.fillRect(TABLE_RIGHT - 50, TABLE_TOP + 20, 22, 12);
+
+        // Apron
+        ctx.fillStyle = '#6f472b';
+        ctx.fillRect(TABLE_LEFT + 24, TABLE_TOP + 16, tableW - 48, 16);
+
+        // Tabletop
+        const topGrad = ctx.createLinearGradient(0, TABLE_TOP, 0, TABLE_TOP + 22);
+        topGrad.addColorStop(0, '#9c6644');
+        topGrad.addColorStop(1, '#7f5539');
+        ctx.fillStyle = topGrad;
+        ctx.beginPath();
+        ctx.roundRect(TABLE_LEFT, TABLE_TOP, tableW, 22, 5);
+        ctx.fill();
+
+        // Top highlight
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(TABLE_LEFT + 4, TABLE_TOP + 2);
+        ctx.lineTo(TABLE_RIGHT - 4, TABLE_TOP + 2);
+        ctx.stroke();
+      }
+
+      function getClothHandlePos() {
+        const clothLeft = CLOTH_START_LEFT + clothOffset;
+        const clothRight = clothLeft + CLOTH_TOTAL_LEN;
+        if (clothRight <= TABLE_RIGHT) {
+          return { x: clothRight, y: TABLE_TOP - 2, hanging: false };
+        }
+        const hangLen = clothRight - TABLE_RIGHT;
+        if (dragging || clothVel > 80 || autoPull) {
+          // Pulled taut toward right!
+          const pullAngle = dragging ? Math.max(-0.25, Math.min(0.45, (dragPointerY - TABLE_TOP) / 260)) : 0.08;
+          return {
+            x: TABLE_RIGHT + Math.cos(pullAngle) * hangLen,
+            y: TABLE_TOP - 2 + Math.sin(pullAngle) * hangLen,
+            hanging: true
+          };
+        } else {
+          // Droops down over edge
+          return {
+            x: TABLE_RIGHT + 14,
+            y: TABLE_TOP + Math.min(130, hangLen),
+            hanging: true
+          };
+        }
+      }
+
+      function drawTablecloth(cfg) {
+        const clothLeft = CLOTH_START_LEFT + clothOffset;
+        const clothRight = clothLeft + CLOTH_TOTAL_LEN;
+        const handle = getClothHandlePos();
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Shadow under cloth on table
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        const flatEnd = Math.min(TABLE_RIGHT, clothRight);
+        if (clothLeft < TABLE_RIGHT) {
+          ctx.moveTo(clothLeft, TABLE_TOP + 1);
+          ctx.lineTo(flatEnd, TABLE_TOP + 1);
+          ctx.stroke();
+        }
+
+        // Main cloth ribbon
+        ctx.strokeStyle = cfg.clothColor;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        if (clothLeft < TABLE_RIGHT) {
+          ctx.moveTo(clothLeft, TABLE_TOP - 3);
+          ctx.lineTo(flatEnd, TABLE_TOP - 3);
+          if (clothRight > TABLE_RIGHT) {
+            ctx.quadraticCurveTo(TABLE_RIGHT + 10, TABLE_TOP - 3, handle.x, handle.y);
+          }
+        } else {
+          // Completely off the table!
+          ctx.moveTo(clothLeft, TABLE_TOP - 3);
+          ctx.lineTo(handle.x, handle.y);
+        }
+        ctx.stroke();
+
+        // Decorative cloth stripe / texture
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        if (cfg.clothPattern === 'cotton') {
+          ctx.setLineDash([6, 6]);
+        } else if (cfg.clothPattern === 'linen') {
+          ctx.setLineDash([12, 5]);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Left hem fold
+        ctx.fillStyle = cfg.clothColor;
+        ctx.beginPath();
+        ctx.arc(clothLeft, TABLE_TOP - 3, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Grab Handle & Callout
+        if (gameStatus === 'idle' || dragging) {
+          const pulse = 1 + Math.sin(pulseTime * 5) * 0.12;
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.16)';
+          ctx.beginPath();
+          ctx.arc(handle.x, handle.y, 20 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = cfg.clothColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(handle.x, handle.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (gameStatus === 'idle' && !dragging) {
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+          ctx.fillText('👈 抓住這裡向右快拉！', handle.x + 18, handle.y + 5);
+        }
+
+        // Speed motion lines when pulling fast
+        if (clothVel > 900) {
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 3; i++) {
+            const ly = handle.y - 12 + i * 12;
+            ctx.beginPath();
+            ctx.moveTo(handle.x - 20 - i * 12, ly);
+            ctx.lineTo(handle.x - 65 - i * 20, ly);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawItem(item) {
+        ctx.save();
+        // Pivot around base center (with slight corner shift when tipping)
+        const pivotX = item.theta < 0 ? -item.baseW / 2 : item.theta > 0 ? item.baseW / 2 : 0;
+        ctx.translate(item.x + pivotX, item.y - 4);
+        ctx.rotate(item.theta);
+        ctx.translate(-pivotX, 0);
+
+        // Contact shadow
+        if (!item.falling) {
+          ctx.fillStyle = 'rgba(0,0,0,0.14)';
+          ctx.beginPath();
+          ctx.ellipse(0, 1, item.baseW * 0.55, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (item.type === 'bowl') {
+          // Ceramic Bowl
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-item.topW / 2, -item.height);
+          ctx.quadraticCurveTo(-item.topW * 0.48, -6, -item.baseW / 2, 0);
+          ctx.lineTo(item.baseW / 2, 0);
+          ctx.quadraticCurveTo(item.topW * 0.48, -6, item.topW / 2, -item.height);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Blue rim & wave stripe
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-item.topW / 2 + 2, -item.height + 5);
+          ctx.lineTo(item.topW / 2 - 2, -item.height + 5);
+          ctx.stroke();
+
+          ctx.fillStyle = '#3b82f6';
+          ctx.beginPath();
+          ctx.arc(0, -item.height * 0.52, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.type === 'plates') {
+          // Stack of 3 plates
+          for (let i = 0; i < 3; i++) {
+            const py = -i * 9;
+            ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f1f5f9';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-item.topW / 2, py - 9);
+            ctx.lineTo(-item.baseW / 2, py);
+            ctx.lineTo(item.baseW / 2, py);
+            ctx.lineTo(item.topW / 2, py - 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (item.type === 'pot') {
+          // Ceramic Soup Pot
+          ctx.fillStyle = '#ea580c';
+          ctx.strokeStyle = '#9a3412';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-item.baseW / 2, -item.height + 10, item.baseW, item.height - 10, [4, 4, 12, 12]);
+          ctx.fill();
+          ctx.stroke();
+
+          // Lid
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          ctx.roundRect(-item.baseW / 2 - 3, -item.height + 4, item.baseW + 6, 8, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Knob
+          ctx.fillStyle = '#431407';
+          ctx.beginPath();
+          ctx.arc(0, -item.height + 1, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.type === 'wine') {
+          // Base
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-item.baseW / 2, 0);
+          ctx.lineTo(item.baseW / 2, 0);
+          ctx.lineTo(3, -5);
+          ctx.lineTo(-3, -5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Stem
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, -4);
+          ctx.lineTo(0, -46);
+          ctx.stroke();
+
+          // Glass Cup Outline & Clip for Red Wine
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(-17, -item.height);
+          ctx.quadraticCurveTo(-20, -52, 0, -46);
+          ctx.quadraticCurveTo(20, -52, 17, -item.height);
+          ctx.closePath();
+
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+          ctx.fill();
+
+          ctx.save();
+          ctx.clip();
+          // Red wine inside (sloshes!)
+          ctx.translate(0, -64);
+          ctx.rotate(item.wineTilt);
+          ctx.fillStyle = 'rgba(190, 18, 60, 0.85)';
+          ctx.fillRect(-35, 0, 70, 45);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.7)';
+          ctx.fillRect(-35, -2, 70, 3);
+          ctx.restore();
+
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Friction indicator tag on item while moving
+        if (item.frictionMode === 'static') {
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('靜摩擦拖著走!', 0, -item.height - 10);
+        } else if (item.frictionMode === 'kinetic') {
+          ctx.fillStyle = '#2563eb';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('打滑中!', 0, -item.height - 10);
+        }
+
+        ctx.restore();
+      }
+
+      // Pointer Events for Dragging
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        const pos = getCanvasCoords(e);
+        const handle = getClothHandlePos();
+        const dist = Math.hypot(pos.x - handle.x, pos.y - handle.y);
+
+        // Allow grabbing handle or anywhere on the right hanging end of cloth
+        const onRightCloth = pos.x > TABLE_RIGHT - 40 && pos.y > TABLE_TOP - 45 && pos.y < TABLE_TOP + 160;
+        if ((dist < 55 || onRightCloth) && !autoPull && gameStatus !== 'won' && gameStatus !== 'lost') {
+          dragging = true;
+          dragStartX = pos.x;
+          dragStartOffset = clothOffset;
+          dragPointerY = pos.y;
+          canvas.classList.add('dragging');
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const pos = getCanvasCoords(e);
+        dragPointerY = pos.y;
+        const dx = pos.x - dragStartX;
+        targetClothOffset = Math.max(0, dragStartOffset + dx);
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (dragging) {
+          dragging = false;
+          canvas.classList.remove('dragging');
+        }
+      });
+
+      window.addEventListener('pointercancel', () => {
+        dragging = false;
+        canvas.classList.remove('dragging');
+      });
+
+      // UI Button Listeners
+      document.getElementById('resetBtn').addEventListener('click', resetGame);
+      document.getElementById('feedbackResetBtn').addEventListener('click', resetGame);
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊 音效開' : '🔇 音效關';
+      });
+
+      document.querySelectorAll('.level-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.level-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentLevel = parseInt(btn.dataset.level, 10);
+          sandboxBar.classList.toggle('visible', currentLevel === 3);
+          resetGame();
+        });
+      });
+
+      frictionSlider.addEventListener('input', () => {
+        frictionVal.textContent = parseFloat(frictionSlider.value).toFixed(2);
+        resetGame();
+      });
+
+      presetSelect.addEventListener('change', resetGame);
+
+      function startAutoPull(speedMs) {
+        ensureAudio();
+        resetGame();
+        autoPull = { speed: speedMs * PX_PER_M };
+      }
+
+      document.getElementById('autoSlow').addEventListener('click', () => startAutoPull(0.7));
+      document.getElementById('autoMed').addEventListener('click', () => startAutoPull(2.2));
+      document.getElementById('autoFast').addEventListener('click', () => startAutoPull(6.5));
+
+      // Main Game Loop
+      function loop(now) {
+        const dt = Math.min(0.035, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        pulseTime += dt;
+
+        stepPhysics(dt);
+        drawScene();
+
+        requestAnimationFrame(loop);
+      }
+
+      resetGame();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Striking out a coin｜鋼尺擊幣慣性實驗</title>
+  <style>
+    :root {
+      --bg: #eef4f7;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --border: #dbeafe;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      padding: 14px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--blue-dark);
+    }
+
+    .levels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .level-btn {
+      flex: 1 1 180px;
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid #e2e8f0;
+      padding: 10px 12px;
+      text-align: left;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .level-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .level-btn.active {
+      border-color: var(--blue);
+      background: #f0f9ff;
+    }
+
+    .level-btn .lvl-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .level-btn .lvl-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .stage-wrapper {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      touch-action: none;
+      cursor: grab;
+      background: #f8fafc;
+    }
+
+    canvas.dragging {
+      cursor: grabbing;
+    }
+
+    .sandbox-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+    }
+
+    .sandbox-bar.visible {
+      display: flex;
+    }
+
+    .sandbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .demo-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-slow { background: #fef3c7; color: #92400e; }
+    .btn-slow:hover { background: #fde68a; }
+    .btn-med { background: #fee2e2; color: #991b1b; }
+    .btn-med:hover { background: #fecaca; }
+    .btn-fast { background: #dcfce7; color: #166534; }
+    .btn-fast:hover { background: #bbf7d0; }
+
+    .feedback-box {
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: #ecfdf5;
+      border: 2px solid #86efac;
+      color: #14532d;
+    }
+
+    .feedback-box.fail {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.18rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-idle { background: #f1f5f9; color: #475569; }
+    .badge-static { background: #fef3c7; color: #b45309; }
+    .badge-kinetic { background: #dbeafe; color: #1d4ed8; }
+    .badge-win { background: #dcfce7; color: #15803d; }
+    .badge-fail { background: #fee2e2; color: #b91c1c; }
+
+    .science-card {
+      background: #e0f2fe;
+      border-left: 5px solid var(--blue);
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #0f172a;
+    }
+
+    .science-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .grid-explain {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .explain-item {
+      background: rgba(255, 255, 255, 0.82);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    .formula {
+      display: inline-block;
+      background: rgba(2, 132, 199, 0.12);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      header { padding: 12px 14px; }
+      .title-group h1 { font-size: 1.12rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1 id="uiTitle">🪙 鋼尺擊幣實驗（Striking out a coin）</h1>
+        <p id="uiSubtitle">抓住右側鋼尺，<strong>向左快速猛擊最底層的硬幣</strong>，觀察上方硬幣的慣性表現！</p>
+      </div>
+      <div class="header-actions">
+        <button id="langBtn" class="btn-ghost">🌐 EN / 中文</button>
+        <button id="soundBtn" class="btn-ghost">🔊 音效開</button>
+        <button id="resetBtn" class="btn-primary">🔄 重設硬幣</button>
+      </div>
+    </header>
+
+    <div class="levels" id="levelSelector">
+      <button class="level-btn active" data-level="0">
+        <span class="lvl-title" id="lvl0Title">第 1 關：經典 5 枚硬幣</span>
+        <span class="lvl-sub" id="lvl0Sub">課本標準實驗｜練習快速擊打底層硬幣</span>
+      </button>
+      <button class="level-btn" data-level="1">
+        <span class="lvl-title" id="lvl1Title">第 2 關：8 枚硬幣高塔</span>
+        <span class="lvl-sub" id="lvl1Sub">較高硬幣塔｜觀察整體慣性垂直落下</span>
+      </button>
+      <button class="level-btn" data-level="2">
+        <span class="lvl-title" id="lvl2Title">第 3 關：達摩落連擊</span>
+        <span class="lvl-sub" id="lvl2Sub">連續敲出底部 4 枚硬幣，最後剩 1 枚不倒！</span>
+      </button>
+      <button class="level-btn" data-level="3">
+        <span class="lvl-title" id="lvl3Title">⚙️ 自由實驗室</span>
+        <span class="lvl-sub" id="lvl3Sub">自訂硬幣數量與摩擦係數 μ</span>
+      </button>
+    </div>
+
+    <div class="stage-wrapper">
+      <canvas id="gameCanvas" width="900" height="430"></canvas>
+
+      <div class="sandbox-bar" id="sandboxBar">
+        <div class="sandbox-item">
+          <label for="coinCountSlider"><strong id="lblCoinCount">硬幣數量：</strong></label>
+          <input type="range" id="coinCountSlider" min="3" max="10" step="1" value="6" />
+          <span id="coinCountVal">6</span>
+        </div>
+        <div class="sandbox-item">
+          <label for="muSlider"><strong id="lblMu">硬幣間動摩擦 (μk)：</strong></label>
+          <input type="range" id="muSlider" min="0.08" max="0.45" step="0.02" value="0.22" />
+          <span id="muVal">0.22</span>
+        </div>
+      </div>
+
+      <div class="demo-controls">
+        <span class="demo-label" id="lblDemo">💡 可直接拖曳鋼尺向左猛擊，或用按鈕做速度對比：</span>
+        <div class="demo-buttons">
+          <button class="btn-slow" id="autoSlow">🐢 慢推 (0.6 m/s)</button>
+          <button class="btn-med" id="autoMed">🚶 中速擊 (1.7 m/s)</button>
+          <button class="btn-fast" id="autoFast">⚡ 快速猛擊 (5.5 m/s)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <div id="feedbackText"></div>
+      <button class="btn-primary" id="feedbackResetBtn">再試一次</button>
+    </div>
+
+    <div class="telemetry">
+      <div class="metric-card">
+        <span class="metric-label" id="lblVel">鋼尺撞擊速度</span>
+        <span class="metric-value" id="velMetric">0.00 m/s</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label" id="lblState">實驗狀態</span>
+        <span id="stateBadge"><span class="badge badge-idle">等待擊打</span></span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label" id="lblSlip">底部滑出接觸時間 (Δt)</span>
+        <span class="metric-value" id="slipMetric">0.000 s</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label" id="lblDisp">上方硬幣水平偏移</span>
+        <span class="metric-value" id="dispMetric">0.0 mm</span>
+      </div>
+    </div>
+
+    <div class="science-card" id="scienceCard"></div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // DOM elements
+      const velMetric = document.getElementById('velMetric');
+      const stateBadge = document.getElementById('stateBadge');
+      const slipMetric = document.getElementById('slipMetric');
+      const dispMetric = document.getElementById('dispMetric');
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackText = document.getElementById('feedbackText');
+      const sandboxBar = document.getElementById('sandboxBar');
+      const coinCountSlider = document.getElementById('coinCountSlider');
+      const coinCountVal = document.getElementById('coinCountVal');
+      const muSlider = document.getElementById('muSlider');
+      const muVal = document.getElementById('muVal');
+      const soundBtn = document.getElementById('soundBtn');
+      const langBtn = document.getElementById('langBtn');
+      const scienceCard = document.getElementById('scienceCard');
+
+      // Language dictionary
+      let lang = 'zh';
+      const T = {
+        zh: {
+          title: '🪙 鋼尺擊幣實驗（Striking out a coin）',
+          subtitle: '抓住右側鋼尺，<strong>向左快速猛擊最底層的硬幣</strong>，觀察上方硬幣的慣性表現！',
+          soundOn: '🔊 音效開',
+          soundOff: '🔇 音效關',
+          reset: '🔄 重設硬幣',
+          retry: '再試一次',
+          lvl: [
+            ['第 1 關：經典 5 枚硬幣', '課本標準實驗｜練習快速擊打底層硬幣'],
+            ['第 2 關：8 枚硬幣高塔', '較高硬幣塔｜觀察整體慣性垂直落下'],
+            ['第 3 關：達摩落連擊', '連續敲出底部 4 枚硬幣，最後剩 1 枚不倒！'],
+            ['⚙️ 自由實驗室', '自訂硬幣數量與摩擦係數 μ']
+          ],
+          coinCount: '硬幣數量：',
+          mu: '硬幣間動摩擦 (μk)：',
+          demo: '💡 可直接拖曳鋼尺向左猛擊，或用按鈕做速度對比：',
+          slow: '🐢 慢推 (0.6 m/s)',
+          med: '🚶 中速擊 (1.7 m/s)',
+          fast: '⚡ 快速猛擊 (5.5 m/s)',
+          velLbl: '鋼尺撞擊速度',
+          stateLbl: '實驗狀態',
+          slipLbl: '底部滑出接觸時間 (Δt)',
+          dispLbl: '上方硬幣水平偏移',
+          wait: '等待擊打',
+          pushingSlow: '🐢 慢推中（靜摩擦帶動整疊！）',
+          slipping: '💨 底幣高速滑出中！',
+          dropping: '⬇️ 上方硬幣垂直落下！',
+          wonBadge: '✅ 慣性成功！',
+          failBadge: '💥 疊幣倒塌 / 移位',
+          comboNext: '🔥 漂亮！準備敲下一枚！',
+          canvasHint: '◀️ 抓住鋼尺向左猛擊！',
+          canvasCombo: (n, total) => `連擊進度：已擊出 ${n} / ${total} 枚`,
+          canvasRuleTag: '鋼尺 (Steel rule)',
+          winMsg: (v, dt, mm) =>
+            `<strong>🎉 挑戰成功！上方硬幣因「慣性」留在原地並垂直落下！</strong><br>鋼尺以 <strong>${v} m/s</strong> 擊出底層硬幣，接觸時間僅 <strong>${dt} 秒</strong>，上方硬幣水平偏移僅 <strong>${mm} mm</strong>！`,
+          winComboMsg: (total) =>
+            `<strong>🏆 達摩落全破！連續 ${total} 次完美展現慣性定律！</strong><br>每一次快速撞擊都在極短時間內帶走底層硬幣，上方硬幣幾乎沒有獲得水平動量！`,
+          failSlow:
+            '<strong>🐢 推得太慢了！整疊硬幣被一起推走（或帶倒）！</strong><br>慢慢施力時，硬幣間的<strong>靜摩擦力</strong>將力量傳給上方硬幣，使整疊一起水平移動。請加快揮擊速度！',
+          failMed:
+            '<strong>💥 撞擊不夠快！上方硬幣被動摩擦力帶偏而倒塌！</strong><br>雖然突破了靜摩擦，但底幣滑出花太久時間，上方硬幣獲得過多水平動量與傾倒力矩。試著再快一點猛擊！',
+          science: `
+            <h3>📖 課本實驗原理解析（Inertia — Striking out a coin）</h3>
+            <p>
+              當鋼尺<strong>猛力快擊</strong>最底層硬幣時，底層硬幣獲得極大加速度並迅速飛出；上方的硬幣原本處於靜止狀態，
+              根據<strong>牛頓第一運動定律（慣性）</strong>，它們有保持靜止的傾向。由於撞擊與滑出的接觸時間 <span class="formula">Δt</span> 極短，
+              摩擦力傳遞給上方硬幣的衝量 <span class="formula">J = F × Δt</span> 微乎其微，因此上方硬幣幾乎沒有水平移動，最後僅受重力作用<strong>垂直落回桌面</strong>。
+            </p>
+            <div class="grid-explain">
+              <div class="explain-item">
+                <strong>1️⃣ 為什麼不能慢慢推？</strong><br>
+                推得太慢時，加速度小於靜摩擦極限，<strong>靜摩擦力</strong>會讓所有硬幣「黏」在一起跟著水平移動。
+              </div>
+              <div class="explain-item">
+                <strong>2️⃣ 為什麼越快越不會倒？</strong><br>
+                底部硬幣滑出時間 <span class="formula">Δt ∝ 1/v</span>，上方硬幣偏移量更與 <span class="formula">1/v²</span> 成反比，速度翻倍，偏移量縮成四分之一！
+              </div>
+            </div>
+          `
+        },
+        en: {
+          title: '🪙 Striking out a coin (Inertia Experiment)',
+          subtitle: 'Grab the steel rule on the right and <strong>strike the bottom coin sharply to the left</strong>!',
+          soundOn: '🔊 Sound On',
+          soundOff: '🔇 Sound Off',
+          reset: '🔄 Reset Coins',
+          retry: 'Try Again',
+          lvl: [
+            ['Level 1: Classic 5-Coin Stack', 'Standard textbook setup｜Strike the bottom coin cleanly'],
+            ['Level 2: 8-Coin Tower', 'Taller stack｜Watch all upper coins drop vertically'],
+            ['Level 3: Combo Knock-out', 'Strike out 4 bottom coins in a row without toppling!'],
+            ['⚙️ Sandbox Lab', 'Customize coin count & kinetic friction μ']
+          ],
+          coinCount: 'Coins:',
+          mu: 'Coin Friction (μk):',
+          demo: '💡 Flick the steel rule left manually, or compare preset strike speeds:',
+          slow: '🐢 Slow Push (0.6 m/s)',
+          med: '🚶 Medium Hit (1.7 m/s)',
+          fast: '⚡ Fast Strike (5.5 m/s)',
+          velLbl: 'Strike Speed',
+          stateLbl: 'Experiment Status',
+          slipLbl: 'Bottom Coin Slip Time (Δt)',
+          dispLbl: 'Upper Stack Shift',
+          wait: 'Ready to strike',
+          pushingSlow: '🐢 Pushing slowly (static friction locks stack!)',
+          slipping: '💨 Bottom coin slipping out fast!',
+          dropping: '⬇️ Upper coins dropping vertically!',
+          wonBadge: '✅ Inertia Success!',
+          failBadge: '💥 Stack Toppled / Shifted',
+          comboNext: '🔥 Nice hit! Strike the new bottom coin!',
+          canvasHint: '◀️ Flick the steel rule left fast!',
+          canvasCombo: (n, total) => `Combo Progress: ${n} / ${total} knocked out`,
+          canvasRuleTag: 'Steel rule',
+          winMsg: (v, dt, mm) =>
+            `<strong>🎉 Success! The upper coins stayed in place due to inertia and dropped straight down!</strong><br>Strike speed: <strong>${v} m/s</strong>, slip time: <strong>${dt} s</strong>, horizontal shift: only <strong>${mm} mm</strong>!`,
+          winComboMsg: (total) =>
+            `<strong>🏆 Combo Cleared! ${total} consecutive clean strikes!</strong><br>Each rapid impact removed the bottom coin in a tiny Δt, leaving the remaining stack nearly motionless horizontally!`,
+          failSlow:
+            '<strong>🐢 Too slow! The whole stack moved together!</strong><br>When pushed slowly, <strong>static friction</strong> between coins drags the upper coins along with the bottom one. Strike sharply!',
+          failMed:
+            '<strong>💥 Not fast enough! Kinetic friction dragged & toppled the stack!</strong><br>The bottom coin took too long to clear, transferring too much horizontal momentum and torque to the upper coins. Try a faster flick!',
+          science: `
+            <h3>📖 Physics Explanation: Newton's First Law (Inertia)</h3>
+            <p>
+              When the steel rule <strong>strikes the bottom coin sharply</strong>, it shoots out rapidly. The upper coins are initially at rest,
+              and by <strong>inertia</strong>, they tend to remain at rest. Because the slip time <span class="formula">Δt</span> is tiny,
+              the horizontal impulse <span class="formula">J = F × Δt</span> transferred by friction is negligible—so the upper stack barely moves sideways and <strong>falls straight down</strong> under gravity.
+            </p>
+            <div class="grid-explain">
+              <div class="explain-item">
+                <strong>1️⃣ Why does a slow push fail?</strong><br>
+                At low acceleration, <strong>static friction</strong> locks the coins together, dragging the entire stack across the table.
+              </div>
+              <div class="explain-item">
+                <strong>2️⃣ Why does higher speed help?</strong><br>
+                Slip time scales as <span class="formula">Δt ∝ 1/v</span>, and horizontal drift scales as <span class="formula">1/v²</span>—doubling speed cuts drift to one quarter!
+              </div>
+            </div>
+          `
+        }
+      };
+
+      // Physics & Geometry Constants
+      const PX_PER_M = 280; // 1m = 280px (visual scale for clear slow-motion drop)
+      const GRAVITY = 2400; // px/s^2
+      const TABLE_TOP = 315;
+      const TABLE_LEFT = 45;
+      const TABLE_RIGHT = 855;
+      const FLOOR_Y = 412;
+
+      const STACK_X = 290;
+      const COIN_W = 86;
+      const COIN_H = 16;
+
+      const RULER_REST_X = 510; // Left tip of steel ruler
+      const RULER_LEN = 310;
+      const RULER_H = 7;
+
+      // Audio Synthesizer
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playClink(strength = 1) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [2400, 3950].forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = i === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq + Math.random() * 180, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.09);
+          gain.gain.setValueAtTime(0.14 * strength, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        });
+      }
+
+      function playDropClack() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.07);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      function playScatter() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => playClink(0.65), i * 55);
+        }
+      }
+
+      function playSuccess() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          const t = ac.currentTime + idx * 0.065;
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.26);
+        });
+      }
+
+      // Game State
+      let currentLevel = 0;
+      let coins = []; // Active stack coins (index 0 = bottom)
+      let flyingCoins = []; // Coins knocked out & sliding away
+      let sparks = [];
+      let confetti = [];
+
+      let rulerX = RULER_REST_X;
+      let targetRulerX = RULER_REST_X;
+      let rulerVel = 0;
+      let impactVel = 0;
+      let slipTime = 0;
+      let struckBottom = false;
+      let dragging = false;
+      let dragStartMouseX = 0;
+      let dragStartRulerX = RULER_REST_X;
+      let pointerHist = []; // [{x, t}] for accurate flick velocity
+
+      let autoAnim = null; // { speedPx: number, mode: 'slow'|'med'|'fast', pushedDist: number }
+      let gameStatus = 'idle'; // 'idle' | 'striking' | 'settling' | 'won' | 'lost'
+      let failType = ''; // 'slow' | 'med'
+      let comboKnocked = 0;
+      let comboTarget = 4;
+      let comboBannerTimer = 0;
+
+      let lastTime = performance.now();
+      let pulseTime = 0;
+
+      function getConfig() {
+        if (currentLevel === 0) return { count: 5, muK: 0.22, muS: 0.30, isCombo: false };
+        if (currentLevel === 1) return { count: 8, muK: 0.22, muS: 0.30, isCombo: false };
+        if (currentLevel === 2) return { count: 5, muK: 0.22, muS: 0.30, isCombo: true };
+        const count = parseInt(coinCountSlider.value, 10);
+        const muK = parseFloat(muSlider.value);
+        return { count, muK, muS: Math.min(0.6, muK + 0.08), isCombo: false };
+      }
+
+      function applyLanguage() {
+        const t = T[lang];
+        document.getElementById('uiTitle').textContent = t.title;
+        document.getElementById('uiSubtitle').innerHTML = t.subtitle;
+        soundBtn.textContent = soundEnabled ? t.soundOn : t.soundOff;
+        document.getElementById('resetBtn').textContent = t.reset;
+        document.getElementById('feedbackResetBtn').textContent = t.retry;
+
+        for (let i = 0; i < 4; i++) {
+          document.getElementById(`lvl${i}Title`).textContent = t.lvl[i][0];
+          document.getElementById(`lvl${i}Sub`).textContent = t.lvl[i][1];
+        }
+
+        document.getElementById('lblCoinCount').textContent = t.coinCount;
+        document.getElementById('lblMu').textContent = t.mu;
+        document.getElementById('lblDemo').textContent = t.demo;
+        document.getElementById('autoSlow').textContent = t.slow;
+        document.getElementById('autoMed').textContent = t.med;
+        document.getElementById('autoFast').textContent = t.fast;
+
+        document.getElementById('lblVel').textContent = t.velLbl;
+        document.getElementById('lblState').textContent = t.stateLbl;
+        document.getElementById('lblSlip').textContent = t.slipLbl;
+        document.getElementById('lblDisp').textContent = t.dispLbl;
+
+        scienceCard.innerHTML = t.science;
+        updateTelemetry();
+      }
+
+      function buildStack(count) {
+        coins = [];
+        for (let i = 0; i < count; i++) {
+          coins.push({
+            id: i,
+            x: STACK_X,
+            startX: STACK_X,
+            y: TABLE_TOP - i * COIN_H, // bottom edge of coin
+            vx: 0,
+            vy: 0,
+            theta: 0,
+            omega: 0,
+            isBottom: i === 0,
+            scattered: false,
+            shade: i % 2 === 0 ? 'gold' : 'brass'
+          });
+        }
+      }
+
+      function resetGame() {
+        const cfg = getConfig();
+        buildStack(cfg.count);
+        flyingCoins = [];
+        sparks = [];
+        confetti = [];
+
+        rulerX = RULER_REST_X;
+        targetRulerX = RULER_REST_X;
+        rulerVel = 0;
+        impactVel = 0;
+        slipTime = 0;
+        struckBottom = false;
+        dragging = false;
+        autoAnim = null;
+        gameStatus = 'idle';
+        failType = '';
+        comboKnocked = 0;
+        comboBannerTimer = 0;
+
+        canvas.classList.remove('dragging');
+        feedbackBox.classList.remove('show', 'success', 'fail');
+        updateTelemetry();
+      }
+
+      function resetRulerForCombo() {
+        rulerX = RULER_REST_X;
+        targetRulerX = RULER_REST_X;
+        rulerVel = 0;
+        struckBottom = false;
+        dragging = false;
+        autoAnim = null;
+        gameStatus = 'idle';
+        // Re-anchor remaining coins' startX for clean next measurement
+        for (let i = 0; i < coins.length; i++) {
+          coins[i].isBottom = i === 0;
+          coins[i].startX = coins[i].x;
+        }
+        comboBannerTimer = 1.6;
+        updateTelemetry();
+      }
+
+      function spawnSparks(x, y) {
+        for (let i = 0; i < 14; i++) {
+          sparks.push({
+            x,
+            y,
+            vx: (Math.random() - 0.3) * 360,
+            vy: -80 - Math.random() * 220,
+            life: 0.35 + Math.random() * 0.2,
+            maxLife: 0.55
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        const colors = ['#0284c7', '#16a34a', '#f59e0b', '#e11d48', '#8b5cf6'];
+        for (let i = 0; i < 45; i++) {
+          confetti.push({
+            x: STACK_X + (Math.random() - 0.5) * 180,
+            y: 120 + Math.random() * 60,
+            vx: (Math.random() - 0.5) * 340,
+            vy: -160 - Math.random() * 200,
+            size: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 10,
+            color: colors[i % colors.length],
+            life: 2.2
+          });
+        }
+      }
+
+      function triggerScatter(reason) {
+        if (gameStatus === 'lost') return;
+        failType = reason;
+        playScatter();
+        for (let i = 0; i < coins.length; i++) {
+          const c = coins[i];
+          c.scattered = true;
+          c.vx += (Math.random() - 0.65) * 170 - (i * 12);
+          c.vy = -40 - Math.random() * 90;
+          c.omega = (Math.random() - 0.5) * 12;
+        }
+        gameStatus = 'lost';
+        const t = T[lang];
+        feedbackBox.className = 'feedback-box show fail';
+        feedbackText.innerHTML = reason === 'slow' ? t.failSlow : t.failMed;
+      }
+
+      function stepPhysics(dt) {
+        const cfg = getConfig();
+        if (comboBannerTimer > 0) comboBannerTimer = Math.max(0, comboBannerTimer - dt);
+
+        // Auto-demo ruler motion
+        if (autoAnim && !struckBottom) {
+          targetRulerX -= autoAnim.speedPx * dt;
+          if (autoAnim.mode === 'slow' && struckBottom === false && targetRulerX < STACK_X - 110) {
+            autoAnim = null;
+          }
+        }
+
+        const subSteps = 16;
+        const subDt = dt / subSteps;
+        const stepDeltaRuler = (targetRulerX - rulerX) / subSteps;
+
+        for (let s = 0; s < subSteps; s++) {
+          // 1. Move ruler if not yet cleanly struck-and-stopped
+          if (gameStatus === 'idle' || (gameStatus === 'striking' && !struckBottom)) {
+            const prevRulerX = rulerX;
+            rulerX = Math.max(STACK_X - 140, Math.min(TABLE_RIGHT - 120, rulerX + stepDeltaRuler));
+            const instVel = (rulerX - prevRulerX) / subDt;
+            rulerVel = rulerVel * 0.4 + instVel * 0.6;
+
+            if (coins.length > 0) {
+              const bottom = coins[0];
+              const bottomRight = bottom.x + COIN_W / 2;
+
+              // Check collision with bottom coin
+              if (rulerX <= bottomRight && !bottom.scattered) {
+                const strikeSpeed = Math.abs(rulerVel);
+                if (strikeSpeed > 15) {
+                  impactVel = Math.max(impactVel, strikeSpeed);
+                }
+
+                if (strikeSpeed < 390) {
+                  // SLOW PUSH: ruler pushes bottom coin continuously
+                  if (gameStatus === 'idle') gameStatus = 'striking';
+                  const pushVel = Math.min(0, rulerVel);
+                  bottom.x = Math.min(bottom.x, rulerX - COIN_W / 2);
+                  bottom.vx = pushVel;
+
+                  // Static friction locks upper coins to bottom coin!
+                  for (let i = 1; i < coins.length; i++) {
+                    coins[i].vx = bottom.vx;
+                    coins[i].x += coins[i].vx * subDt;
+                  }
+
+                  // Check if whole stack pushed far enough to fail
+                  if (STACK_X - bottom.x > 55) {
+                    if (autoAnim) autoAnim = null;
+                    dragging = false;
+                    canvas.classList.remove('dragging');
+                    triggerScatter('slow');
+                  }
+                } else {
+                  // FAST / MEDIUM STRIKE: Impulsive collision!
+                  struckBottom = true;
+                  gameStatus = 'striking';
+                  autoAnim = null;
+                  dragging = false;
+                  canvas.classList.remove('dragging');
+
+                  // Steel ruler is heavier than 1 coin -> bottom coin shoots out!
+                  bottom.vx = -strikeSpeed * 1.18;
+                  rulerX = bottomRight + 6; // Ruler stops right after impulse
+                  rulerVel = 0;
+
+                  playClink(Math.min(1.2, strikeSpeed / 900));
+                  spawnSparks(bottomRight, TABLE_TOP - COIN_H * 0.5);
+                }
+              }
+            }
+          }
+
+          // 2. Bottom coin sliding out & friction on upper stack
+          if (gameStatus === 'striking' && struckBottom && coins.length > 0) {
+            const bottom = coins[0];
+            const upper = coins.slice(1);
+
+            // Move bottom coin left (table friction slows it slightly)
+            const tableDecel = 0.16 * GRAVITY;
+            if (bottom.vx < 0) {
+              bottom.vx = Math.min(0, bottom.vx + tableDecel * subDt);
+            }
+            bottom.x += bottom.vx * subDt;
+
+            // Check horizontal overlap between bottom coin and coin[1]
+            if (upper.length > 0) {
+              const c1 = upper[0];
+              const overlapLeft = Math.max(bottom.x - COIN_W / 2, c1.x - COIN_W / 2);
+              const overlapRight = Math.min(bottom.x + COIN_W / 2, c1.x + COIN_W / 2);
+              const overlap = overlapRight - overlapLeft;
+
+              if (overlap > 0) {
+                slipTime += subDt;
+                // Kinetic friction from bottom coin accelerates upper stack to the left
+                const ak = -cfg.muK * GRAVITY;
+                for (const u of upper) {
+                  u.vx += ak * subDt;
+                  u.x += u.vx * subDt;
+                }
+
+                // Tipping torque if upper center of mass overhangs past bottom's right edge!
+                const overhang = c1.x - (bottom.x + COIN_W / 2);
+                if (overhang > 0) {
+                  const stackH = upper.length * COIN_H;
+                  const tipAlpha = (GRAVITY * overhang) / (stackH * stackH * 0.35 + COIN_W * 12);
+                  for (const u of upper) {
+                    u.omega += tipAlpha * subDt;
+                    u.theta += u.omega * subDt;
+                  }
+                }
+              } else {
+                // Bottom coin has completely exited! Move bottom coin to flyingCoins
+                flyingCoins.push(coins.shift());
+                gameStatus = 'settling';
+              }
+            } else {
+              // Only 1 coin existed
+              flyingCoins.push(coins.shift());
+              gameStatus = 'won';
+            }
+          }
+
+          // 3. Upper stack falling onto table during 'settling'
+          if (gameStatus === 'settling') {
+            let lowestY = -Infinity;
+            for (const c of coins) {
+              if (!c.scattered) {
+                c.vy += GRAVITY * subDt;
+                c.x += c.vx * subDt;
+                c.y += c.vy * subDt;
+                c.theta += c.omega * subDt;
+              }
+            }
+
+            if (coins.length > 0 && !coins[0].scattered) {
+              const newBottom = coins[0];
+              if (newBottom.y >= TABLE_TOP) {
+                const overshoot = newBottom.y - TABLE_TOP;
+                for (let i = 0; i < coins.length; i++) {
+                  coins[i].y -= overshoot;
+                  coins[i].vy = 0;
+                }
+
+                // Check if landing was clean or too shifted/tilted!
+                const maxShiftPx = Math.max(...coins.map((c) => Math.abs(c.x - c.startX)));
+                const maxTilt = Math.max(...coins.map((c) => Math.abs(c.theta)));
+
+                if (maxShiftPx > 16 || maxTilt > 0.13 || Math.abs(newBottom.vx) > 95) {
+                  triggerScatter('med');
+                } else {
+                  // Clean landing! Snap tiny tilt flat and stop horizontal drift via table friction
+                  playDropClack();
+                  for (const c of coins) {
+                    c.vx = 0;
+                    c.theta = 0;
+                    c.omega = 0;
+                  }
+
+                  if (cfg.isCombo) {
+                    comboKnocked++;
+                    if (comboKnocked >= comboTarget) {
+                      gameStatus = 'won';
+                      playSuccess();
+                      spawnConfetti();
+                      feedbackBox.className = 'feedback-box show success';
+                      feedbackText.innerHTML = T[lang].winComboMsg(comboTarget);
+                    } else {
+                      resetRulerForCombo();
+                    }
+                  } else {
+                    gameStatus = 'won';
+                    playSuccess();
+                    spawnConfetti();
+                    const t = T[lang];
+                    feedbackBox.className = 'feedback-box show success';
+                    feedbackText.innerHTML = t.winMsg(
+                      (impactVel / PX_PER_M).toFixed(2),
+                      slipTime.toFixed(3),
+                      getMaxDispMm().toFixed(1)
+                    );
+                  }
+                }
+              }
+            }
+          }
+
+          // 4. Scattered coins physics on fail
+          if (gameStatus === 'lost') {
+            for (const c of coins) {
+              if (!c.scattered) continue;
+              c.vy += GRAVITY * subDt;
+              c.x += c.vx * subDt;
+              c.y += c.vy * subDt;
+              c.theta += c.omega * subDt;
+              if (c.y >= TABLE_TOP && c.x > TABLE_LEFT && c.x < TABLE_RIGHT) {
+                c.y = TABLE_TOP;
+                c.vy *= -0.25;
+                c.vx *= 0.85;
+                c.omega *= 0.7;
+                if (Math.abs(c.vy) < 15) c.vy = 0;
+              }
+            }
+          }
+
+          // 5. Flying knocked-out coins
+          for (const fc of flyingCoins) {
+            if (fc.x > TABLE_LEFT) {
+              fc.vx = Math.min(0, fc.vx + 0.18 * GRAVITY * subDt);
+              fc.x += fc.vx * subDt;
+            } else {
+              // Falls off left edge of table!
+              fc.vy += GRAVITY * subDt;
+              fc.x += fc.vx * subDt;
+              fc.y += fc.vy * subDt;
+              fc.omega -= 6 * subDt;
+              fc.theta += fc.omega * subDt;
+              if (fc.y > FLOOR_Y) {
+                fc.y = FLOOR_Y;
+                fc.vy *= -0.25;
+                fc.vx *= 0.6;
+                fc.omega *= 0.5;
+              }
+            }
+          }
+        }
+
+        // Sparks & confetti
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.vy += GRAVITY * 0.5 * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) sparks.splice(i, 1);
+        }
+
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const cf = confetti[i];
+          cf.vy += 420 * dt;
+          cf.x += cf.vx * dt;
+          cf.y += cf.vy * dt;
+          cf.rot += cf.vRot * dt;
+          cf.life -= dt;
+          if (cf.life <= 0) confetti.splice(i, 1);
+        }
+
+        updateTelemetry();
+      }
+
+      function getMaxDispMm() {
+        // Check upper coins (or remaining coins after bottom leaves)
+        const list = coins.length > 1 && struckBottom ? coins.slice(1) : coins;
+        let maxPx = 0;
+        for (const c of list) {
+          const d = Math.abs(c.x - c.startX);
+          if (d > maxPx) maxPx = d;
+        }
+        // Scale 86px coin width ~ 26mm real coin diameter
+        return (maxPx / COIN_W) * 26;
+      }
+
+      function updateTelemetry() {
+        const t = T[lang];
+        const vShow = impactVel > 0 ? impactVel : Math.abs(rulerVel);
+        velMetric.textContent = `${(vShow / PX_PER_M).toFixed(2)} m/s`;
+        slipMetric.textContent = `${slipTime.toFixed(3)} s`;
+        dispMetric.textContent = `${getMaxDispMm().toFixed(1)} mm`;
+
+        if (gameStatus === 'won') {
+          stateBadge.innerHTML = `<span class="badge badge-win">${t.wonBadge}</span>`;
+        } else if (gameStatus === 'lost') {
+          stateBadge.innerHTML = `<span class="badge badge-fail">${t.failBadge}</span>`;
+        } else if (gameStatus === 'settling') {
+          stateBadge.innerHTML = `<span class="badge badge-kinetic">${t.dropping}</span>`;
+        } else if (gameStatus === 'striking') {
+          stateBadge.innerHTML = struckBottom
+            ? `<span class="badge badge-kinetic">${t.slipping}</span>`
+            : `<span class="badge badge-static">${t.pushingSlow}</span>`;
+        } else {
+          stateBadge.innerHTML = `<span class="badge badge-idle">${t.wait}</span>`;
+        }
+      }
+
+      // Rendering
+      function drawCoin(c) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.theta);
+
+        const w = COIN_W;
+        const h = COIN_H;
+
+        // Coin cylinder body
+        const grad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+        if (c.shade === 'gold') {
+          grad.addColorStop(0, '#b45309');
+          grad.addColorStop(0.28, '#fbbf24');
+          grad.addColorStop(0.55, '#fde68a');
+          grad.addColorStop(0.82, '#d97706');
+          grad.addColorStop(1, '#92400e');
+        } else {
+          grad.addColorStop(0, '#94a3b8');
+          grad.addColorStop(0.3, '#e2e8f0');
+          grad.addColorStop(0.55, '#f8fafc');
+          grad.addColorStop(0.85, '#cbd5e1');
+          grad.addColorStop(1, '#64748b');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = c.shade === 'gold' ? '#78350f' : '#475569';
+        ctx.lineWidth = 1.4;
+
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h, w, h, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Reeded edge ticks for crisp coin texture
+        ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+        ctx.lineWidth = 1;
+        for (let tx = -w / 2 + 6; tx <= w / 2 - 6; tx += 6) {
+          ctx.beginPath();
+          ctx.moveTo(tx, -h + 2);
+          ctx.lineTo(tx, -2);
+          ctx.stroke();
+        }
+
+        // Top ellipse highlight
+        ctx.fillStyle = c.shade === 'gold' ? '#fcd34d' : '#f1f5f9';
+        ctx.beginPath();
+        ctx.ellipse(0, -h, w / 2, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.shade === 'gold' ? '#92400e' : '#64748b';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawSteelRuler() {
+        const t = T[lang];
+        const y = TABLE_TOP - COIN_H * 0.5 - RULER_H / 2;
+
+        ctx.save();
+        // Shadow
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.fillRect(rulerX + 2, y + 4, RULER_LEN, RULER_H);
+
+        // Metallic steel ruler body
+        const rGrad = ctx.createLinearGradient(rulerX, y, rulerX, y + RULER_H);
+        rGrad.addColorStop(0, '#f1f5f9');
+        rGrad.addColorStop(0.5, '#cbd5e1');
+        rGrad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = rGrad;
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.roundRect(rulerX, y, RULER_LEN, RULER_H, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ruler scale ticks along top edge
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        for (let rx = rulerX + 10; rx < rulerX + RULER_LEN - 25; rx += 10) {
+          const isMajor = (rx - rulerX) % 50 === 0;
+          ctx.beginPath();
+          ctx.moveTo(rx, y);
+          ctx.lineTo(rx, y + (isMajor ? 5 : 3));
+          ctx.stroke();
+        }
+
+        // Hanging hole on right end
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(rulerX + RULER_LEN - 14, y + RULER_H / 2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Grip handle visual on right side of ruler
+        const gripX = rulerX + RULER_LEN - 70;
+        if (gameStatus === 'idle' && !dragging) {
+          const pulse = 1 + Math.sin(pulseTime * 5) * 0.12;
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.16)';
+          ctx.beginPath();
+          ctx.arc(gripX, y + RULER_H / 2, 22 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.roundRect(gripX - 24, y - 8, 48, RULER_H + 16, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('◀ 握把', gripX, y + RULER_H / 2 + 4);
+
+        // Label & Callout
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(t.canvasRuleTag, rulerX + 12, y - 12);
+
+        if (gameStatus === 'idle' && !dragging) {
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+          ctx.fillText(t.canvasHint, rulerX + 30, y - 36);
+        }
+
+        // Speed motion lines when flicking fast
+        if (rulerVel < -450) {
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 3; i++) {
+            const ly = y - 6 + i * 9;
+            ctx.beginPath();
+            ctx.moveTo(rulerX + RULER_LEN + 10, ly);
+            ctx.lineTo(rulerX + RULER_LEN + 48 + i * 14, ly);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawScene() {
+        const W = canvas.width;
+        const H = canvas.height;
+        const cfg = getConfig();
+        const t = T[lang];
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Background gradient (textbook cyan-white lab style)
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+        bgGrad.addColorStop(0, '#f0f9ff');
+        bgGrad.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, FLOOR_Y);
+
+        // Floor
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+
+        // Table legs & lab bench
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(TABLE_LEFT + 32, TABLE_TOP + 18, 22, FLOOR_Y - (TABLE_TOP + 18));
+        ctx.fillRect(TABLE_RIGHT - 54, TABLE_TOP + 18, 22, FLOOR_Y - (TABLE_TOP + 18));
+
+        const topGrad = ctx.createLinearGradient(0, TABLE_TOP, 0, TABLE_TOP + 20);
+        topGrad.addColorStop(0, '#f8fafc');
+        topGrad.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = topGrad;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(TABLE_LEFT, TABLE_TOP, TABLE_RIGHT - TABLE_LEFT, 20, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ghost outline of original stack position
+        const ghostH = cfg.count * COIN_H;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.38)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(STACK_X - COIN_W / 2, TABLE_TOP - ghostH, COIN_W, ghostH);
+        ctx.restore();
+
+        // Draw flying knocked-out coins
+        for (const fc of flyingCoins) {
+          drawCoin(fc);
+        }
+
+        // Draw stack coins
+        for (const c of coins) {
+          drawCoin(c);
+        }
+
+        // Draw steel ruler
+        drawSteelRuler();
+
+        // Sparks
+        for (const sp of sparks) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Confetti
+        for (const cf of confetti) {
+          ctx.save();
+          ctx.translate(cf.x, cf.y);
+          ctx.rotate(cf.rot);
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.size / 2, -cf.size / 3, cf.size, cf.size * 0.65);
+          ctx.restore();
+        }
+
+        // Combo progress HUD on canvas
+        if (cfg.isCombo) {
+          ctx.save();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+          ctx.fillText(t.canvasCombo(comboKnocked, comboTarget), 24, 34);
+          if (comboBannerTimer > 0) {
+            ctx.fillStyle = '#16a34a';
+            ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+            ctx.fillText(t.comboNext, 24, 62);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Pointer Handling
+      function getCanvasX(e) {
+        const rect = canvas.getBoundingClientRect();
+        return ((e.clientX - rect.left) * canvas.width) / rect.width;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        if (gameStatus !== 'idle' || autoAnim) return;
+        const mx = getCanvasX(e);
+        if (mx >= rulerX - 25 && mx <= rulerX + RULER_LEN + 35) {
+          dragging = true;
+          dragStartMouseX = mx;
+          dragStartRulerX = rulerX;
+          pointerHist = [{ x: mx, t: performance.now() }];
+          canvas.classList.add('dragging');
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const mx = getCanvasX(e);
+        const now = performance.now();
+        pointerHist.push({ x: mx, t: now });
+        while (pointerHist.length > 2 && now - pointerHist[0].t > 45) {
+          pointerHist.shift();
+        }
+        const dx = mx - dragStartMouseX;
+        targetRulerX = Math.min(TABLE_RIGHT - 120, dragStartRulerX + dx);
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        canvas.classList.remove('dragging');
+      });
+
+      window.addEventListener('pointercancel', () => {
+        dragging = false;
+        canvas.classList.remove('dragging');
+      });
+
+      // UI Events
+      document.getElementById('resetBtn').addEventListener('click', resetGame);
+      document.getElementById('feedbackResetBtn').addEventListener('click', resetGame);
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        applyLanguage();
+      });
+
+      langBtn.addEventListener('click', () => {
+        lang = lang === 'zh' ? 'en' : 'zh';
+        applyLanguage();
+        if (gameStatus === 'won' || gameStatus === 'lost') {
+          const cfg = getConfig();
+          const t = T[lang];
+          if (gameStatus === 'won') {
+            feedbackText.innerHTML = cfg.isCombo
+              ? t.winComboMsg(comboTarget)
+              : t.winMsg((impactVel / PX_PER_M).toFixed(2), slipTime.toFixed(3), getMaxDispMm().toFixed(1));
+          } else {
+            feedbackText.innerHTML = failType === 'slow' ? t.failSlow : t.failMed;
+          }
+        }
+      });
+
+      document.querySelectorAll('.level-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.level-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentLevel = parseInt(btn.dataset.level, 10);
+          sandboxBar.classList.toggle('visible', currentLevel === 3);
+          resetGame();
+        });
+      });
+
+      coinCountSlider.addEventListener('input', () => {
+        coinCountVal.textContent = coinCountSlider.value;
+        resetGame();
+      });
+
+      muSlider.addEventListener('input', () => {
+        muVal.textContent = parseFloat(muSlider.value).toFixed(2);
+        resetGame();
+      });
+
+      function runPreset(speedMs, mode) {
+        ensureAudio();
+        if (gameStatus !== 'idle') {
+          resetGame();
+        }
+        autoAnim = { speedPx: speedMs * PX_PER_M, mode };
+      }
+
+      document.getElementById('autoSlow').addEventListener('click', () => runPreset(0.6, 'slow'));
+      document.getElementById('autoMed').addEventListener('click', () => runPreset(1.7, 'med'));
+      document.getElementById('autoFast').addEventListener('click', () => runPreset(5.5, 'fast'));
+
+      // Main loop
+      function loop(now) {
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        pulseTime += dt;
+
+        stepPhysics(dt);
+        drawScene();
+
+        requestAnimationFrame(loop);
+      }
+
+      applyLanguage();
+      resetGame();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
