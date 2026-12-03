@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friction vs. No Friction Simulation</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 16px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-group input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-card.friction {
+      border-left: 4px solid #eab308;
+    }
+
+    .stat-card.no-friction {
+      border-left: 4px solid #94a3b8;
+    }
+
+    .stat-title {
+      font-weight: 700;
+    }
+
+    .stat-values {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .stat-values strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Motion With Friction vs. Without Friction</h1>
+      <span class="subtitle">Newton's First Law &amp; Constant Deceleration</span>
+    </header>
+
+    <div class="canvas-wrapper">
+      <canvas id="simCanvas" width="900" height="400"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="buttons">
+        <button id="playPauseBtn" class="btn-primary">Play</button>
+        <button id="resetBtn" class="btn-secondary">Reset</button>
+      </div>
+
+      <div class="control-group">
+        <label for="velocitySlider">
+          <span>Initial Velocity (v₀)</span>
+          <span id="velocityVal">8.0 m/s</span>
+        </label>
+        <input id="velocitySlider" type="range" min="3" max="14" step="0.5" value="8" />
+      </div>
+
+      <div class="control-group">
+        <label for="frictionSlider">
+          <span>Coefficient of Friction (μ)</span>
+          <span id="frictionVal">0.25</span>
+        </label>
+        <input id="frictionSlider" type="range" min="0.05" max="0.6" step="0.05" value="0.25" />
+      </div>
+
+      <label class="checkbox-group">
+        <input id="snapshotToggle" type="checkbox" checked />
+        <span>Show stroboscopic snapshots</span>
+      </label>
+    </div>
+
+    <div class="telemetry">
+      <div class="stat-card friction">
+        <div class="stat-title">Top Track (Friction)</div>
+        <div class="stat-values">
+          v = <strong id="v1Readout">8.00</strong> m/s &nbsp;|&nbsp;
+          x = <strong id="x1Readout">0.00</strong> m
+        </div>
+      </div>
+      <div class="stat-card no-friction">
+        <div class="stat-title">Bottom Track (No Friction)</div>
+        <div class="stat-values">
+          v = <strong id="v2Readout">8.00</strong> m/s &nbsp;|&nbsp;
+          x = <strong id="x2Readout">0.00</strong> m
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // UI Elements
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const velocitySlider = document.getElementById("velocitySlider");
+    const frictionSlider = document.getElementById("frictionSlider");
+    const velocityVal = document.getElementById("velocityVal");
+    const frictionVal = document.getElementById("frictionVal");
+    const snapshotToggle = document.getElementById("snapshotToggle");
+    const v1Readout = document.getElementById("v1Readout");
+    const x1Readout = document.getElementById("x1Readout");
+    const v2Readout = document.getElementById("v2Readout");
+    const x2Readout = document.getElementById("x2Readout");
+
+    // Logical canvas dimensions
+    const W = 900;
+    const H = 400;
+
+    // HiDPI scaling
+    function setupCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    setupCanvas();
+
+    // Physics constants & scale
+    const G = 9.81; // m/s^2
+    const PX_PER_METER = 36; // 1 meter = 36 px
+    const START_X = 90; // px
+    const BLOCK_W = 58;
+    const BLOCK_H = 58;
+    const TRACK_TOP_Y = 128;
+    const TRACK_BOTTOM_Y = 312;
+    const TRACK_HEIGHT = 48;
+    const TRACK_LEFT = 24;
+    const TRACK_RIGHT = W - 24;
+    const SNAPSHOT_INTERVAL = 0.7; // seconds
+
+    // Simulation state
+    let running = false;
+    let finished = false;
+    let lastTime = null;
+    let simTime = 0;
+    let nextSnapshotTime = SNAPSHOT_INTERVAL;
+
+    let v0 = parseFloat(velocitySlider.value);
+    let mu = parseFloat(frictionSlider.value);
+
+    let blockFriction = { x: 0, v: v0, stopped: false };
+    let blockNoFriction = { x: 0, v: v0 };
+    let snapshotsTop = [];
+    let snapshotsBottom = [];
+
+    function resetSimulation() {
+      running = false;
+      finished = false;
+      lastTime = null;
+      simTime = 0;
+      nextSnapshotTime = SNAPSHOT_INTERVAL;
+
+      v0 = parseFloat(velocitySlider.value);
+      mu = parseFloat(frictionSlider.value);
+
+      blockFriction = { x: 0, v: v0, stopped: false };
+      blockNoFriction = { x: 0, v: v0 };
+      snapshotsTop = [];
+      snapshotsBottom = [];
+
+      playPauseBtn.textContent = "Play";
+      updateReadouts();
+      draw();
+    }
+
+    function updateReadouts() {
+      v1Readout.textContent = blockFriction.v.toFixed(2);
+      x1Readout.textContent = blockFriction.x.toFixed(2);
+      v2Readout.textContent = blockNoFriction.v.toFixed(2);
+      x2Readout.textContent = blockNoFriction.x.toFixed(2);
+    }
+
+    // Draw an arrow with solid shaft and triangular head
+    function drawArrow(x1, y1, x2, y2, color, lineWidth = 4, headSize = 12) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+
+      const angle = Math.atan2(dy, dx);
+      const effectiveHead = Math.min(headSize, len * 0.6);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = "butt";
+
+      // Shaft
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2 - Math.cos(angle) * (effectiveHead * 0.7), y2 - Math.sin(angle) * (effectiveHead * 0.7));
+      ctx.stroke();
+
+      // Arrowhead
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(
+        x2 - effectiveHead * Math.cos(angle - Math.PI / 6),
+        y2 - effectiveHead * Math.sin(angle - Math.PI / 6)
+      );
+      ctx.lineTo(
+        x2 - effectiveHead * Math.cos(angle + Math.PI / 6),
+        y2 - effectiveHead * Math.sin(angle + Math.PI / 6)
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw a block with optional motion trail, velocity arrow, and friction arrow
+    function drawBlockState(posMeters, velocity, trackY, options = {}) {
+      const {
+        isFrictionTrack = false,
+        alpha = 1.0,
+        showFrictionArrow = false
+      } = options;
+
+      const bx = START_X + posMeters * PX_PER_METER;
+      const by = trackY - BLOCK_H;
+
+      // Skip drawing if completely off canvas
+      if (bx > TRACK_RIGHT + 20) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Motion blur trail behind block proportional to velocity
+      if (velocity > 0.05) {
+        const trailLen = Math.min(85, velocity * 8.5);
+        const trailGrad = ctx.createLinearGradient(bx - trailLen, by, bx, by);
+        trailGrad.addColorStop(0, "rgba(128, 74, 43, 0)");
+        trailGrad.addColorStop(1, "rgba(128, 74, 43, 0.42)");
+        ctx.fillStyle = trailGrad;
+        ctx.fillRect(bx - trailLen, by, trailLen, BLOCK_H);
+      }
+
+      // Main brown block
+      ctx.fillStyle = "#823c1b";
+      ctx.fillRect(bx, by, BLOCK_W, BLOCK_H);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#56240d";
+      ctx.strokeRect(bx + 1, by + 1, BLOCK_W - 2, BLOCK_H - 2);
+
+      // Velocity arrow & label above block
+      const arrowY = by - 16;
+      ctx.font = "italic 600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#1e293b";
+      ctx.textAlign = "center";
+
+      if (velocity > 0.05) {
+        const arrowLen = Math.max(22, velocity * 10);
+        const ax1 = bx + BLOCK_W / 2 - arrowLen / 2;
+        const ax2 = bx + BLOCK_W / 2 + arrowLen / 2;
+        drawArrow(ax1, arrowY, ax2, arrowY, "#823c1b", 3.5, 11);
+        ctx.fillText("v", bx + BLOCK_W / 2, arrowY - 10);
+      } else {
+        ctx.font = "italic 600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText("v = 0", bx + BLOCK_W / 2, arrowY - 6);
+      }
+
+      // Green friction force arrow pointing left (matching reference diagram)
+      if (isFrictionTrack && showFrictionArrow && velocity > 0.05) {
+        const fArrowLen = 38 + mu * 90;
+        const fxStart = bx + BLOCK_W * 0.45;
+        const fxEnd = fxStart - fArrowLen;
+        const fy = trackY - 4;
+        drawArrow(fxStart, fy, fxEnd, fy, "#009e49", 7, 17);
+      }
+
+      ctx.restore();
+    }
+
+    function drawTracks() {
+      // Top track: Friction (warm yellow gradient)
+      const topGrad = ctx.createLinearGradient(0, TRACK_TOP_Y, 0, TRACK_TOP_Y + TRACK_HEIGHT);
+      topGrad.addColorStop(0, "#fbd373");
+      topGrad.addColorStop(1, "#ffffff");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(TRACK_LEFT, TRACK_TOP_Y, TRACK_RIGHT - TRACK_LEFT, TRACK_HEIGHT);
+
+      ctx.strokeStyle = "#e09f2d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(TRACK_LEFT, TRACK_TOP_Y);
+      ctx.lineTo(TRACK_RIGHT, TRACK_TOP_Y);
+      ctx.stroke();
+
+      // Label "friction"
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "700 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("friction", TRACK_LEFT + 12, TRACK_TOP_Y + 28);
+
+      // Bottom track: No friction (cool grey gradient)
+      const botGrad = ctx.createLinearGradient(0, TRACK_BOTTOM_Y, 0, TRACK_BOTTOM_Y + TRACK_HEIGHT);
+      botGrad.addColorStop(0, "#b8bcc0");
+      botGrad.addColorStop(1, "#ffffff");
+      ctx.fillStyle = botGrad;
+      ctx.fillRect(TRACK_LEFT, TRACK_BOTTOM_Y, TRACK_RIGHT - TRACK_LEFT, TRACK_HEIGHT);
+
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(TRACK_LEFT, TRACK_BOTTOM_Y);
+      ctx.lineTo(TRACK_RIGHT, TRACK_BOTTOM_Y);
+      ctx.stroke();
+
+      // Label "no friction"
+      ctx.fillStyle = "#1e293b";
+      ctx.fillText("no friction", TRACK_LEFT + 12, TRACK_BOTTOM_Y + 28);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      drawTracks();
+
+      // Draw stroboscopic snapshots if enabled
+      if (snapshotToggle.checked) {
+        for (const snap of snapshotsTop) {
+          drawBlockState(snap.x, snap.v, TRACK_TOP_Y, {
+            isFrictionTrack: true,
+            alpha: 0.35,
+            showFrictionArrow: snap.v > 0.05
+          });
+        }
+        for (const snap of snapshotsBottom) {
+          drawBlockState(snap.x, snap.v, TRACK_BOTTOM_Y, {
+            isFrictionTrack: false,
+            alpha: 0.35,
+            showFrictionArrow: false
+          });
+        }
+      }
+
+      // Draw active blocks
+      drawBlockState(blockFriction.x, blockFriction.v, TRACK_TOP_Y, {
+        isFrictionTrack: true,
+        alpha: 1.0,
+        showFrictionArrow: true
+      });
+
+      drawBlockState(blockNoFriction.x, blockNoFriction.v, TRACK_BOTTOM_Y, {
+        isFrictionTrack: false,
+        alpha: 1.0,
+        showFrictionArrow: false
+      });
+
+      // Time badge
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`t = ${simTime.toFixed(2)} s`, TRACK_RIGHT - 6, 26);
+    }
+
+    function step(timestamp) {
+      if (!running) return;
+
+      if (lastTime === null) {
+        lastTime = timestamp;
+      }
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      // Capture initial snapshot at t = 0
+      if (simTime === 0 && snapshotsTop.length === 0) {
+        snapshotsTop.push({ x: blockFriction.x, v: blockFriction.v });
+        snapshotsBottom.push({ x: blockNoFriction.x, v: blockNoFriction.v });
+      }
+
+      simTime += dt;
+
+      // Physics update: Top block (friction deceleration a = -mu * g)
+      if (!blockFriction.stopped) {
+        const decel = mu * G;
+        const nextV = blockFriction.v - decel * dt;
+        if (nextV <= 0) {
+          // Exact stopping time within dt
+          const tStop = blockFriction.v / decel;
+          blockFriction.x += blockFriction.v * tStop - 0.5 * decel * tStop * tStop;
+          blockFriction.v = 0;
+          blockFriction.stopped = true;
+        } else {
+          blockFriction.x += blockFriction.v * dt - 0.5 * decel * dt * dt;
+          blockFriction.v = nextV;
+        }
+      }
+
+      // Physics update: Bottom block (constant velocity)
+      blockNoFriction.x += blockNoFriction.v * dt;
+
+      // Record stroboscopic snapshots at fixed intervals
+      if (simTime >= nextSnapshotTime) {
+        if (!blockFriction.stopped || snapshotsTop[snapshotsTop.length - 1]?.v > 0) {
+          snapshotsTop.push({ x: blockFriction.x, v: blockFriction.v });
+        }
+        snapshotsBottom.push({ x: blockNoFriction.x, v: blockNoFriction.v });
+        nextSnapshotTime += SNAPSHOT_INTERVAL;
+      }
+
+      updateReadouts();
+      draw();
+
+      // Stop when bottom block exits the track
+      const bottomBlockPx = START_X + blockNoFriction.x * PX_PER_METER;
+      if (bottomBlockPx > TRACK_RIGHT - BLOCK_W) {
+        running = false;
+        finished = true;
+        playPauseBtn.textContent = "Replay";
+        return;
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    // Event listeners
+    playPauseBtn.addEventListener("click", () => {
+      if (finished) {
+        resetSimulation();
+        running = true;
+        playPauseBtn.textContent = "Pause";
+        requestAnimationFrame(step);
+        return;
+      }
+
+      running = !running;
+      if (running) {
+        lastTime = null;
+        playPauseBtn.textContent = "Pause";
+        requestAnimationFrame(step);
+      } else {
+        playPauseBtn.textContent = "Play";
+      }
+    });
+
+    resetBtn.addEventListener("click", resetSimulation);
+
+    velocitySlider.addEventListener("input", () => {
+      velocityVal.textContent = `${parseFloat(velocitySlider.value).toFixed(1)} m/s`;
+      resetSimulation();
+    });
+
+    frictionSlider.addEventListener("input", () => {
+      frictionVal.textContent = parseFloat(frictionSlider.value).toFixed(2);
+      resetSimulation();
+    });
+
+    snapshotToggle.addEventListener("change", draw);
+
+    // Initial render
+    resetSimulation();
+  </script>
+</body>
+</html>

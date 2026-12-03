@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Quiz: Concept of Force & Free Body Diagrams</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success-bg: #dcfce7;
+      --success-border: #16a34a;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-border: #dc2626;
+      --error-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      padding: 32px;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.65rem;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      padding: 8px 14px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: var(--error-border);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    /* Quiz Header */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      background: #eef2ff;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .timer-badge {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .question-box {
+      font-size: 1.2rem;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 120px;
+      padding: 2px 10px;
+      margin: 0 4px;
+      border-bottom: 2.5px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+      background: #eef2ff;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .blank-slot.correct-fill {
+      border-color: var(--success-border);
+      color: var(--success-text);
+      background: var(--success-bg);
+    }
+
+    .blank-slot.wrong-fill {
+      border-color: var(--error-border);
+      color: var(--error-text);
+      background: var(--error-bg);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .option-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text);
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .feedback-box.wrong {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    /* Result Screen */
+    .result-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .result-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .sheet-status {
+      padding: 12px 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 20px;
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .sheet-status.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .sheet-status.warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .review-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    .review-item {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+    }
+
+    .review-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- START SCREEN -->
+    <div id="start-screen">
+      <h1>Force &amp; Free Body Diagram Quiz</h1>
+      <p class="subtitle">Fill in the blank by choosing the best answer from 4 options.</p>
+
+      <div class="form-group">
+        <label for="student-name">Student Name <span style="color:#dc2626">*</span></label>
+        <input type="text" id="student-name" placeholder="Enter your full name..." autocomplete="name" />
+        <div id="name-error" class="error-msg hidden">Please enter your name before starting.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="question-count">Number of Random Questions (1 – 24)</label>
+        <input type="number" id="question-count" min="1" max="24" value="10" />
+        <div class="preset-buttons">
+          <button type="button" class="preset-btn" data-count="5">5</button>
+          <button type="button" class="preset-btn active" data-count="10">10</button>
+          <button type="button" class="preset-btn" data-count="15">15</button>
+          <button type="button" class="preset-btn" data-count="20">20</button>
+          <button type="button" class="preset-btn" data-count="24">All (24)</button>
+        </div>
+        <div id="count-error" class="error-msg hidden">Please choose a number between 1 and 24.</div>
+      </div>
+
+      <button id="start-btn" class="btn-primary">Start Quiz &amp; Timer</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-header">
+        <span class="badge" id="student-badge">Student: —</span>
+        <span class="badge" id="progress-badge">Question 1 / 10</span>
+        <span class="timer-badge" id="timer-display">⏱ 00:00</span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="topic-tag" id="topic-tag">Topic</div>
+      <div class="question-box" id="question-text"></div>
+
+      <div class="options-grid" id="options-grid"></div>
+
+      <div id="feedback-box" class="feedback-box hidden"></div>
+
+      <button id="next-btn" class="btn-primary hidden">Next Question</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hidden">
+      <h1>Quiz Completed!</h1>
+      <p class="subtitle" id="result-student-name"></p>
+
+      <div class="result-summary">
+        <div class="stat-card">
+          <div class="stat-value" id="final-score">0 / 0</div>
+          <div class="stat-label">Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="final-percent">0%</div>
+          <div class="stat-label">Accuracy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="final-time">00:00</div>
+          <div class="stat-label">Time Taken</div>
+        </div>
+      </div>
+
+      <div id="sheet-status" class="sheet-status">Sending result to Google Sheet...</div>
+
+      <label>Answer Review:</label>
+      <div class="review-list" id="review-list"></div>
+
+      <button id="restart-btn" class="btn-primary">Take Another Random Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzd6VANiJbAe3DMUj7Yneyb5dttu8r0KkcS_5HZch0-TNguse-V08xhONmqsE_-f-w3/exec";
+
+    // Question Bank derived directly from the provided physics textbook images
+    const QUESTION_BANK = [
+      {
+        topic: "Concept of Force",
+        sentence: "A force can break an object, alter its shape, and change its ___.",
+        answer: "motion",
+        options: ["motion", "mass", "colour", "temperature"]
+      },
+      {
+        topic: "Concept of Force",
+        sentence: "Force is a ___, so it has both magnitude and direction.",
+        answer: "vector",
+        options: ["vector", "scalar", "constant", "unit"]
+      },
+      {
+        topic: "Concept of Force",
+        sentence: "Forces that can act on objects without direct contact are called ___ forces.",
+        answer: "non-contact",
+        options: ["non-contact", "contact", "normal", "balanced"]
+      },
+      {
+        topic: "Concept of Force",
+        sentence: "An example of a force acting without direct contact is the ___ force between two magnets.",
+        answer: "magnetic",
+        options: ["magnetic", "frictional", "normal", "tension"]
+      },
+      {
+        topic: "Concept of Force",
+        sentence: "When you pull a suitcase and suddenly let go, the pulling force applied before has ___ further influence on the suitcase.",
+        answer: "no",
+        options: ["no", "a small", "an increasing", "a constant"]
+      },
+      {
+        topic: "Weight",
+        sentence: "Weight is the ___ force exerted on an object due to the Earth's gravity.",
+        answer: "attractive",
+        options: ["attractive", "repulsive", "pushing", "frictional"]
+      },
+      {
+        topic: "Weight",
+        sentence: "The weight of an object near the Earth's surface always points ___.",
+        answer: "vertically downwards",
+        options: ["vertically downwards", "vertically upwards", "horizontally forwards", "parallel to the slope"]
+      },
+      {
+        topic: "Normal Reaction",
+        sentence: "Normal reaction is the pushing force exerted on an object by a ___ surface that supports or presses the object.",
+        answer: "contacting",
+        options: ["contacting", "distant", "magnetic", "gravitational"]
+      },
+      {
+        topic: "Normal Reaction",
+        sentence: "Normal reaction always acts ___ to the contacting surface.",
+        answer: "perpendicular",
+        options: ["perpendicular", "parallel", "vertically upwards", "diagonally"]
+      },
+      {
+        topic: "Friction",
+        sentence: "Friction arises when two objects slide or ___ over each other.",
+        answer: "tend to slide",
+        options: ["tend to slide", "pull apart", "repel", "float"]
+      },
+      {
+        topic: "Friction",
+        sentence: "Friction always acts along the contacting surface in the direction that ___ the sliding motion or tendency of motion.",
+        answer: "opposes",
+        options: ["opposes", "assists", "accelerates", "equals"]
+      },
+      {
+        topic: "Tension",
+        sentence: "Tension is the ___ force exerted by a taut string or a stretched spring.",
+        answer: "pulling",
+        options: ["pulling", "pushing", "non-contact", "downward"]
+      },
+      {
+        topic: "Tension",
+        sentence: "For a ___ string (one of negligible mass), the tension has the same magnitude along the string.",
+        answer: "light",
+        options: ["light", "heavy", "thick", "rough"]
+      },
+      {
+        topic: "Other Forces",
+        sentence: "Charged objects exert ___ forces on each other.",
+        answer: "electric",
+        options: ["electric", "normal", "tension", "frictional"]
+      },
+      {
+        topic: "Measuring Forces",
+        sentence: "In a school laboratory, we usually use ___ to measure forces.",
+        answer: "spring balances",
+        options: ["spring balances", "metre rules", "stopwatches", "thermometers"]
+      },
+      {
+        topic: "Measuring Forces",
+        sentence: "When measuring forces varying within a short time (e.g. during a collision), we may use ___ and data-loggers.",
+        answer: "force sensors",
+        options: ["force sensors", "spring balances", "beam balances", "rulers"]
+      },
+      {
+        topic: "Unit of Force",
+        sentence: "The SI unit of force is the ___ (N).",
+        answer: "newton",
+        options: ["newton", "kilogram", "joule", "metre"]
+      },
+      {
+        topic: "Unit of Force",
+        sentence: "1 N of force is about the weight of an apple or a ___.",
+        answer: "mobile phone",
+        options: ["mobile phone", "school bus", "bowling ball", "dining table"]
+      },
+      {
+        topic: "Net Force",
+        sentence: "The vector sum of all forces acting on an object is called the ___ or resultant force.",
+        answer: "net force",
+        options: ["net force", "normal force", "contact force", "tension force"]
+      },
+      {
+        topic: "Net Force",
+        sentence: "If a 2 N force acts to the left and a 1 N force acts to the right on a block, the net force is ___.",
+        answer: "1 N to the left",
+        options: ["1 N to the left", "1 N to the right", "3 N to the left", "0 N"]
+      },
+      {
+        topic: "Net Force",
+        sentence: "When the net force on an object is zero, all the forces acting on the object ___ each other out.",
+        answer: "balance",
+        options: ["balance", "multiply", "double-count", "accelerate"]
+      },
+      {
+        topic: "Free Body Diagram",
+        sentence: "A diagram showing all the forces acting on an object using labelled arrows is called a ___.",
+        answer: "free body diagram",
+        options: ["free body diagram", "net force table", "data-logger chart", "motion map"]
+      },
+      {
+        topic: "Free Body Diagram",
+        sentence: "In a free body diagram, draw only the forces directly acting ___ the object and ignore the forces it acts on other objects.",
+        answer: "on",
+        options: ["on", "by", "around", "away from"]
+      },
+      {
+        topic: "Free Body Diagram",
+        sentence: "When drawing a free body diagram, you must ___ draw the net force, so you do not double-count the effect of the forces.",
+        answer: "never",
+        options: ["never", "always", "usually", "optionally"]
+      }
+    ];
+
+    // State
+    let studentName = "";
+    let selectedQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let userAnswers = [];
+
+    // DOM Elements
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const nameInput = document.getElementById("student-name");
+    const countInput = document.getElementById("question-count");
+    const nameError = document.getElementById("name-error");
+    const countError = document.getElementById("count-error");
+    const presetButtons = document.querySelectorAll(".preset-btn");
+    const startBtn = document.getElementById("start-btn");
+
+    const studentBadge = document.getElementById("student-badge");
+    const progressBadge = document.getElementById("progress-badge");
+    const timerDisplay = document.getElementById("timer-display");
+    const progressFill = document.getElementById("progress-fill");
+    const topicTag = document.getElementById("topic-tag");
+    const questionText = document.getElementById("question-text");
+    const optionsGrid = document.getElementById("options-grid");
+    const feedbackBox = document.getElementById("feedback-box");
+    const nextBtn = document.getElementById("next-btn");
+
+    const resultStudentName = document.getElementById("result-student-name");
+    const finalScoreEl = document.getElementById("final-score");
+    const finalPercentEl = document.getElementById("final-percent");
+    const finalTimeEl = document.getElementById("final-time");
+    const sheetStatus = document.getElementById("sheet-status");
+    const reviewList = document.getElementById("review-list");
+    const restartBtn = document.getElementById("restart-btn");
+
+    // Shuffle helper (Fisher-Yates)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    // Preset button clicks
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        presetButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        countInput.value = btn.dataset.count;
+        countError.classList.add("hidden");
+      });
+    });
+
+    countInput.addEventListener("input", () => {
+      presetButtons.forEach((b) => {
+        b.classList.toggle("active", b.dataset.count === countInput.value);
+      });
+    });
+
+    // Start Quiz
+    startBtn.addEventListener("click", () => {
+      studentName = nameInput.value.trim();
+      const count = parseInt(countInput.value, 10);
+
+      let valid = true;
+      if (!studentName) {
+        nameError.classList.remove("hidden");
+        valid = false;
+      } else {
+        nameError.classList.add("hidden");
+      }
+
+      if (isNaN(count) || count < 1 || count > QUESTION_BANK.length) {
+        countError.classList.remove("hidden");
+        valid = false;
+      } else {
+        countError.classList.add("hidden");
+      }
+
+      if (!valid) return;
+
+      // Pick random questions
+      selectedQuestions = shuffleArray(QUESTION_BANK).slice(0, count);
+      currentIndex = 0;
+      score = 0;
+      elapsedSeconds = 0;
+      userAnswers = [];
+
+      studentBadge.textContent = `Student: ${studentName}`;
+      timerDisplay.textContent = "⏱ 00:00";
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      startTimer();
+      renderQuestion();
+    });
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        timerDisplay.textContent = `⏱ ${formatTime(elapsedSeconds)}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+    }
+
+    function renderQuestion() {
+      const q = selectedQuestions[currentIndex];
+      const total = selectedQuestions.length;
+
+      progressBadge.textContent = `Question ${currentIndex + 1} / ${total}`;
+      progressFill.style.width = `${(currentIndex / total) * 100}%`;
+      topicTag.textContent = q.topic;
+
+      // Render sentence with blank slot
+      const parts = q.sentence.split("___");
+      questionText.innerHTML = `${parts[0]}<span class="blank-slot" id="blank-slot">________</span>${parts[1] || ""}`;
+
+      // Reset feedback & next button
+      feedbackBox.classList.add("hidden");
+      feedbackBox.className = "feedback-box hidden";
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = currentIndex === total - 1 ? "Finish & Submit Result" : "Next Question";
+
+      // Render 4 shuffled options
+      const shuffledOptions = shuffleArray(q.options);
+      const letters = ["A", "B", "C", "D"];
+      optionsGrid.innerHTML = "";
+
+      shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => handleAnswer(opt, btn));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(chosen, clickedBtn) {
+      const q = selectedQuestions[currentIndex];
+      const isCorrect = chosen === q.answer;
+      const blankSlot = document.getElementById("blank-slot");
+      const allButtons = optionsGrid.querySelectorAll(".option-btn");
+
+      allButtons.forEach((btn) => {
+        btn.disabled = true;
+        const optText = btn.querySelector("span:last-child").textContent;
+        if (optText === q.answer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      blankSlot.textContent = chosen;
+
+      if (isCorrect) {
+        score++;
+        blankSlot.classList.add("correct-fill");
+        feedbackBox.textContent = "Correct! Well done.";
+        feedbackBox.className = "feedback-box correct";
+      } else {
+        clickedBtn.classList.add("wrong");
+        blankSlot.classList.add("wrong-fill");
+        feedbackBox.innerHTML = `Incorrect. The correct answer is <strong>${q.answer}</strong>.`;
+        feedbackBox.className = "feedback-box wrong";
+      }
+
+      userAnswers.push({
+        sentence: q.sentence,
+        chosen,
+        correct: q.answer,
+        isCorrect
+      });
+
+      feedbackBox.classList.remove("hidden");
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex < selectedQuestions.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    function finishQuiz() {
+      stopTimer();
+      progressFill.style.width = "100%";
+
+      const total = selectedQuestions.length;
+      const percent = Math.round((score / total) * 100);
+      const timeFormatted = formatTime(elapsedSeconds);
+
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      resultStudentName.textContent = `Student: ${studentName}`;
+      finalScoreEl.textContent = `${score} / ${total}`;
+      finalPercentEl.textContent = `${percent}%`;
+      finalTimeEl.textContent = timeFormatted;
+
+      // Render Answer Review
+      reviewList.innerHTML = userAnswers
+        .map((item, idx) => {
+          const filled = item.sentence.replace("___", `<strong>${item.correct}</strong>`);
+          return `
+            <div class="review-item">
+              <div><strong>Q${idx + 1}:</strong> ${filled}</div>
+              <div style="margin-top:4px; color:${item.isCorrect ? "#166534" : "#991b1b"};">
+                Your answer: ${item.chosen} ${item.isCorrect ? "✓" : `✗ (Correct: ${item.correct})`}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      sendToGoogleSheet({
+        studentName,
+        score,
+        totalQuestions: total,
+        percentage: `${percent}%`,
+        timeFormatted,
+        timeSeconds: elapsedSeconds
+      });
+    }
+
+    async function sendToGoogleSheet(payload) {
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+        sheetStatus.className = "sheet-status warning";
+        sheetStatus.textContent = "Google Sheet URL not configured yet. Result displayed locally only.";
+        return;
+      }
+
+      sheetStatus.className = "sheet-status";
+      sheetStatus.textContent = "Sending result to Google Sheet...";
+
+      try {
+        // Using text/plain avoids CORS preflight issues with Google Apps Script
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        sheetStatus.className = "sheet-status success";
+        sheetStatus.textContent = "Result successfully sent to Google Sheet!";
+      } catch (err) {
+        sheetStatus.className = "sheet-status warning";
+        sheetStatus.textContent = "Could not connect to Google Sheet. Please check your internet or script URL.";
+      }
+    }
+
+    restartBtn.addEventListener("click", () => {
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
