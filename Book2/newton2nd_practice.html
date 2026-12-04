@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newton's Second Law Self-Learning Lab</title>
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --secondary: #0284c7;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --ai: #7c3aed;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 0.2rem 0 0; font-size: 0.85rem; color: #cbd5e1; }
+
+    .container {
+      max-width: 1050px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .tab-btn {
+      padding: 0.65rem 1.1rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-orange { background: #ffedd5; color: #9a3412; }
+    .badge-blue { background: #e0f2fe; color: #075985; }
+    .badge-ai { background: #ede9fe; color: #5b21b6; }
+    .badge-green { background: #dcfce7; color: #166534; }
+
+    .tactics-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.75rem 0;
+    }
+    .tactic-step {
+      flex: 1 1 160px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 8px;
+      padding: 0.65rem;
+      font-size: 0.85rem;
+    }
+    .tactic-step strong { color: var(--primary-dark); display: block; margin-bottom: 0.2rem; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+    input, select {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: 2px solid #fdba74;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .btn-ai { background: var(--ai); color: white; }
+    .btn-outline { background: white; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-success { background: var(--success); color: white; }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .step-box {
+      border-left: 4px solid var(--secondary);
+      background: #f8fafc;
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 0.85rem;
+    }
+
+    .feedback {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+    .feedback.ok { background: #dcfce7; border: 1px solid #86efac; color: #14532d; }
+    .feedback.err { background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d; }
+    .feedback.ai-box { background: #f5f3ff; border: 1px solid #c4b5fd; color: #4c1d95; }
+
+    .fbd-box {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+      margin: 0.75rem 0;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+    .stat-pill {
+      background: rgba(255,255,255,0.12);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem;
+      text-align: left;
+    }
+    th { background: #f1f5f9; }
+
+    .hidden { display: none; }
+    .math { font-family: "Times New Roman", Georgia, serif; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Physics Self-Learning Lab: Newton's Second Law</h1>
+    <p>Force from Motion (Sledge) &amp; Motion from Force (Maglev Train)</p>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-pill">Student: <strong id="hdrStudent">Guest</strong></div>
+    <div class="stat-pill">Score: <strong id="hdrScore">0</strong></div>
+    <div class="stat-pill">Accuracy: <strong id="hdrAcc">0%</strong></div>
+    <div class="stat-pill" id="hdrSheetStatus">Sheet: Ready</div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Student Quick Login Bar -->
+  <div class="card">
+    <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end;">
+      <div>
+        <label for="studentId">Student ID</label>
+        <input id="studentId" placeholder="e.g. S1024" />
+      </div>
+      <div>
+        <label for="studentName">Student Name</label>
+        <input id="studentName" placeholder="e.g. Alex Chan" />
+      </div>
+      <div>
+        <label for="studentClass">Class</label>
+        <input id="studentClass" placeholder="e.g. 4A" />
+      </div>
+      <div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveProfile()">
+          Save Student Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation (Setup tab removed for students) -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('learn', this)">1. Learn Examples</button>
+    <button class="tab-btn" onclick="switchTab('practice', this)">2. Practice &amp; AI Generator</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">3. My Progress Log</button>
+  </div>
+
+  <!-- TAB 1: LEARN EXAMPLES -->
+  <div id="tab-learn" class="tab-panel">
+    <div class="grid-2">
+      <!-- Example 1 -->
+      <div class="card">
+        <span class="badge badge-orange">Type 1: Force from Known Motion</span>
+        <h2 style="margin:0.5rem 0;">Example: Dogs Pulling a Sledge</h2>
+        <p>
+          Some dogs are pulling a sledge on ice. The sledge speeds up from rest to
+          <strong>10 m s<sup>-1</sup></strong> in <strong>5 s</strong>. The friction from the ice surface is
+          <strong>100 N</strong>. The total mass is <strong>400 kg</strong>. Find the tension <em>T</em> in the rope.
+        </p>
+
+        <div class="tactics-flow">
+          <div class="tactic-step"><strong>Step 1</strong>Find acceleration <span class="math">a</span> using <span class="math">a = (v - u) / t</span>.</div>
+          <div class="tactic-step"><strong>Step 2</strong>Draw FBD &amp; write <span class="math">F<sub>net</sub> = T - f</span>.</div>
+          <div class="tactic-step"><strong>Step 3</strong>Apply <span class="math">F<sub>net</sub> = ma</span> to find <span class="math">T</span>.</div>
+        </div>
+
+        <div class="fbd-box" id="learnFbd1"></div>
+
+        <div class="step-box">
+          <strong>Worked Solution:</strong><br/>
+          1. <span class="math">a = (10 - 0) / 5 = 2 m s<sup>-2</sup></span><br/>
+          2. <span class="math">F<sub>net</sub> = T - f = T - 100</span><br/>
+          3. <span class="math">T - 100 = (400)(2) &rArr; <strong>T = 900 N</strong></span>
+        </div>
+        <button class="btn btn-primary" onclick="startPracticeType('type1')">Practice Similar Type 1 Question</button>
+      </div>
+
+      <!-- Example 2 -->
+      <div class="card">
+        <span class="badge badge-blue">Type 2: Motion from Known Forces</span>
+        <h2 style="margin:0.5rem 0;">Example 6.4: Maglev Train</h2>
+        <p>
+          A maglev train accelerates from rest with a driving force of
+          <strong>2 &times; 10<sup>5</sup> N</strong>. The total mass is <strong>3 &times; 10<sup>5</sup> kg</strong>.
+          Friction is negligible. Find the time needed to reach <strong>120 m s<sup>-1</sup></strong>.
+        </p>
+
+        <div class="tactics-flow">
+          <div class="tactic-step"><strong>Step 1</strong>Identify forces via FBD.</div>
+          <div class="tactic-step"><strong>Step 2</strong>Find <span class="math">F<sub>net</sub></span> by adding forces.</div>
+          <div class="tactic-step"><strong>Step 3</strong>Apply <span class="math">F<sub>net</sub> = ma</span> to find <span class="math">a</span>.</div>
+          <div class="tactic-step"><strong>Step 4</strong>Use <span class="math">v = u + at</span> to find <span class="math">t</span>.</div>
+        </div>
+
+        <div class="fbd-box" id="learnFbd2"></div>
+
+        <div class="step-box">
+          <strong>Worked Solution:</strong><br/>
+          1 &amp; 2. <span class="math">F<sub>net</sub> = 2 &times; 10<sup>5</sup> N</span><br/>
+          3. <span class="math">2 &times; 10<sup>5</sup> = (3 &times; 10<sup>5</sup>)a &rArr; a &approx; 0.667 m s<sup>-2</sup></span><br/>
+          4. <span class="math">120 = 0 + (0.6667)t &rArr; <strong>t = 180 s</strong></span>
+        </div>
+        <button class="btn btn-secondary" onclick="startPracticeType('type2')">Practice Similar Type 2 Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PRACTICE & AI GENERATOR -->
+  <div id="tab-practice" class="tab-panel hidden">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <div>
+          <span class="badge badge-orange" id="qTypeBadge">Type 1</span>
+          <span class="badge badge-ai" id="qSourceBadge">Built-in Randomizer</span>
+        </div>
+        <div class="btn-group" style="margin-top:0;">
+          <select id="topicSelect" style="width:auto;">
+            <option value="random">Mix (Type 1 &amp; Type 2)</option>
+            <option value="type1">Type 1: Force from Motion</option>
+            <option value="type2">Type 2: Motion from Force</option>
+          </select>
+          <button class="btn btn-primary" onclick="generateBuiltInQuestion()">Random Question</button>
+          <button class="btn btn-ai" id="btnAiGen" onclick="generateAIQuestion()">AI Generate Question</button>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+
+      <h3 id="qTitle" style="margin-top:0;">Click "Random Question" or "AI Generate Question" to begin</h3>
+      <p id="qText" style="font-size:1.05rem;"></p>
+
+      <div class="grid-2">
+        <div>
+          <div class="fbd-box" id="practiceFbd"></div>
+          <p style="font-size:0.82rem; color:var(--muted); text-align:center;">
+            Dynamic Free-Body Diagram (direction of motion &rarr; +)
+          </p>
+        </div>
+
+        <div id="answerWorkspace">
+          <div class="step-box">
+            <label id="step1Label" for="step1Input">Step 1</label>
+            <input id="step1Input" type="number" step="any" placeholder="Enter value..." />
+          </div>
+
+          <div class="step-box">
+            <label id="step2Label" for="step2Input">Step 2</label>
+            <input id="step2Input" type="number" step="any" placeholder="Enter value..." />
+          </div>
+
+          <div class="step-box" style="border-left-color: var(--primary);">
+            <label id="finalLabel" for="finalInput">Final Answer</label>
+            <input id="finalInput" type="number" step="any" placeholder="Enter final answer..." />
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-success" id="btnCheck" onclick="checkAnswer()">Check &amp; Submit Answer</button>
+            <button class="btn btn-outline" onclick="toggleSolution()">Show Worked Solution</button>
+            <button class="btn btn-ai" id="btnAiHint" onclick="askAIHint()">Ask AI Tutor for Hint</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="feedbackBox" class="feedback hidden"></div>
+      <div id="aiFeedbackBox" class="feedback ai-box hidden"></div>
+      <div id="solutionBox" class="step-box hidden" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PROGRESS HISTORY -->
+  <div id="tab-history" class="tab-panel hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <h3 style="margin:0;">Student Attempt Log</h3>
+        <div class="btn-group" style="margin:0;">
+          <button class="btn btn-outline" onclick="exportCSV()">Export CSV</button>
+          <button class="btn btn-outline" onclick="clearLogs()">Clear Local Logs</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto; margin-top:1rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Source</th>
+              <th>Question</th>
+              <th>Your Answer</th>
+              <th>Expected</th>
+              <th>Result</th>
+              <th>Sheet Sync</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // TEACHER CONFIGURATION (Students do NOT see or enter any of these)
+  // =========================================================================
+  const CONFIG = {
+    // 1. Paste your deployed Google Apps Script Web App URL here:
+    GOOGLE_SHEET_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbzTdDkaOoZ3-7xduuCWue6TzSQpxlnZvvcD3YJwSQWtyDCHpIrHGp7lTBYURUGEhGM2sA/exec",
+
+    // 2. "proxy" keeps your Gemini API key hidden in Google Apps Script Script Properties.
+    //    (Alternatively set "direct" and provide GEMINI_API_KEY below, though proxy is safer for students)
+    AI_MODE: "proxy",
+    GEMINI_API_KEY: ""
+  };
+  // =========================================================================
+
+  let state = {
+    studentId: localStorage.getItem("nsl_studentId") || "",
+    studentName: localStorage.getItem("nsl_studentName") || "",
+    studentClass: localStorage.getItem("nsl_studentClass") || "",
+    logs: JSON.parse(localStorage.getItem("nsl_logs") || "[]"),
+    currentQ: null,
+    aiUsedOnCurrent: false
+  };
+
+  function isSheetConfigured() {
+    return CONFIG.GOOGLE_SHEET_WEBAPP_URL && !CONFIG.GOOGLE_SHEET_WEBAPP_URL.includes("YOUR_DEPLOYMENT_ID");
+  }
+
+  window.onload = () => {
+    document.getElementById("studentId").value = state.studentId;
+    document.getElementById("studentName").value = state.studentName;
+    document.getElementById("studentClass").value = state.studentClass;
+
+    renderFBD("learnFbd1", {
+      label: "Sledge",
+      leftForce: "Friction f = 100 N",
+      rightForce: "Tension T = ?",
+      upForce: "Normal R",
+      downForce: "Weight mg"
+    });
+    renderFBD("learnFbd2", {
+      label: "Maglev Train",
+      leftForce: "",
+      rightForce: "Driving F = 2 × 10⁵ N",
+      upForce: "Magnetic force",
+      downForce: "Weight mg"
+    });
+
+    updateHeader();
+    renderLogs();
+    generateBuiltInQuestion();
+  };
+
+  function switchTab(tabName, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+    document.getElementById("tab-" + tabName).classList.remove("hidden");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  function startPracticeType(type) {
+    document.getElementById("topicSelect").value = type;
+    const practiceBtn = document.querySelectorAll(".tab-btn")[1];
+    switchTab("practice", practiceBtn);
+    generateBuiltInQuestion();
+  }
+
+  function saveProfile() {
+    state.studentId = document.getElementById("studentId").value.trim();
+    state.studentName = document.getElementById("studentName").value.trim();
+    state.studentClass = document.getElementById("studentClass").value.trim();
+    localStorage.setItem("nsl_studentId", state.studentId);
+    localStorage.setItem("nsl_studentName", state.studentName);
+    localStorage.setItem("nsl_studentClass", state.studentClass);
+    updateHeader();
+    alert("Student profile saved!");
+  }
+
+  function updateHeader() {
+    document.getElementById("hdrStudent").textContent = state.studentName || "Guest";
+    const total = state.logs.length;
+    const correct = state.logs.filter(l => l.isCorrect).length;
+    document.getElementById("hdrScore").textContent = correct * 10;
+    document.getElementById("hdrAcc").textContent = total ? Math.round((correct / total) * 100) + "%" : "0%";
+    document.getElementById("hdrSheetStatus").textContent = isSheetConfigured() ? "Sheet: Connected" : "Sheet: Offline Mode";
+  }
+
+  // --- SVG FREE BODY DIAGRAM RENDERER (Direct polygon arrowheads - always visible!) ---
+  function renderFBD(containerId, { label, leftForce, rightForce, upForce, downForce }) {
+    const svg = `
+      <svg viewBox="0 0 480 220" width="100%" style="max-width:460px; height:auto;">
+        <!-- Positive Direction Indicator -->
+        <line x1="20" y1="24" x2="58" y2="24" stroke="#334155" stroke-width="2.2" />
+        <polygon points="56,19 66,24 56,29" fill="#334155" />
+        <text x="73" y="29" font-size="14" font-weight="bold" fill="#334155">+</text>
+
+        <!-- Object Box (Center x=240, y=110) -->
+        <rect x="172" y="84" width="136" height="52" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+        <text x="240" y="114" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">${label}</text>
+
+        <!-- Up Force -->
+        <line x1="240" y1="84" x2="240" y2="30" stroke="#16a34a" stroke-width="2.5" />
+        <polygon points="234,32 240,20 246,32" fill="#16a34a" />
+        <text x="250" y="34" font-size="11.5" fill="#15803d">${upForce || "Normal R"}</text>
+
+        <!-- Down Force -->
+        <line x1="240" y1="136" x2="240" y2="190" stroke="#16a34a" stroke-width="2.5" />
+        <polygon points="234,188 240,200 246,188" fill="#16a34a" />
+        <text x="250" y="195" font-size="11.5" fill="#15803d">${downForce || "Weight mg"}</text>
+
+        <!-- Right Force -->
+        ${rightForce ? `
+          <line x1="308" y1="110" x2="435" y2="110" stroke="#16a34a" stroke-width="2.5" />
+          <polygon points="433,104 445,110 433,116" fill="#16a34a" />
+          <text x="378" y="96" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#15803d">${rightForce}</text>
+        ` : ""}
+
+        <!-- Left Force -->
+        ${leftForce ? `
+          <line x1="172" y1="110" x2="45" y2="110" stroke="#16a34a" stroke-width="2.5" />
+          <polygon points="47,104 35,110 47,116" fill="#16a34a" />
+          <text x="102" y="96" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#15803d">${leftForce}</text>
+        ` : ""}
+      </svg>
+    `;
+    document.getElementById(containerId).innerHTML = svg;
+  }
+
+  // --- BUILT-IN RANDOM QUESTION GENERATOR ---
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+  function toSup(num) {
+    const map = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹" };
+    return String(num).split("").map(c => map[c] || c).join("");
+  }
+
+  function generateBuiltInQuestion() {
+    const sel = document.getElementById("topicSelect").value;
+    const type = sel === "random" ? (Math.random() < 0.5 ? "type1" : "type2") : sel;
+
+    let q;
+    if (type === "type1") {
+      const scenarios = [
+        { obj: "Sledge", actor: "dogs", pullWord: "tension in the rope", surface: "ice" },
+        { obj: "Crate", actor: "a forklift cable", pullWord: "tension in the cable", surface: "warehouse floor" },
+        { obj: "Speedboat", actor: "the engine", pullWord: "driving force", surface: "water" },
+        { obj: "Car", actor: "the engine", pullWord: "driving force", surface: "road" }
+      ];
+      const sc = pick(scenarios);
+      const u = Math.random() < 0.7 ? 0 : randInt(2, 6);
+      const a = randInt(1, 5);
+      const t = randInt(4, 10);
+      const v = u + a * t;
+      const m = randInt(2, 12) * 100;
+      const f = randInt(1, 8) * 50;
+      const fNet = m * a;
+      const T = fNet + f;
+
+      q = {
+        type: "type1",
+        source: "Built-in",
+        title: `Force from Motion: ${sc.obj}`,
+        text: `A ${sc.obj.toLowerCase()} of total mass ${m} kg is pulled by ${sc.actor} on a ${sc.surface}. It speeds up from ${u === 0 ? "rest" : u + " m s⁻¹"} to ${v} m s⁻¹ in ${t} s. If the resistive friction is ${f} N, find the ${sc.pullWord}.`,
+        fbd: { label: sc.obj, leftForce: `Friction f = ${f} N`, rightForce: "Pulling Force = ?", upForce: "Normal R", downForce: "Weight mg" },
+        step1Label: "Step 1: Acceleration a (in m s⁻²) using a = (v - u) / t",
+        step1Ans: a,
+        step2Label: "Step 2: Net force F_net (in N) using F_net = ma",
+        step2Ans: fNet,
+        finalLabel: `Step 3: Required ${sc.pullWord} (in N) using F_net = F - f`,
+        finalAns: T,
+        unit: "N",
+        solutionHtml: `
+          <strong>Step 1:</strong> a = (${v} - ${u}) / ${t} = <strong>${a} m s⁻²</strong><br/>
+          <strong>Step 2:</strong> F_net = ma = (${m})(${a}) = <strong>${fNet} N</strong><br/>
+          <strong>Step 3:</strong> F - ${f} = ${fNet} &rArr; F = ${fNet} + ${f} = <strong>${T} N</strong>
+        `
+      };
+    } else {
+      const scenarios = [
+        { obj: "Maglev Train", medium: "negligible friction", exp: 5 },
+        { obj: "Cargo Rocket Sled", medium: "negligible friction", exp: 4 },
+        { obj: "Electric Ferry", medium: "negligible water resistance", exp: 4 },
+        { obj: "Space Probe", medium: "zero friction in deep space", exp: 3 }
+      ];
+      const sc = pick(scenarios);
+      const scale = Math.pow(10, sc.exp);
+      const mCoef = randInt(2, 6);
+      const fCoef = randInt(1, 5);
+      const m = mCoef * scale;
+      const fDrive = fCoef * scale;
+      const a = Number((fDrive / m).toFixed(4));
+      const t = randInt(20, 200);
+      const v = Number((a * t).toFixed(1));
+      const exactT = Number((v / a).toFixed(2));
+
+      const fStr = `${fCoef} × 10${toSup(sc.exp)} N`;
+      const mStr = `${mCoef} × 10${toSup(sc.exp)} kg`;
+
+      q = {
+        type: "type2",
+        source: "Built-in",
+        title: `Motion from Force: ${sc.obj}`,
+        text: `A ${sc.obj.toLowerCase()} accelerates from rest with a driving force of ${fStr}. Its total mass is ${mStr}. Assuming ${sc.medium}, find the time needed to reach a speed of ${v} m s⁻¹.`,
+        fbd: { label: sc.obj, leftForce: "", rightForce: `Driving F = ${fStr}`, upForce: "Support Force", downForce: "Weight mg" },
+        step1Label: "Step 1 & 2: Net horizontal force F_net (in N)",
+        step1Ans: fDrive,
+        step2Label: "Step 3: Acceleration a (in m s⁻²) using F_net = ma",
+        step2Ans: a,
+        finalLabel: "Step 4: Time t needed (in s) using v = u + at",
+        finalAns: exactT,
+        unit: "s",
+        solutionHtml: `
+          <strong>Step 1 &amp; 2:</strong> F_net = <strong>${fDrive.toLocaleString()} N</strong><br/>
+          <strong>Step 3:</strong> a = F_net / m = (${fStr}) / (${mStr}) = <strong>${a.toFixed(3)} m s⁻²</strong><br/>
+          <strong>Step 4:</strong> ${v} = 0 + (${a.toFixed(3)})t &rArr; t = <strong>${exactT} s</strong>
+        `
+      };
+    }
+
+    loadQuestionIntoUI(q);
+  }
+
+  function loadQuestionIntoUI(q) {
+    state.currentQ = q;
+    state.aiUsedOnCurrent = false;
+
+    const typeBadge = document.getElementById("qTypeBadge");
+    typeBadge.textContent = q.type === "type1" ? "Type 1: Force from Motion" : "Type 2: Motion from Force";
+    typeBadge.className = "badge " + (q.type === "type1" ? "badge-orange" : "badge-blue");
+
+    document.getElementById("qSourceBadge").textContent = q.source === "AI" ? "AI Generated" : "Built-in Randomizer";
+    document.getElementById("qTitle").textContent = q.title;
+    document.getElementById("qText").textContent = q.text;
+
+    renderFBD("practiceFbd", q.fbd);
+
+    document.getElementById("step1Label").textContent = q.step1Label;
+    document.getElementById("step2Label").textContent = q.step2Label;
+    document.getElementById("finalLabel").textContent = q.finalLabel;
+
+    document.getElementById("step1Input").value = "";
+    document.getElementById("step2Input").value = "";
+    document.getElementById("finalInput").value = "";
+
+    document.getElementById("feedbackBox").classList.add("hidden");
+    document.getElementById("aiFeedbackBox").classList.add("hidden");
+    document.getElementById("solutionBox").classList.add("hidden");
+    document.getElementById("solutionBox").innerHTML = q.solutionHtml;
+  }
+
+// --- AI CALLER ---
+  async function callAI(prompt, expectJson = false) {
+    if (CONFIG.AI_MODE === "proxy") {
+      if (!isSheetConfigured()) {
+        throw new Error("Teacher has not configured GOOGLE_SHEET_WEBAPP_URL in the page code yet.");
+      }
+      const res = await fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "askAI", prompt, expectJson })
+      });
+
+      const rawText = await res.text();
+      if (!rawText || !rawText.trim()) {
+        throw new Error("Apps Script returned an empty response. Check your Web App URL and deployment.");
+      }
+      if (rawText.trim().startsWith("<")) {
+        throw new Error("Apps Script returned HTML instead of JSON. Ensure Web App access is set to 'Anyone' and redeployed as a New version.");
+      }
+
+      const data = JSON.parse(rawText);
+      if (data.status !== "success") throw new Error(data.message || "AI proxy error");
+      return data.reply;
+    } else {
+      if (!CONFIG.GEMINI_API_KEY) {
+        throw new Error("Teacher has not configured GEMINI_API_KEY in the page code.");
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(CONFIG.GEMINI_API_KEY)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: expectJson ? "application/json" : "text/plain"
+          }
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      return parts.filter(p => !p.thought && p.text).map(p => p.text).join("");
+    }
+  }
+
+  async function generateAIQuestion() {
+    const btn = document.getElementById("btnAiGen");
+    btn.disabled = true;
+    btn.textContent = "Generating...";
+    const sel = document.getElementById("topicSelect").value;
+    const chosenType = sel === "random" ? (Math.random() < 0.5 ? "type1" : "type2") : sel;
+
+    const prompt = `
+Create a high school physics problem based on Newton's Second Law (F_net = ma) and uniformly accelerated motion (v = u + at).
+Type requested: ${chosenType === "type1" ? "Type 1: Given mass, initial speed (0 or non-zero), final speed, time, and friction, find the unknown pulling/driving force (like a dog sledge)." : "Type 2: Given driving force, mass, negligible friction, and target speed from rest, find the time needed (like a maglev train)."}
+
+Return ONLY valid JSON with this exact schema:
+{
+  "type": "${chosenType}",
+  "title": "Short creative title",
+  "text": "Full problem statement with clear SI units",
+  "objName": "Short object name for FBD (max 18 chars)",
+  "leftForceLabel": "e.g. Friction f = 120 N or empty string if negligible",
+  "rightForceLabel": "e.g. Tension T = ? or Driving F = 5000 N",
+  "step1Label": "Label asking for Step 1 numerical value",
+  "step1Ans": 0,
+  "step2Label": "Label asking for Step 2 numerical value",
+  "step2Ans": 0,
+  "finalLabel": "Label asking for Final Answer numerical value",
+  "finalAns": 0,
+  "unit": "N or s",
+  "solutionHtml": "Concise HTML showing Step 1, Step 2, Step 3 calculations"
+}
+Ensure all numbers are physically accurate and step1Ans, step2Ans, finalAns are plain numbers.`;
+
+    try {
+      let raw = await callAI(prompt, true);
+      if (!raw || !raw.trim()) {
+        throw new Error("AI returned empty content.");
+      }
+      // Strip accidental markdown code fences if any
+      raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
+
+      const parsed = JSON.parse(raw);
+      loadQuestionIntoUI({
+        type: parsed.type,
+        source: "AI",
+        title: parsed.title,
+        text: parsed.text,
+        fbd: {
+          label: parsed.objName || "Object",
+          leftForce: parsed.leftForceLabel || "",
+          rightForce: parsed.rightForceLabel || "Force",
+          upForce: "Normal R",
+          downForce: "Weight mg"
+        },
+        step1Label: parsed.step1Label,
+        step1Ans: Number(parsed.step1Ans),
+        step2Label: parsed.step2Label,
+        step2Ans: Number(parsed.step2Ans),
+        finalLabel: parsed.finalLabel,
+        finalAns: Number(parsed.finalAns),
+        unit: parsed.unit || "",
+        solutionHtml: parsed.solutionHtml
+      });
+    } catch (err) {
+      alert("AI Generation unavailable: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "AI Generate Question";
+    }
+  }
+  async function askAIHint() {
+    if (!state.currentQ) return;
+    const btn = document.getElementById("btnAiHint");
+    const box = document.getElementById("aiFeedbackBox");
+    btn.disabled = true;
+    btn.textContent = "Thinking...";
+    state.aiUsedOnCurrent = true;
+
+    const s1 = document.getElementById("step1Input").value || "(blank)";
+    const s2 = document.getElementById("step2Input").value || "(blank)";
+    const fin = document.getElementById("finalInput").value || "(blank)";
+
+    const prompt = `
+You are a supportive physics tutor. A student is solving this question:
+"${state.currentQ.text}"
+
+Student's current inputs:
+- ${state.currentQ.step1Label}: ${s1}
+- ${state.currentQ.step2Label}: ${s2}
+- ${state.currentQ.finalLabel}: ${fin}
+
+Correct values (DO NOT reveal the final number directly):
+- Step 1: ${state.currentQ.step1Ans}
+- Step 2: ${state.currentQ.step2Ans}
+- Final: ${state.currentQ.finalAns}
+
+Give a short, encouraging 2-3 sentence hint guiding them to the next step or spotting any calculation/sign error.`;
+
+    try {
+      const reply = await callAI(prompt, false);
+      box.innerHTML = `<strong>AI Tutor Hint:</strong><br/>${reply.replace(/\n/g, "<br/>")}`;
+      box.classList.remove("hidden");
+    } catch (err) {
+      box.innerHTML = `<strong>AI Hint unavailable:</strong> ${err.message}`;
+      box.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Ask AI Tutor for Hint";
+    }
+  }
+
+  // --- ANSWER CHECKING & GOOGLE SHEET LOGGING ---
+  function isClose(userVal, targetVal) {
+    if (isNaN(userVal)) return false;
+    if (targetVal === 0) return Math.abs(userVal) < 0.01;
+    return Math.abs(userVal - targetVal) / Math.abs(targetVal) <= 0.025;
+  }
+
+  async function checkAnswer() {
+    if (!state.currentQ) return;
+    const q = state.currentQ;
+    const s1 = parseFloat(document.getElementById("step1Input").value);
+    const s2 = parseFloat(document.getElementById("step2Input").value);
+    const fin = parseFloat(document.getElementById("finalInput").value);
+
+    const s1Ok = isClose(s1, q.step1Ans);
+    const s2Ok = isClose(s2, q.step2Ans);
+    const finOk = isClose(fin, q.finalAns);
+
+    const fb = document.getElementById("feedbackBox");
+    fb.classList.remove("hidden", "ok", "err");
+
+    if (finOk) {
+      fb.classList.add("ok");
+      fb.innerHTML = `<strong>Correct!</strong> Great job applying Newton's Second Law. Final Answer: <strong>${q.finalAns} ${q.unit}</strong>` +
+        (!s1Ok || !s2Ok ? `<br/><small>Note: Check your intermediate steps (Step 1: ${s1Ok ? "OK" : q.step1Ans}, Step 2: ${s2Ok ? "OK" : q.step2Ans}).</small>` : "");
+    } else {
+      fb.classList.add("err");
+      fb.innerHTML = `<strong>Not quite yet.</strong><br/>
+        • Step 1: ${s1Ok ? "Correct" : "Check your calculation"}<br/>
+        • Step 2: ${s2Ok ? "Correct" : "Check your calculation"}<br/>
+        • Final Answer: Incorrect (Expected around ${q.finalAns} ${q.unit}). Try using the AI Tutor Hint or review the Worked Solution.`;
+    }
+
+    const logEntry = {
+      action: "logAttempt",
+      timestamp: new Date().toLocaleString(),
+      studentId: state.studentId || "Guest",
+      studentName: state.studentName || "Guest",
+      studentClass: state.studentClass || "-",
+      questionType: q.type,
+      sourceMode: q.source,
+      questionText: q.text,
+      step1Answer: isNaN(s1) ? "" : s1,
+      step2Answer: isNaN(s2) ? "" : s2,
+      finalAnswer: isNaN(fin) ? "" : fin,
+      expectedAnswer: `${q.finalAns} ${q.unit}`,
+      isCorrect: finOk,
+      score: (state.logs.filter(l => l.isCorrect).length + (finOk ? 1 : 0)) * 10,
+      aiUsed: state.aiUsedOnCurrent,
+      synced: false
+    };
+
+    if (isSheetConfigured()) {
+      try {
+        const res = await fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(logEntry)
+        });
+        const data = await res.json();
+        if (data.status === "success") logEntry.synced = true;
+      } catch (e) {
+        console.warn("Google Sheet sync failed, saved locally:", e);
+      }
+    }
+
+    state.logs.unshift(logEntry);
+    localStorage.setItem("nsl_logs", JSON.stringify(state.logs));
+    updateHeader();
+    renderLogs();
+  }
+
+  function toggleSolution() {
+    document.getElementById("solutionBox").classList.toggle("hidden");
+  }
+
+  function renderLogs() {
+    const tbody = document.getElementById("logTableBody");
+    tbody.innerHTML = state.logs.map(l => `
+      <tr>
+        <td>${l.timestamp}</td>
+        <td>${l.questionType}</td>
+        <td>${l.sourceMode}</td>
+        <td style="max-width:260px;">${l.questionText.slice(0, 80)}...</td>
+        <td>${l.finalAnswer}</td>
+        <td>${l.expectedAnswer}</td>
+        <td><span class="badge ${l.isCorrect ? "badge-green" : "badge-orange"}">${l.isCorrect ? "Correct" : "Incorrect"}</span></td>
+        <td>${l.synced ? "Synced" : "Local"}</td>
+      </tr>
+    `).join("");
+  }
+
+  function exportCSV() {
+    const headers = ["Timestamp","Student ID","Name","Class","Type","Source","Final Answer","Expected","Correct"];
+    const rows = state.logs.map(l => [
+      `"${l.timestamp}"`, `"${l.studentId}"`, `"${l.studentName}"`, `"${l.studentClass}"`,
+      l.questionType, l.sourceMode, l.finalAnswer, `"${l.expectedAnswer}"`, l.isCorrect
+    ].join(","));
+    const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "newton_physics_progress.csv";
+    a.click();
+  }
+
+  function clearLogs() {
+    if (confirm("Clear local history? (Data already saved in Google Sheets will remain there.)")) {
+      state.logs = [];
+      localStorage.removeItem("nsl_logs");
+      updateHeader();
+      renderLogs();
+    }
+  }
+</script>
+</body>
+</html>
