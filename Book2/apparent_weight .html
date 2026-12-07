@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apparent Weight in a Lift — Interactive Simulation &amp; Exercises</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --orange: #ea580c;
+      --orange-soft: #ffedd5;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 18px 24px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 3px 0 0;
+      font-size: 0.9rem;
+      color: #dbeafe;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: #e0e7ff;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-tab.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    main {
+      max-width: 1220px;
+      margin: 22px auto 40px;
+      padding: 0 18px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Grid Layout for Simulation */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Lift Shaft Column */
+    .shaft-wrapper {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .motion-guide {
+      width: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--orange);
+      text-align: center;
+    }
+
+    .motion-arrow-track {
+      flex: 1;
+      width: 6px;
+      background: var(--orange);
+      border-radius: 3px;
+      position: relative;
+      margin: 8px 0;
+      transition: opacity 0.2s;
+    }
+
+    .motion-arrow-track.down::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 13px solid var(--orange);
+    }
+
+    .motion-arrow-track.up::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-bottom: 13px solid var(--orange);
+    }
+
+    .lift-shaft {
+      position: relative;
+      width: 240px;
+      height: 460px;
+      background: linear-gradient(90deg, #94a3b8 0%, #cbd5e1 12%, #e2e8f0 50%, #cbd5e1 88%, #94a3b8 100%);
+      border: 3px solid #475569;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .shaft-wall-markers {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 56px,
+        rgba(71, 85, 105, 0.22) 56px,
+        rgba(71, 85, 105, 0.22) 60px
+      );
+      pointer-events: none;
+    }
+
+    .cable {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      background: #334155;
+      z-index: 1;
+    }
+
+    .lift-cabin {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      height: 210px;
+      background: #fef9c3;
+      border: 4px solid #334155;
+      border-radius: 8px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .cabin-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: #334155;
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    .cabin-window {
+      position: absolute;
+      top: 28px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .cabin-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 184px;
+    }
+
+    .shaft-telemetry {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .telemetry-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 6px;
+    }
+
+    .telemetry-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .telemetry-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right Column Panels */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Controls Card */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-cycle {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border-color: #d8b4fe;
+    }
+    .btn-cycle:hover { background: #e9d5ff; }
+    .btn-cycle.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+
+    .direction-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .dir-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .dir-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Physics Analysis Grid (Force Diagram + Equation + Feeling) */
+    .physics-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 720px) {
+      .physics-grid { grid-template-columns: 1fr; }
+    }
+
+    .fbd-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fbd-caption {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .law-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sign-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      width: fit-content;
+    }
+
+    .equation-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .eq-sub {
+      font-size: 0.95rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: #334155;
+    }
+
+    .eq-result {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .feeling-banner {
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid transparent;
+    }
+
+    .feeling-loss { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+    .feeling-actual { background: var(--green-soft); border-color: #86efac; color: #166534; }
+    .feeling-gain { background: var(--purple-soft); border-color: #d8b4fe; color: #5b21b6; }
+    .feeling-zero { background: var(--red-soft); border-color: #fca5a5; color: #991b1b; }
+
+    .feeling-title { font-weight: 800; font-size: 1rem; }
+    .feeling-sub { font-size: 0.84rem; opacity: 0.92; }
+
+    /* Graph Card */
+    .graph-container {
+      width: 100%;
+      height: 170px;
+      position: relative;
+    }
+
+    canvas#rtCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .note-box {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Exercises Tab */
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .score-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .q-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .q-prompt {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+
+    .mcq-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .mcq-opt {
+      text-align: left;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: all 0.16s;
+    }
+
+    .mcq-opt:hover { background: #eff6ff; border-color: #93c5fd; }
+    .mcq-opt.correct { background: var(--green-soft); border-color: var(--green); color: #14532d; font-weight: 700; }
+    .mcq-opt.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+
+    .num-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .num-input {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      width: 150px;
+      font-weight: 600;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-soft); color: #14532d; border: 1px solid #86efac; }
+    .feedback.err { background: var(--red-soft); color: #7f1d1d; border: 1px solid #fca5a5; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .summary-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Apparent Weight in a Lift (Fig. 6.23)</h1>
+        <p>Explore how acceleration affects the normal reaction <em>R</em> and a person's feeling of weight</p>
+      </div>
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="sim">Interactive Simulation</button>
+        <button class="nav-tab" data-tab="quiz">Exercises &amp; Practice</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= SIMULATION TAB ================= -->
+    <section id="tab-sim" class="tab-panel active">
+      <div class="sim-grid">
+        <!-- Left: Animated Lift Shaft -->
+        <div class="card">
+          <div class="card-title">
+            <span>Lift Motion</span>
+            <span id="phaseBadge" style="font-size:0.78rem; padding:3px 9px; border-radius:999px; background:#eff6ff; color:#1d4ed8;">Descending</span>
+          </div>
+
+          <div class="shaft-wrapper">
+            <div class="motion-guide">
+              <span id="motionTopText"></span>
+              <div id="motionArrow" class="motion-arrow-track down"></div>
+              <span id="motionBottomText">direction<br>of motion</span>
+            </div>
+
+            <div class="lift-shaft" id="liftShaft">
+              <div class="shaft-wall-markers" id="wallMarkers"></div>
+              <div class="cable" id="liftCable" style="height: 40px;"></div>
+
+              <div class="lift-cabin" id="liftCabin" style="top: 40px;">
+                <div class="cabin-top-bar">
+                  <span id="cabinFloorText">DESCENDING</span>
+                  <span id="cabinScaleText">264.3 N</span>
+                </div>
+                <div class="cabin-window"></div>
+
+                <!-- Girl + Scale SVG inside lift -->
+                <svg class="cabin-svg" viewBox="0 0 200 184" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Weighing Scale -->
+                  <rect x="116" y="158" width="58" height="14" rx="4" fill="#64748b" />
+                  <rect x="141" y="92" width="8" height="68" fill="#94a3b8" />
+                  <circle cx="145" cy="74" r="24" fill="#f8fafc" stroke="#334155" stroke-width="4" />
+                  <circle cx="145" cy="74" r="3" fill="#1e293b" />
+                  <!-- Scale Needle (rotates dynamically) -->
+                  <line id="scaleNeedle" x1="145" y1="74" x2="145" y2="54" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" />
+                  <!-- Scale Platform -->
+                  <rect x="34" y="162" width="90" height="10" rx="3" fill="#475569" />
+                  <rect x="40" y="157" width="78" height="6" rx="2" fill="#94a3b8" />
+
+                  <!-- Girl Group (moves slightly up if weightless) -->
+                  <g id="girlGroup">
+                    <!-- Legs -->
+                    <line id="leftLeg" x1="68" y1="132" x2="66" y2="157" stroke="#fed7aa" stroke-width="7" stroke-linecap="round" />
+                    <line id="rightLeg" x1="86" y1="132" x2="88" y2="157" stroke="#fed7aa" stroke-width="7" stroke-linecap="round" />
+                    <!-- Shoes -->
+                    <ellipse cx="64" cy="157" rx="7" ry="4" fill="#1e293b" />
+                    <ellipse cx="90" cy="157" rx="7" ry="4" fill="#1e293b" />
+                    <!-- Dress / Torso -->
+                    <path d="M62 84 L92 84 L98 134 L56 134 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+                    <!-- Arms (change angle based on feeling!) -->
+                    <line id="leftArm" x1="62" y1="88" x2="46" y2="115" stroke="#fed7aa" stroke-width="6" stroke-linecap="round" />
+                    <line id="rightArm" x1="92" y1="88" x2="108" y2="115" stroke="#fed7aa" stroke-width="6" stroke-linecap="round" />
+                    <!-- Head & Hair -->
+                    <circle cx="57" cy="64" r="7" fill="#451a03" />
+                    <circle cx="97" cy="64" r="7" fill="#451a03" />
+                    <circle cx="77" cy="66" r="18" fill="#fed7aa" stroke="#fdba74" stroke-width="1" />
+                    <path d="M59 64 C59 46, 95 46, 95 64 C88 57, 66 57, 59 64 Z" fill="#451a03" />
+                    <!-- Eyes & Mouth -->
+                    <circle cx="71" cy="66" r="2.2" fill="#1e293b" />
+                    <circle cx="83" cy="66" r="2.2" fill="#1e293b" />
+                    <path id="girlMouth" d="M72 74 Q77 78 82 74" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="shaft-telemetry">
+            <div class="telemetry-box">
+              <div class="telemetry-label">Velocity <em>v</em></div>
+              <div class="telemetry-val" id="velReadout">2.0 m/s ↓</div>
+            </div>
+            <div class="telemetry-box">
+              <div class="telemetry-label">Accel. <em>a</em></div>
+              <div class="telemetry-val" id="accReadout">1.00 m/s² ↓</div>
+            </div>
+            <div class="telemetry-box">
+              <div class="telemetry-label">Scale <em>R</em></div>
+              <div class="telemetry-val" id="scaleReadout">264.3 N</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls, Force Diagram, Newton's 2nd Law & Graph -->
+        <div class="right-stack">
+          <div class="card">
+            <div class="card-title">
+              <span>Motion Scenarios &amp; Parameters</span>
+              <div class="direction-toggle" title="Switch lift travel direction">
+                <button class="dir-btn active" data-dir="down">Descending (Fig. 6.23)</button>
+                <button class="dir-btn" data-dir="up">Ascending</button>
+              </div>
+            </div>
+
+            <div class="preset-row">
+              <button class="btn active" id="btnSpeedUp">1. Speeding up (1 m s⁻²)</button>
+              <button class="btn" id="btnConstVel">2. Constant velocity (a = 0)</button>
+              <button class="btn" id="btnSlowDown">3. Slowing down (1 m s⁻²)</button>
+              <button class="btn btn-cycle" id="btnFullCycle">▶ Auto-Play Full Ride</button>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="slider-group">
+                <label>
+                  <span>Girl's Mass (<em>m</em>)</span>
+                  <span id="massVal">30 kg</span>
+                </label>
+                <input type="range" id="massSlider" min="15" max="80" step="1" value="30" />
+                <div class="slider-hints"><span>15 kg</span><span>Default: 30 kg</span><span>80 kg</span></div>
+              </div>
+
+              <div class="slider-group">
+                <label>
+                  <span id="accSliderLabel">Acceleration (downwards +)</span>
+                  <span id="accSliderVal">+1.0 m s⁻²</span>
+                </label>
+                <input type="range" id="accSlider" min="-5" max="9.81" step="0.1" value="1.0" />
+                <div class="slider-hints">
+                  <span id="accMinHint">-5 m/s² (Slowing down)</span>
+                  <span>0</span>
+                  <span id="accMaxHint">+9.81 (Free fall)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Force Diagram &amp; Newton's 2nd Law</div>
+
+            <div class="physics-grid">
+              <!-- Dynamic Free-Body Diagram -->
+              <div class="fbd-box">
+                <div class="fbd-caption">Force &amp; Accel. Diagram</div>
+                <svg id="fbdSvg" viewBox="0 0 180 230" width="180" height="225">
+                  <defs>
+                    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#16a34a" />
+                    </marker>
+                    <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#7c3aed" />
+                    </marker>
+                  </defs>
+
+                  <!-- Center body dot -->
+                  <circle cx="105" cy="115" r="22" fill="#f1f5f9" stroke="#64748b" stroke-width="2" />
+                  <text x="105" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">m</text>
+
+                  <!-- mg arrow (downwards) -->
+                  <line id="vecMg" x1="105" y1="137" x2="105" y2="197" stroke="#16a34a" stroke-width="5" marker-end="url(#arrowGreen)" />
+                  <text id="lblMg" x="120" y="182" font-size="12" font-weight="700" fill="#15803d">mg</text>
+
+                  <!-- R arrow (upwards) -->
+                  <line id="vecR" x1="105" y1="93" x2="105" y2="38" stroke="#16a34a" stroke-width="5" marker-end="url(#arrowGreen)" />
+                  <text id="lblR" x="120" y="54" font-size="12" font-weight="700" fill="#15803d">R</text>
+
+                  <!-- Acceleration arrow (purple, to the left) -->
+                  <line id="vecA" x1="34" y1="95" x2="34" y2="135" stroke="#7c3aed" stroke-width="4" marker-end="url(#arrowPurple)" />
+                  <text id="lblA" x="34" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">a</text>
+                </svg>
+              </div>
+
+              <!-- Newton's 2nd Law & Feeling of Weight -->
+              <div class="law-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <span class="sign-badge" id="signConventionBadge">Sign convention: ↓ + (downwards positive)</span>
+                  <span style="font-size:0.82rem; color:var(--muted);"><em>g</em> = 9.81 m s⁻²</span>
+                </div>
+
+                <div class="equation-card">
+                  <div class="eq-formula" id="eqFormula">mg − R = ma</div>
+                  <div class="eq-sub" id="eqSub">294.3 − R = (30)(1.0)</div>
+                  <div class="eq-result" id="eqResult">R = 264.3 N (Actual weight mg = 294.3 N)</div>
+                </div>
+
+                <div class="feeling-banner feeling-loss" id="feelingBanner">
+                  <div>
+                    <div class="feeling-title" id="feelingTitle">Feeling a LOSS in weight (R &lt; mg)</div>
+                    <div class="feeling-sub" id="feelingSub">The lift is accelerating downwards, so the floor pushes up less strongly.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Live Scale Reading <em>R</em> vs Time</span>
+              <span style="font-size:0.78rem; color:var(--muted); font-weight:500;">Dashed line = actual weight (<em>mg</em>)</span>
+            </div>
+            <div class="graph-container">
+              <canvas id="rtCanvas"></canvas>
+            </div>
+            <div class="note-box" style="margin-top:10px;">
+              <strong>Physics Note:</strong> In Fig. 6.23 (row 3), when <em>m</em> = 30 kg, <em>mg</em> = 294.3 N and <em>a</em> = −1 m s⁻² (slowing down), Newton's 2nd law gives 294.3 − <em>R</em> = (30)(−1) ⇒ <strong><em>R</em> = 324.3 N</strong>. (Some printed versions of the textbook contain a typo showing 314.3 N; this simulation uses the exact physics calculation.)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EXERCISES TAB ================= -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="quiz-header" style="margin-bottom:8px;">
+          <div>
+            <h2 style="margin:0; font-size:1.15rem;">Practice Exercises: Apparent Weight in a Lift</h2>
+            <p style="margin:4px 0 0; font-size:0.9rem; color:var(--muted);">
+              Test your understanding of Fig. 6.23. Use <em>g</em> = 9.81 m s⁻² for calculations.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="score-pill" id="scorePill">Score: 0 / 5</div>
+            <button class="btn" id="btnNewNumbers">↻ New Random Values (Q3–Q5)</button>
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <div class="summary-item">
+            <strong>Accelerating downwards:</strong><br>
+            <em>R</em> &lt; <em>mg</em> → feels a <strong>loss</strong> in weight.<br>
+            <span style="color:var(--muted); font-size:0.82rem;">(Descending &amp; speeding up, OR ascending &amp; slowing down)</span>
+          </div>
+          <div class="summary-item">
+            <strong>Constant velocity (<em>a</em> = 0):</strong><br>
+            <em>R</em> = <em>mg</em> → feels <strong>actual</strong> weight.<br>
+            <span style="color:var(--muted); font-size:0.82rem;">(Lift stationary or moving steadily up/down)</span>
+          </div>
+          <div class="summary-item">
+            <strong>Accelerating upwards:</strong><br>
+            <em>R</em> &gt; <em>mg</em> → feels a <strong>gain</strong> in weight.<br>
+            <span style="color:var(--muted); font-size:0.82rem;">(Descending &amp; slowing down, OR ascending &amp; speeding up)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-list" id="exerciseList">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const G = 9.81;
+
+      // ---------------- TAB SWITCHING ----------------
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      navTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          navTabs.forEach(b => b.classList.remove('active'));
+          tabPanels.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'sim') resizeCanvas();
+        });
+      });
+
+      // ---------------- SIMULATION STATE ----------------
+      const state = {
+        direction: 'down', // 'down' (Fig 6.23) or 'up'
+        mass: 30,
+        // accSigned is along the active positive direction:
+        // when direction === 'down': + is downwards
+        // when direction === 'up':   + is upwards
+        accSigned: 1.0,
+        preset: 'speedup', // 'speedup', 'const', 'slowdown', 'custom', 'cycle'
+        autoCycle: false,
+        cycleTime: 0,
+        wallOffset: 0,
+        cabinY: 40, // visual Y in shaft [25 .. 225]
+        simSpeed: 2.0, // visual speed in m/s
+        history: [], // {t, R, mg}
+        elapsed: 0
+      };
+
+      // DOM elements
+      const btnSpeedUp = document.getElementById('btnSpeedUp');
+      const btnConstVel = document.getElementById('btnConstVel');
+      const btnSlowDown = document.getElementById('btnSlowDown');
+      const btnFullCycle = document.getElementById('btnFullCycle');
+      const dirBtns = document.querySelectorAll('.dir-btn');
+      const massSlider = document.getElementById('massSlider');
+      const accSlider = document.getElementById('accSlider');
+      const massVal = document.getElementById('massVal');
+      const accSliderLabel = document.getElementById('accSliderLabel');
+      const accSliderVal = document.getElementById('accSliderVal');
+      const accMinHint = document.getElementById('accMinHint');
+      const accMaxHint = document.getElementById('accMaxHint');
+
+      const phaseBadge = document.getElementById('phaseBadge');
+      const motionArrow = document.getElementById('motionArrow');
+      const cabinFloorText = document.getElementById('cabinFloorText');
+      const cabinScaleText = document.getElementById('cabinScaleText');
+      const liftCabin = document.getElementById('liftCabin');
+      const liftCable = document.getElementById('liftCable');
+      const wallMarkers = document.getElementById('wallMarkers');
+
+      const scaleNeedle = document.getElementById('scaleNeedle');
+      const girlGroup = document.getElementById('girlGroup');
+      const leftArm = document.getElementById('leftArm');
+      const rightArm = document.getElementById('rightArm');
+      const girlMouth = document.getElementById('girlMouth');
+
+      const velReadout = document.getElementById('velReadout');
+      const accReadout = document.getElementById('accReadout');
+      const scaleReadout = document.getElementById('scaleReadout');
+
+      const vecMg = document.getElementById('vecMg');
+      const vecR = document.getElementById('vecR');
+      const vecA = document.getElementById('vecA');
+      const lblA = document.getElementById('lblA');
+      const signConventionBadge = document.getElementById('signConventionBadge');
+      const eqFormula = document.getElementById('eqFormula');
+      const eqSub = document.getElementById('eqSub');
+      const eqResult = document.getElementById('eqResult');
+      const feelingBanner = document.getElementById('feelingBanner');
+      const feelingTitle = document.getElementById('feelingTitle');
+      const feelingSub = document.getElementById('feelingSub');
+
+      const rtCanvas = document.getElementById('rtCanvas');
+      const ctx = rtCanvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = rtCanvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          rtCanvas.width = rect.width * window.devicePixelRatio;
+          rtCanvas.height = rect.height * window.devicePixelRatio;
+        }
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Compute true physics quantities
+      function getPhysics() {
+        const m = state.mass;
+        const mg = m * G;
+        const a = state.accSigned; // positive along travel direction
+        let R;
+        // Downwards positive: mg - R = ma => R = m(g - a)
+        // Upwards positive:   R - mg = ma => R = m(g + a)
+        if (state.direction === 'down') {
+          R = Math.max(0, m * (G - a));
+        } else {
+          R = Math.max(0, m * (G + a));
+        }
+        // True downward acceleration for visual/conceptual classification
+        const aDown = state.direction === 'down' ? a : -a;
+        return { m, mg, a, R, aDown };
+      }
+
+      function setActivePresetButton(id) {
+        [btnSpeedUp, btnConstVel, btnSlowDown, btnFullCycle].forEach(b => b.classList.remove('active'));
+        if (id) document.getElementById(id).classList.add('active');
+      }
+
+      function applyPreset(type) {
+        state.autoCycle = false;
+        state.preset = type;
+        if (type === 'speedup') {
+          state.accSigned = 1.0;
+          setActivePresetButton('btnSpeedUp');
+        } else if (type === 'const') {
+          state.accSigned = 0.0;
+          setActivePresetButton('btnConstVel');
+        } else if (type === 'slowdown') {
+          state.accSigned = -1.0;
+          setActivePresetButton('btnSlowDown');
+        }
+        accSlider.value = state.accSigned;
+        updateStaticUI();
+      }
+
+      btnSpeedUp.addEventListener('click', () => applyPreset('speedup'));
+      btnConstVel.addEventListener('click', () => applyPreset('const'));
+      btnSlowDown.addEventListener('click', () => applyPreset('slowdown'));
+
+      btnFullCycle.addEventListener('click', () => {
+        state.autoCycle = !state.autoCycle;
+        if (state.autoCycle) {
+          state.preset = 'cycle';
+          state.cycleTime = 0;
+          setActivePresetButton('btnFullCycle');
+        } else {
+          applyPreset('const');
+        }
+      });
+
+      dirBtns.forEach(b => {
+        b.addEventListener('click', () => {
+          dirBtns.forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          state.direction = b.dataset.dir;
+          state.cycleTime = 0;
+          // Update slider limits so free fall is reachable in both directions
+          if (state.direction === 'down') {
+            accSlider.min = -5;
+            accSlider.max = 9.81;
+            accSliderLabel.textContent = 'Acceleration (downwards +)';
+            accMinHint.textContent = '-5 m/s² (Slowing down)';
+            accMaxHint.textContent = '+9.81 (Free fall)';
+            motionArrow.className = 'motion-arrow-track down';
+            phaseBadge.textContent = 'Descending';
+          } else {
+            accSlider.min = -9.81;
+            accSlider.max = 5;
+            accSliderLabel.textContent = 'Acceleration (upwards +)';
+            accMinHint.textContent = '-9.81 (Free fall)';
+            accMaxHint.textContent = '+5 m/s² (Speeding up)';
+            motionArrow.className = 'motion-arrow-track up';
+            phaseBadge.textContent = 'Ascending';
+          }
+          accSlider.value = state.accSigned;
+          updateStaticUI();
+        });
+      });
+
+      massSlider.addEventListener('input', () => {
+        state.mass = Number(massSlider.value);
+        massVal.textContent = `${state.mass} kg`;
+        updateStaticUI();
+      });
+
+      accSlider.addEventListener('input', () => {
+        state.autoCycle = false;
+        state.preset = 'custom';
+        setActivePresetButton(null);
+        state.accSigned = Number(accSlider.value);
+        updateStaticUI();
+      });
+
+      function updateStaticUI() {
+        const { m, mg, a, R, aDown } = getPhysics();
+
+        massVal.textContent = `${m} kg`;
+        const signStr = a > 0 ? `+${a.toFixed(1)}` : a.toFixed(1);
+        accSliderVal.textContent = `${signStr} m s⁻²`;
+
+        // Scale readouts
+        const rStr = `${R.toFixed(1)} N`;
+        cabinScaleText.textContent = rStr;
+        scaleReadout.textContent = rStr;
+
+        // Acceleration readout with arrow
+        if (Math.abs(aDown) < 0.02) {
+          accReadout.textContent = '0.00 m/s²';
+        } else if (aDown > 0) {
+          accReadout.textContent = `${aDown.toFixed(2)} m/s² ↓`;
+        } else {
+          accReadout.textContent = `${Math.abs(aDown).toFixed(2)} m/s² ↑`;
+        }
+
+        // Rotate scale needle (0 N -> -110 deg, 1000 N -> +110 deg, centered near mg)
+        const maxScale = Math.max(600, mg * 2);
+        const angleDeg = -110 + (R / maxScale) * 220;
+        scaleNeedle.setAttribute('transform', `rotate(${angleDeg} 145 74)`);
+
+        // Girl posture & expression
+        const ratio = R / mg;
+        if (R <= 0.5) {
+          // Weightless! Floating slightly
+          girlGroup.setAttribute('transform', 'translate(0, -10)');
+          leftArm.setAttribute('x2', '38'); leftArm.setAttribute('y2', '58');
+          rightArm.setAttribute('x2', '116'); rightArm.setAttribute('y2', '58');
+          girlMouth.setAttribute('d', 'M73 74 A4 4 0 1 0 81 74 A4 4 0 1 0 73 74');
+        } else if (ratio < 0.96) {
+          // Loss in weight (arms up like Fig. 6.23 row 1)
+          girlGroup.setAttribute('transform', 'translate(0, 0)');
+          leftArm.setAttribute('x2', '42'); leftArm.setAttribute('y2', '62');
+          rightArm.setAttribute('x2', '112'); rightArm.setAttribute('y2', '62');
+          girlMouth.setAttribute('d', 'M72 74 Q77 79 82 74');
+        } else if (ratio > 1.04) {
+          // Gain in weight (knees bent/squished feel like Fig. 6.23 row 3)
+          girlGroup.setAttribute('transform', 'translate(0, 3) scale(1, 0.98)');
+          leftArm.setAttribute('x2', '48'); leftArm.setAttribute('y2', '104');
+          rightArm.setAttribute('x2', '106'); rightArm.setAttribute('y2', '104');
+          girlMouth.setAttribute('d', 'M71 76 Q77 72 83 76');
+        } else {
+          // Actual weight (calm standing like Fig. 6.23 row 2)
+          girlGroup.setAttribute('transform', 'translate(0, 0)');
+          leftArm.setAttribute('x2', '48'); leftArm.setAttribute('y2', '114');
+          rightArm.setAttribute('x2', '106'); rightArm.setAttribute('y2', '114');
+          girlMouth.setAttribute('d', 'M72 74 Q77 77 82 74');
+        }
+
+        // Update Free-Body Diagram vector lengths
+        // Base length for mg = 60px; R scales proportionally (clamped neatly)
+        const baseLen = 58;
+        const rLen = Math.min(92, Math.max(0, baseLen * (R / mg)));
+        vecMg.setAttribute('y2', (137 + baseLen).toFixed(1));
+        if (rLen < 3) {
+          vecR.style.opacity = '0.12';
+          vecR.setAttribute('y2', '90');
+        } else {
+          vecR.style.opacity = '1';
+          vecR.setAttribute('y2', (93 - rLen).toFixed(1));
+        }
+
+        // Acceleration arrow in FBD
+        if (Math.abs(aDown) < 0.05) {
+          vecA.style.opacity = '0';
+          lblA.textContent = 'a = 0';
+          lblA.setAttribute('y', '118');
+        } else {
+          vecA.style.opacity = '1';
+          const aLen = Math.min(50, Math.max(18, Math.abs(aDown) * 14));
+          if (aDown > 0) {
+            vecA.setAttribute('y1', 115 - aLen / 2);
+            vecA.setAttribute('y2', 115 + aLen / 2);
+            lblA.setAttribute('y', 115 - aLen / 2 - 10);
+          } else {
+            vecA.setAttribute('y1', 115 + aLen / 2);
+            vecA.setAttribute('y2', 115 - aLen / 2);
+            lblA.setAttribute('y', 115 - aLen / 2 - 10);
+          }
+          lblA.textContent = 'a';
+        }
+
+        // Newton's 2nd Law panel
+        const aFmt = Math.abs(a) < 0.05 ? '0' : a.toFixed(1);
+        const ma = m * a;
+        if (state.direction === 'down') {
+          signConventionBadge.textContent = 'Sign convention: ↓ + (downwards positive)';
+          eqFormula.textContent = 'mg − R = ma';
+          eqSub.textContent = `${mg.toFixed(1)} − R = (${m})(${aFmt}) = ${ma.toFixed(1)}`;
+        } else {
+          signConventionBadge.textContent = 'Sign convention: ↑ + (upwards positive)';
+          eqFormula.textContent = 'R − mg = ma';
+          eqSub.textContent = `R − ${mg.toFixed(1)} = (${m})(${aFmt}) = ${ma.toFixed(1)}`;
+        }
+        eqResult.textContent = `R = ${R.toFixed(1)} N  (Actual weight mg = ${mg.toFixed(1)} N)`;
+
+        // Feeling of weight banner
+        feelingBanner.className = 'feeling-banner';
+        const motionWord = state.direction === 'down' ? 'descending' : 'ascending';
+        let phaseText = '';
+        if (a > 0.05) phaseText = 'speeding up';
+        else if (a < -0.05) phaseText = 'slowing down';
+        else phaseText = 'moving at constant velocity';
+
+        cabinFloorText.textContent = `${motionWord.toUpperCase()} · ${a === 0 ? 'STEADY' : (a > 0 ? 'SPEEDING UP' : 'SLOWING DOWN')}`;
+
+        if (R <= 0.5) {
+          feelingBanner.classList.add('feeling-zero');
+          feelingTitle.textContent = 'Weightlessness! (R = 0 N)';
+          feelingSub.textContent = `Free fall at g = 9.81 m s⁻² downwards — she loses contact with the scale.`;
+        } else if (R < mg - 0.5) {
+          feelingBanner.classList.add('feeling-loss');
+          feelingTitle.textContent = 'Feeling a LOSS in weight (R < mg)';
+          feelingSub.textContent = `The lift is ${motionWord} and ${phaseText}, so acceleration is downwards.`;
+        } else if (R > mg + 0.5) {
+          feelingBanner.classList.add('feeling-gain');
+          feelingTitle.textContent = 'Feeling a GAIN in weight (R > mg)';
+          feelingSub.textContent = `The lift is ${motionWord} and ${phaseText}, so acceleration is upwards.`;
+        } else {
+          feelingBanner.classList.add('feeling-actual');
+          feelingTitle.textContent = 'Feeling her ACTUAL weight (R = mg)';
+          feelingSub.textContent = `Acceleration is zero (a = 0), so the scale supports her full weight.`;
+        }
+      }
+
+      // Draw R vs t graph
+      function drawGraph() {
+        const w = rtCanvas.width;
+        const h = rtCanvas.height;
+        if (w === 0 || h === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 48 * dpr;
+        const padR = 14 * dpr;
+        const padT = 14 * dpr;
+        const padB = 22 * dpr;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const { mg } = getPhysics();
+        const yMax = Math.max(450, mg * 1.65);
+
+        const yForVal = val => padT + plotH * (1 - Math.min(1, Math.max(0, val / yMax)));
+
+        // Axes
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        // Dashed mg reference line
+        const yMg = yForVal(mg);
+        ctx.save();
+        ctx.setLineDash([5 * dpr, 4 * dpr]);
+        ctx.strokeStyle = '#16a34a';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(padL, yMg);
+        ctx.lineTo(padL + plotW, yMg);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#15803d';
+        ctx.font = `${11 * dpr}px sans-serif`;
+        ctx.fillText(`mg=${mg.toFixed(0)}`, 4 * dpr, yMg + 4 * dpr);
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('0 N', 12 * dpr, padT + plotH);
+        ctx.fillText('R (N)', 6 * dpr, padT + 10 * dpr);
+        ctx.fillText('time →', padL + plotW - 42 * dpr, padT + plotH + 16 * dpr);
+
+        // Plot R history
+        if (state.history.length > 1) {
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 2.5 * dpr;
+          ctx.beginPath();
+          const maxPts = 180;
+          const pts = state.history;
+          pts.forEach((p, idx) => {
+            const x = padL + (idx / (maxPts - 1)) * plotW;
+            const y = yForVal(p.R);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          // Current dot
+          const last = pts[pts.length - 1];
+          const lx = padL + ((pts.length - 1) / (maxPts - 1)) * plotW;
+          const ly = yForVal(last.R);
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(lx, ly, 4 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Main animation loop
+      let lastTs = performance.now();
+      let graphAccum = 0;
+
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        state.elapsed += dt;
+
+        if (state.autoCycle) {
+          // 9-second realistic ride cycle: 0-3s speed up, 3-6s steady, 6-9s slow down, 9-10s pause
+          state.cycleTime = (state.cycleTime + dt) % 10.2;
+          const t = state.cycleTime;
+          if (t < 3) {
+            state.accSigned = 1.0;
+            state.simSpeed = t * 1.0;
+          } else if (t < 6) {
+            state.accSigned = 0.0;
+            state.simSpeed = 3.0;
+          } else if (t < 9) {
+            state.accSigned = -1.0;
+            state.simSpeed = Math.max(0, 3.0 - (t - 6) * 1.0);
+          } else {
+            state.accSigned = 0.0;
+            state.simSpeed = 0;
+          }
+          accSlider.value = state.accSigned;
+          updateStaticUI();
+
+          // Cabin position smoothly traverses shaft during full ride
+          const progress = Math.min(1, t / 9.0);
+          if (state.direction === 'down') {
+            state.cabinY = 25 + progress * 200;
+          } else {
+            state.cabinY = 225 - progress * 200;
+          }
+        } else {
+          // Steady inspection mode: keep cabin centered nicely and scroll shaft markers
+          const targetCabinY = state.direction === 'down' ? 125 : 125;
+          state.cabinY += (targetCabinY - state.cabinY) * Math.min(1, dt * 6);
+
+          if (state.accSigned > 0.05) {
+            // Speeding up loop visually
+            state.simSpeed = 0.8 + ((state.elapsed * Math.abs(state.accSigned) * 0.6) % 3.6);
+          } else if (state.accSigned < -0.05) {
+            // Slowing down loop visually
+            state.simSpeed = Math.max(0.2, 4.2 - ((state.elapsed * Math.abs(state.accSigned) * 0.6) % 3.8));
+          } else {
+            state.simSpeed = 2.0;
+          }
+        }
+
+        // Scroll wall markers opposite to travel direction
+        const scrollDir = state.direction === 'down' ? -1 : 1;
+        state.wallOffset = (state.wallOffset + scrollDir * state.simSpeed * 42 * dt) % 60;
+        wallMarkers.style.backgroundPosition = `0px ${state.wallOffset}px`;
+
+        liftCabin.style.top = `${state.cabinY}px`;
+        liftCable.style.height = `${state.cabinY}px`;
+
+        const dirArrow = state.direction === 'down' ? '↓' : '↑';
+        velReadout.textContent = `${state.simSpeed.toFixed(1)} m/s ${dirArrow}`;
+
+        // Record history ~20 times/sec
+        graphAccum += dt;
+        if (graphAccum >= 0.05) {
+          graphAccum = 0;
+          const { R, mg } = getPhysics();
+          state.history.push({ t: state.elapsed, R, mg });
+          if (state.history.length > 180) state.history.shift();
+          drawGraph();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      applyPreset('speedup');
+      requestAnimationFrame(tick);
+
+      // ---------------- EXERCISES & PRACTICE ----------------
+      const exerciseList = document.getElementById('exerciseList');
+      const scorePill = document.getElementById('scorePill');
+      const btnNewNumbers = document.getElementById('btnNewNumbers');
+
+      let quizData = [];
+      let answeredCorrect = {};
+
+      function updateScore() {
+        const total = quizData.length;
+        const correctCount = Object.values(answeredCorrect).filter(Boolean).length;
+        scorePill.textContent = `Score: ${correctCount} / ${total}`;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function buildExercises() {
+        answeredCorrect = {};
+
+        // Randomized parameters for Q3, Q4, Q5
+        const m3 = randInt(3, 7) * 10; // 30..70 kg
+        const a3 = randInt(1, 3);      // 1..3 m/s^2
+        const r3 = +(m3 * (G - a3)).toFixed(1);
+
+        const m4 = randInt(4, 7) * 10; // 40..70 kg
+        const a4 = randInt(1, 3);      // 1..3 m/s^2
+        const r4 = +(m4 * (G + a4)).toFixed(1);
+
+        const m5 = randInt(4, 6) * 10; // 40..60 kg
+        const a5 = [1.5, 2.0, 2.5][randInt(0, 2)];
+        const isGain5 = Math.random() > 0.5;
+        const r5 = isGain5 ? +(m5 * (G + a5)).toFixed(1) : +(m5 * (G - a5)).toFixed(1);
+
+        quizData = [
+          {
+            id: 'q1',
+            type: 'mcq',
+            badge: 'Question 1 · Concept Check (Fig. 6.23)',
+            prompt: 'A girl stands on a weighing scale in a lift that is DESCENDING and SLOWING DOWN. Which statement is correct?',
+            options: [
+              'The lift is accelerating downwards, so she feels a loss in weight (R < mg).',
+              'The lift is accelerating upwards, so she feels a gain in weight (R > mg).',
+              'The lift has zero acceleration, so she feels her actual weight (R = mg).',
+              'The scale reading drops to zero because the lift is going down.'
+            ],
+            answerIdx: 1,
+            explanation: 'When descending and slowing down, velocity is downwards so the acceleration points upwards. By Newton’s 2nd law (mg − R = ma with a < 0), R > mg, giving a feeling of gain in weight.'
+          },
+          {
+            id: 'q2',
+            type: 'mcq',
+            badge: 'Question 2 · Constant Velocity',
+            prompt: 'A lift moves downwards at a constant velocity of 4 m s⁻¹. What does the weighing scale under a 30 kg girl read?',
+            options: [
+              'Less than 294.3 N',
+              'Equal to 294.3 N',
+              'Greater than 294.3 N',
+              '0 N'
+            ],
+            answerIdx: 1,
+            explanation: 'Moving at a constant velocity means a = 0. Therefore mg − R = 0, so R = mg = 30 × 9.81 = 294.3 N (her actual weight).'
+          },
+          {
+            id: 'q3',
+            type: 'num',
+            badge: 'Question 3 · Descending & Speeding Up',
+            prompt: `A ${m3} kg student stands on a scale inside a descending lift that is speeding up at ${a3} m s⁻². Calculate the scale reading R (in N).`,
+            answer: r3,
+            tol: 0.6,
+            unit: 'N',
+            explanation: `Taking downwards as positive: mg − R = ma ⇒ (${m3})(9.81) − R = (${m3})(${a3}) ⇒ R = ${(m3 * G).toFixed(1)} − ${(m3 * a3).toFixed(1)} = ${r3} N.`
+          },
+          {
+            id: 'q4',
+            type: 'num',
+            badge: 'Question 4 · Descending & Slowing Down',
+            prompt: `A ${m4} kg person is in a descending lift that slows down at ${a4} m s⁻². Calculate the normal reaction R shown on the scale (in N).`,
+            answer: r4,
+            tol: 0.6,
+            unit: 'N',
+            explanation: `Descending and slowing down means acceleration is upwards, so taking ↓ + gives a = −${a4} m s⁻². Thus mg − R = m(−${a4}) ⇒ R = ${(m4 * G).toFixed(1)} + ${(m4 * a4).toFixed(1)} = ${r4} N.`
+          },
+          {
+            id: 'q5',
+            type: 'mcq',
+            badge: 'Question 5 · Diagnose the Lift',
+            prompt: `A ${m5} kg passenger (actual weight ${(m5 * G).toFixed(1)} N) is in a DESCENDING lift and notices the scale reads ${r5} N. What is the lift doing?`,
+            options: [
+              `Speeding up downwards at ${a5} m s⁻²`,
+              `Slowing down downwards at ${a5} m s⁻²`,
+              'Moving at constant velocity',
+              'In free fall'
+            ],
+            answerIdx: isGain5 ? 1 : 0,
+            explanation: isGain5
+              ? `Since R (${r5} N) > mg (${(m5 * G).toFixed(1)} N), the passenger feels a gain in weight, meaning acceleration is upwards. For a descending lift, that means it is slowing down at (${r5} − ${(m5 * G).toFixed(1)}) / ${m5} = ${a5} m s⁻².`
+              : `Since R (${r5} N) < mg (${(m5 * G).toFixed(1)} N), the passenger feels a loss in weight, meaning acceleration is downwards. For a descending lift, that means it is speeding up at (${(m5 * G).toFixed(1)} − ${r5}) / ${m5} = ${a5} m s⁻².`
+          }
+        ];
+
+        renderExercises();
+        updateScore();
+      }
+
+      function renderExercises() {
+        exerciseList.innerHTML = '';
+        quizData.forEach(q => {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+
+          const badge = document.createElement('div');
+          badge.className = 'q-badge';
+          badge.textContent = q.badge;
+          card.appendChild(badge);
+
+          const prompt = document.createElement('p');
+          prompt.className = 'q-prompt';
+          prompt.textContent = q.prompt;
+          card.appendChild(prompt);
+
+          const fb = document.createElement('div');
+          fb.className = 'feedback';
+
+          if (q.type === 'mcq') {
+            const optsWrap = document.createElement('div');
+            optsWrap.className = 'mcq-options';
+            q.options.forEach((optText, idx) => {
+              const btn = document.createElement('button');
+              btn.className = 'mcq-opt';
+              btn.textContent = optText;
+              btn.addEventListener('click', () => {
+                optsWrap.querySelectorAll('.mcq-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+                if (idx === q.answerIdx) {
+                  btn.classList.add('correct');
+                  fb.className = 'feedback show ok';
+                  fb.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
+                  answeredCorrect[q.id] = true;
+                } else {
+                  btn.classList.add('wrong');
+                  fb.className = 'feedback show err';
+                  fb.innerHTML = `<strong>Not quite.</strong> ${q.explanation}`;
+                  answeredCorrect[q.id] = false;
+                }
+                updateScore();
+              });
+              optsWrap.appendChild(btn);
+            });
+            card.appendChild(optsWrap);
+          } else {
+            const row = document.createElement('div');
+            row.className = 'num-input-row';
+
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.step = '0.1';
+            inp.placeholder = `Enter value (${q.unit})`;
+            inp.className = 'num-input';
+
+            const checkBtn = document.createElement('button');
+            checkBtn.className = 'btn active';
+            checkBtn.textContent = 'Check Answer';
+
+            const checkHandler = () => {
+              const val = parseFloat(inp.value);
+              if (Number.isNaN(val)) {
+                fb.className = 'feedback show err';
+                fb.textContent = 'Please enter a numerical value first.';
+                return;
+              }
+              if (Math.abs(val - q.answer) <= q.tol) {
+                fb.className = 'feedback show ok';
+                fb.innerHTML = `<strong>Correct! (${q.answer} ${q.unit})</strong> ${q.explanation}`;
+                answeredCorrect[q.id] = true;
+              } else {
+                fb.className = 'feedback show err';
+                fb.innerHTML = `<strong>Check your calculation.</strong> Expected ${q.answer} ${q.unit}. ${q.explanation}`;
+                answeredCorrect[q.id] = false;
+              }
+              updateScore();
+            };
+
+            checkBtn.addEventListener('click', checkHandler);
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkHandler(); });
+
+            row.appendChild(inp);
+            row.appendChild(checkBtn);
+            card.appendChild(row);
+          }
+
+          card.appendChild(fb);
+          exerciseList.appendChild(card);
+        });
+      }
+
+      btnNewNumbers.addEventListener('click', buildExercises);
+      buildExercises();
+    })();
+  </script>
+</body>
+</html>

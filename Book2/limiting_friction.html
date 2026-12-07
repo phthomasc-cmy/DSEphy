@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Limiting Friction — Interactive Textbook &amp; Graphs</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --border: #dde3ec;
+      --text: #1f2937;
+      --muted: #5a6577;
+      --heading: #8c929a;
+      --caption: #9b6a24;
+      --pink-underline: #c0268d;
+      --green-underline: #16a34a;
+      --green-arrow: #129c49;
+      --purple-arrow: #7e228a;
+      --accent: #2563eb;
+      --stage1-bg: #eef6ff;
+      --stage1-border: #3b82f6;
+      --stage2-bg: #f5f3ff;
+      --stage2-border: #7e228a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(360px, 500px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      padding: 24px 26px;
+    }
+
+    /* ---------------- TEXTBOOK PAGE RECREATION ---------------- */
+    .textbook-page {
+      font-family: "Georgia", "Times New Roman", serif;
+      color: #222;
+      font-size: 16px;
+      line-height: 1.58;
+    }
+
+    .textbook-title {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #8b9196;
+      margin: 0 0 14px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .textbook-page p {
+      margin: 0 0 14px 0;
+    }
+
+    .u-pink {
+      text-decoration: none;
+      border-bottom: 2.5px solid var(--pink-underline);
+      padding-bottom: 1px;
+    }
+
+    .u-green {
+      text-decoration: none;
+      border-bottom: 2.5px solid var(--green-underline);
+      padding-bottom: 1px;
+    }
+
+    .stage-list {
+      list-style: disc;
+      padding-left: 20px;
+      margin: 12px 0 16px 0;
+    }
+
+    .stage-block {
+      margin-bottom: 18px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .stage-block.active-stage-1 {
+      background: var(--stage1-bg);
+      border-color: var(--stage1-border);
+    }
+
+    .stage-block.active-stage-2 {
+      background: var(--stage2-bg);
+      border-color: var(--stage2-border);
+    }
+
+    .stage-heading {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 15.5px;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .fig-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .fig-caption {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 13px;
+      margin-top: 6px;
+      color: #4b5563;
+    }
+
+    .fig-caption strong {
+      color: var(--caption);
+      margin-right: 6px;
+    }
+
+    /* ---------------- INTERACTIVE WORKSPACE ---------------- */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .stage-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .stage-badge.s1 {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    .stage-badge.s2 {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border-color: #d8b4fe;
+    }
+
+    /* Control Panel */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .force-readout-pill {
+      font-variant-numeric: tabular-nums;
+      background: #0f172a;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .param-and-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #1d4ed8;
+    }
+
+    button.primary.running {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    button.primary.running:hover {
+      background: #b91c1c;
+    }
+
+    .mini-params {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #334155;
+      align-items: center;
+    }
+
+    .mini-params label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .mini-params input[type="number"] {
+      width: 64px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Telemetry Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .val-applied { color: #0f766e; }
+    .val-friction { color: #15803d; }
+    .val-net { color: #b45309; }
+    .val-accel { color: #7e228a; }
+
+    /* Live Diagram */
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fcfcfd;
+      padding: 10px 14px 6px;
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    /* Graphs Grid */
+    .graphs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .graphs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .graph-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      padding: 16px 18px;
+    }
+
+    .graph-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .graph-subtitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    svg.chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- ==================== LEFT: TEXTBOOK PAGE ==================== -->
+    <article class="panel-card textbook-page" aria-label="Textbook explanation of limiting friction">
+      <h1 class="textbook-title">Limiting friction</h1>
+
+      <p>
+        When we try to move a stationary object on a surface, the object
+        <span class="u-pink">does not move unless the force we apply exceeds a limit</span> called
+        <em><span class="u-pink">limiting friction</span></em> (or <em>maximum friction</em>) (Fig. 6.24).
+      </p>
+
+      <p>
+        Consider a stationary object being pulled by a force on a rough surface.
+        The applied force is increased until it goes beyond the limiting friction.
+      </p>
+
+      <ul class="stage-list">
+        <li id="textbookStage1" class="stage-block active-stage-1">
+          <div class="stage-heading">Stage 1: applied force &le; limiting friction</div>
+          <p style="margin-bottom: 8px;">
+            The friction <span class="u-green">increases</span> with the applied force such that the
+            <span class="u-green">two forces always has the same magnitude</span> (i.e. <em>f</em> = <em>F</em>).
+            Therefore, the object stays <strong>at rest</strong> (Fig. 6.25).
+          </p>
+
+          <div class="fig-pair">
+            <!-- Fig 6.25 Left -->
+            <svg viewBox="0 0 210 92" width="100%">
+              <defs>
+                <linearGradient id="floorGrad1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#eab354" />
+                  <stop offset="45%" stop-color="#f7da94" />
+                  <stop offset="100%" stop-color="#fdf4dc" />
+                </linearGradient>
+                <marker id="greenArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#129c49" />
+                </marker>
+              </defs>
+              <rect x="6" y="60" width="198" height="24" fill="url(#floorGrad1)" />
+              <line x1="6" y1="60" x2="204" y2="60" stroke="#c78d32" stroke-width="1.4" />
+              <rect x="64" y="25" width="38" height="35" fill="#6b341b" />
+              <text x="83" y="18" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-style="italic" fill="#111">a = 0</text>
+              <!-- friction along contact surface (y = 60) -->
+              <line x1="78" y1="60" x2="42" y2="60" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="38" y="52" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">friction</text>
+              <!-- applied force -->
+              <line x1="102" y1="44" x2="140" y2="44" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="114" y="34" text-anchor="start" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">applied force</text>
+            </svg>
+
+            <!-- Fig 6.25 Right -->
+            <svg viewBox="0 0 210 92" width="100%">
+              <rect x="6" y="60" width="198" height="24" fill="url(#floorGrad1)" />
+              <line x1="6" y1="60" x2="204" y2="60" stroke="#c78d32" stroke-width="1.4" />
+              <rect x="64" y="25" width="38" height="35" fill="#6b341b" />
+              <text x="83" y="18" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-style="italic" fill="#111">a = 0</text>
+              <!-- friction along contact surface (y = 60) -->
+              <line x1="74" y1="60" x2="24" y2="60" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="42" y="52" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">friction</text>
+              <!-- applied force -->
+              <line x1="102" y1="44" x2="152" y2="44" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="114" y="34" text-anchor="start" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">applied force</text>
+            </svg>
+          </div>
+          <div class="fig-caption"><strong>Fig. 6.25</strong> Applied force &le; limiting friction</div>
+        </li>
+
+        <li id="textbookStage2" class="stage-block">
+          <div class="stage-heading">Stage 2: applied force &gt; limiting friction</div>
+          <p style="margin-bottom: 8px;">
+            The friction takes on a <strong>constant</strong> value and is smaller than the applied force.
+            A <span class="u-green">forward net force results</span>, and so the object
+            <span class="u-green"><strong>speeds up</strong> from rest</span> (Fig. 6.26).
+          </p>
+
+          <div class="fig-pair">
+            <!-- Fig 6.26 Left -->
+            <svg viewBox="0 0 210 92" width="100%">
+              <defs>
+                <marker id="purpleArrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7e228a" />
+                </marker>
+              </defs>
+              <rect x="6" y="60" width="198" height="24" fill="url(#floorGrad1)" />
+              <line x1="6" y1="60" x2="204" y2="60" stroke="#c78d32" stroke-width="1.4" />
+              <rect x="64" y="25" width="38" height="35" fill="#6b341b" />
+              <!-- acceleration arrow -->
+              <line x1="68" y1="16" x2="96" y2="16" stroke="#7e228a" stroke-width="4" marker-end="url(#purpleArrow)" />
+              <text x="82" y="10" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-style="italic" fill="#111">a</text>
+              <!-- friction along contact surface (y = 60) -->
+              <line x1="74" y1="60" x2="24" y2="60" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="42" y="52" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">friction</text>
+              <!-- applied force -->
+              <line x1="102" y1="44" x2="168" y2="44" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="114" y="34" text-anchor="start" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">applied force</text>
+            </svg>
+
+            <!-- Fig 6.26 Right -->
+            <svg viewBox="0 0 210 92" width="100%">
+              <rect x="6" y="60" width="198" height="24" fill="url(#floorGrad1)" />
+              <line x1="6" y1="60" x2="204" y2="60" stroke="#c78d32" stroke-width="1.4" />
+              <rect x="64" y="25" width="38" height="35" fill="#6b341b" />
+              <!-- longer acceleration arrow -->
+              <line x1="58" y1="16" x2="108" y2="16" stroke="#7e228a" stroke-width="4" marker-end="url(#purpleArrow)" />
+              <text x="83" y="10" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-style="italic" fill="#111">a</text>
+              <!-- constant friction along contact surface (y = 60) -->
+              <line x1="74" y1="60" x2="24" y2="60" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="42" y="52" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">friction</text>
+              <!-- larger applied force -->
+              <line x1="102" y1="44" x2="198" y2="44" stroke="#129c49" stroke-width="2.2" marker-end="url(#greenArrow)" />
+              <text x="114" y="34" text-anchor="start" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#4b5563">applied force</text>
+            </svg>
+          </div>
+          <div class="fig-caption"><strong>Fig. 6.26</strong> Applied force &gt; limiting friction</div>
+        </li>
+      </ul>
+
+      <p style="margin-bottom: 0;">
+        Once the object starts moving along the surface, <span class="u-green">the friction remains
+        <strong>constant</strong> regardless of how large</span> (or small) <span class="u-green">the applied
+        force is</span> (Fig. 6.26).
+      </p>
+    </article>
+
+    <!-- ==================== RIGHT: INTERACTIVE PANEL + GRAPHS ==================== -->
+    <div class="workspace">
+      <!-- Control Panel & Live Force Diagram -->
+      <section class="panel-card" aria-label="Applied Force Control Panel">
+        <div class="section-header">
+          <h2>Interactive Control Panel</h2>
+          <span id="stageBadge" class="stage-badge s1">Stage 1: At rest (F &le; f_max)</span>
+        </div>
+
+        <div class="controls-grid">
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="forceSlider">Applied Force (<em>F</em>)</label>
+              <span id="forcePill" class="force-readout-pill">6.0 N</span>
+            </div>
+            <input id="forceSlider" type="range" min="0" max="20" step="0.1" value="6" />
+            <div class="slider-ticks">
+              <span>0 N</span>
+              <span>5 N</span>
+              <span>10 N</span>
+              <span>15 N</span>
+              <span>20 N</span>
+            </div>
+          </div>
+
+          <div class="param-and-actions">
+            <div class="preset-buttons">
+              <button type="button" data-force="0">0 N</button>
+              <button type="button" data-force="5">5 N</button>
+              <button type="button" id="limitPresetBtn" data-force="10">Limit (10 N)</button>
+              <button type="button" data-force="15">15 N</button>
+              <button type="button" data-force="20">20 N</button>
+              <button type="button" id="playBtn" class="primary">Auto Sweep</button>
+            </div>
+
+            <div class="mini-params">
+              <label>
+                Limiting friction (N):
+                <input id="limitInput" type="number" min="2" max="15" step="1" value="10" />
+              </label>
+              <label>
+                Mass (kg):
+                <input id="massInput" type="number" min="0.5" max="10" step="0.5" value="2" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Force & Motion Diagram -->
+          <div class="sim-box">
+            <div class="sim-header">
+              <span>Live Force &amp; Motion Diagram</span>
+              <span id="motionStatusText">Object is stationary (a = 0 m/s²)</span>
+            </div>
+            <svg id="liveSimSvg" viewBox="0 0 560 145" width="100%" height="auto">
+              <defs>
+                <linearGradient id="simFloorGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#eab354" />
+                  <stop offset="45%" stop-color="#f7da94" />
+                  <stop offset="100%" stop-color="#fdf4dc" />
+                </linearGradient>
+                <marker id="simGreenArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#129c49" />
+                </marker>
+                <marker id="simPurpleArrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7e228a" />
+                </marker>
+                <clipPath id="floorClip">
+                  <rect x="20" y="106" width="520" height="28" />
+                </clipPath>
+              </defs>
+
+              <!-- Floor (top surface at y = 106) -->
+              <rect x="20" y="106" width="520" height="28" fill="url(#simFloorGrad)" />
+              <line x1="20" y1="106" x2="540" y2="106" stroke="#c78d32" stroke-width="1.8" />
+              <g id="surfaceMarkers" clip-path="url(#floorClip)" stroke="#c78d32" stroke-width="1.5" opacity="0.65"></g>
+
+              <!-- Block (bottom edge at y = 54 + 52 = 106) -->
+              <rect x="245" y="54" width="70" height="52" rx="2" fill="#6b341b" />
+              <text x="280" y="84" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#fde68a" id="blockMassLabel">2.0 kg</text>
+
+              <!-- Acceleration indicator above block -->
+              <text id="simAccelZeroText" x="280" y="42" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-style="italic" font-weight="600" fill="#111">a = 0</text>
+              <g id="simAccelGroup" style="display: none;">
+                <line id="simAccelArrow" x1="252" y1="36" x2="315" y2="36" stroke="#7e228a" stroke-width="4.5" marker-end="url(#simPurpleArrow)" />
+                <text id="simAccelLabel" x="280" y="22" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-style="italic" font-weight="700" fill="#7e228a">a = 2.5 m/s²</text>
+              </g>
+
+              <!-- Friction arrow along contact surface between block & floor (y = 106) -->
+              <g id="simFrictionGroup">
+                <line id="simFrictionArrow" x1="245" y1="106" x2="180" y2="106" stroke="#129c49" stroke-width="3" marker-end="url(#simGreenArrow)" />
+                <text id="simFrictionLabel" x="212" y="96" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#15803d">f = 6.0 N</text>
+              </g>
+
+              <!-- Applied force arrow (right) -->
+              <g id="simAppliedGroup">
+                <line id="simAppliedArrow" x1="315" y1="78" x2="380" y2="78" stroke="#129c49" stroke-width="3" marker-end="url(#simGreenArrow)" />
+                <text id="simAppliedLabel" x="348" y="67" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#0f766e">F = 6.0 N</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Numerical Readouts -->
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Applied Force (<em>F</em>)</div>
+              <div id="metricApplied" class="metric-value val-applied">6.0 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Friction (<em>f</em>)</div>
+              <div id="metricFriction" class="metric-value val-friction">6.0 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Net Force (<em>F</em> &minus; <em>f</em>)</div>
+              <div id="metricNet" class="metric-value val-net">0.0 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Acceleration (<em>a</em>)</div>
+              <div id="metricAccel" class="metric-value val-accel">0.00 m/s²</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two Synchronized Graphs -->
+      <div class="graphs-grid">
+        <!-- Graph 1: Friction vs Applied Force -->
+        <section class="graph-card" aria-label="Friction against Applied Force graph">
+          <div class="graph-title">
+            <span>Friction vs. Applied Force</span>
+            <span class="graph-subtitle"><em>f</em> against <em>F</em></span>
+          </div>
+          <svg id="frictionChart" class="chart" viewBox="0 0 460 270"></svg>
+        </section>
+
+        <!-- Graph 2: Acceleration vs Applied Force -->
+        <section class="graph-card" aria-label="Acceleration against Applied Force graph">
+          <div class="graph-title">
+            <span>Acceleration vs. Applied Force</span>
+            <span class="graph-subtitle"><em>a</em> against <em>F</em></span>
+          </div>
+          <svg id="accelChart" class="chart" viewBox="0 0 460 270"></svg>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MAX_FORCE = 20;
+      const SWEEP_SPEED = 0.5; // Newtons per second
+
+      const forceSlider = document.getElementById("forceSlider");
+      const forcePill = document.getElementById("forcePill");
+      const limitInput = document.getElementById("limitInput");
+      const massInput = document.getElementById("massInput");
+      const limitPresetBtn = document.getElementById("limitPresetBtn");
+      const playBtn = document.getElementById("playBtn");
+      const presetButtons = document.querySelectorAll("[data-force]");
+
+      const stageBadge = document.getElementById("stageBadge");
+      const textbookStage1 = document.getElementById("textbookStage1");
+      const textbookStage2 = document.getElementById("textbookStage2");
+      const motionStatusText = document.getElementById("motionStatusText");
+
+      const metricApplied = document.getElementById("metricApplied");
+      const metricFriction = document.getElementById("metricFriction");
+      const metricNet = document.getElementById("metricNet");
+      const metricAccel = document.getElementById("metricAccel");
+
+      const blockMassLabel = document.getElementById("blockMassLabel");
+      const simAccelZeroText = document.getElementById("simAccelZeroText");
+      const simAccelGroup = document.getElementById("simAccelGroup");
+      const simAccelArrow = document.getElementById("simAccelArrow");
+      const simAccelLabel = document.getElementById("simAccelLabel");
+      const simFrictionGroup = document.getElementById("simFrictionGroup");
+      const simFrictionArrow = document.getElementById("simFrictionArrow");
+      const simFrictionLabel = document.getElementById("simFrictionLabel");
+      const simAppliedGroup = document.getElementById("simAppliedGroup");
+      const simAppliedArrow = document.getElementById("simAppliedArrow");
+      const simAppliedLabel = document.getElementById("simAppliedLabel");
+      const surfaceMarkers = document.getElementById("surfaceMarkers");
+
+      const frictionChart = document.getElementById("frictionChart");
+      const accelChart = document.getElementById("accelChart");
+
+      let isSweeping = false;
+      let sweepDir = 1;
+      let sweepForce = parseFloat(forceSlider.value);
+      let beltOffset = 0;
+      let visualSpeed = 0;
+      let lastTime = performance.now();
+
+      function getParams() {
+        const F = isSweeping ? sweepForce : parseFloat(forceSlider.value);
+        let fMax = parseFloat(limitInput.value);
+        let m = parseFloat(massInput.value);
+
+        if (isNaN(fMax) || fMax < 2) fMax = 2;
+        if (fMax > 15) fMax = 15;
+        if (isNaN(m) || m < 0.5) m = 0.5;
+        if (m > 10) m = 10;
+
+        const isMoving = F > fMax;
+        const friction = isMoving ? fMax : F;
+        const netForce = Math.max(0, F - friction);
+        const accel = netForce / m;
+
+        return { F, fMax, m, isMoving, friction, netForce, accel };
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function renderFrictionGraph(state) {
+        const { F, fMax, friction, isMoving } = state;
+        const W = 460, H = 270;
+        const mL = 56, mR = 22, mT = 26, mB = 46;
+        const pW = W - mL - mR;
+        const pH = H - mT - mB;
+        const yMax = 16;
+
+        const xOf = (val) => mL + (val / MAX_FORCE) * pW;
+        const yOf = (val) => mT + pH - (val / yMax) * pH;
+
+        frictionChart.innerHTML = "";
+
+        frictionChart.appendChild(svgEl("rect", {
+          x: xOf(0), y: mT, width: xOf(fMax) - xOf(0), height: pH,
+          fill: "#eff6ff", opacity: "0.75"
+        }));
+        frictionChart.appendChild(svgEl("rect", {
+          x: xOf(fMax), y: mT, width: xOf(MAX_FORCE) - xOf(fMax), height: pH,
+          fill: "#faf5ff", opacity: "0.75"
+        }));
+
+        for (let xVal = 0; xVal <= MAX_FORCE; xVal += 5) {
+          const x = xOf(xVal);
+          frictionChart.appendChild(svgEl("line", {
+            x1: x, y1: mT, x2: x, y2: mT + pH, stroke: "#e2e8f0", "stroke-width": 1
+          }));
+          const t = svgEl("text", {
+            x: x, y: mT + pH + 17, "text-anchor": "middle",
+            "font-size": 11, fill: "#64748b", "font-family": "Segoe UI, sans-serif"
+          });
+          t.textContent = xVal;
+          frictionChart.appendChild(t);
+        }
+
+        for (let yVal = 0; yVal <= yMax; yVal += 4) {
+          const y = yOf(yVal);
+          frictionChart.appendChild(svgEl("line", {
+            x1: mL, y1: y, x2: mL + pW, y2: y, stroke: "#e2e8f0", "stroke-width": 1
+          }));
+          const t = svgEl("text", {
+            x: mL - 8, y: y + 4, "text-anchor": "end",
+            "font-size": 11, fill: "#64748b", "font-family": "Segoe UI, sans-serif"
+          });
+          t.textContent = yVal;
+          frictionChart.appendChild(t);
+        }
+
+        frictionChart.appendChild(svgEl("line", {
+          x1: xOf(fMax), y1: mT, x2: xOf(fMax), y2: mT + pH,
+          stroke: "#94a3b8", "stroke-width": 1.5, "stroke-dasharray": "4 4"
+        }));
+
+        const s1Txt = svgEl("text", {
+          x: (xOf(0) + xOf(fMax)) / 2, y: mT + 14, "text-anchor": "middle",
+          "font-size": 10.5, "font-weight": 700, fill: "#2563eb", "font-family": "Segoe UI, sans-serif"
+        });
+        s1Txt.textContent = "Stage 1";
+        frictionChart.appendChild(s1Txt);
+
+        const s2Txt = svgEl("text", {
+          x: (xOf(fMax) + xOf(MAX_FORCE)) / 2, y: mT + 14, "text-anchor": "middle",
+          "font-size": 10.5, "font-weight": 700, fill: "#7e228a", "font-family": "Segoe UI, sans-serif"
+        });
+        s2Txt.textContent = "Stage 2";
+        frictionChart.appendChild(s2Txt);
+
+        frictionChart.appendChild(svgEl("line", { x1: mL, y1: mT, x2: mL, y2: mT + pH, stroke: "#334155", "stroke-width": 1.8 }));
+        frictionChart.appendChild(svgEl("line", { x1: mL, y1: mT + pH, x2: mL + pW, y2: mT + pH, stroke: "#334155", "stroke-width": 1.8 }));
+
+        const xLbl = svgEl("text", {
+          x: mL + pW / 2, y: H - 8, "text-anchor": "middle",
+          "font-size": 12, "font-weight": 600, fill: "#1e293b", "font-family": "Segoe UI, sans-serif"
+        });
+        xLbl.textContent = "Applied Force F (N)";
+        frictionChart.appendChild(xLbl);
+
+        const yLbl = svgEl("text", {
+          x: 16, y: mT + pH / 2, "text-anchor": "middle",
+          transform: `rotate(-90 16 ${mT + pH / 2})`,
+          "font-size": 12, "font-weight": 600, fill: "#1e293b", "font-family": "Segoe UI, sans-serif"
+        });
+        yLbl.textContent = "Friction f (N)";
+        frictionChart.appendChild(yLbl);
+
+        const fullPath = `M ${xOf(0)} ${yOf(0)} L ${xOf(fMax)} ${yOf(fMax)} L ${xOf(MAX_FORCE)} ${yOf(fMax)}`;
+        frictionChart.appendChild(svgEl("path", {
+          d: fullPath, fill: "none", stroke: "#86efac", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+
+        let activePath = `M ${xOf(0)} ${yOf(0)}`;
+        if (F <= fMax) {
+          activePath += ` L ${xOf(F)} ${yOf(friction)}`;
+        } else {
+          activePath += ` L ${xOf(fMax)} ${yOf(fMax)} L ${xOf(F)} ${yOf(friction)}`;
+        }
+        frictionChart.appendChild(svgEl("path", {
+          d: activePath, fill: "none", stroke: "#16a34a", "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+
+        const fLimitTxt = svgEl("text", {
+          x: mL + 6, y: yOf(fMax) - 6, "font-size": 10.5, "font-weight": 600,
+          fill: "#15803d", "font-family": "Segoe UI, sans-serif"
+        });
+        fLimitTxt.textContent = `f_max = ${fMax.toFixed(0)} N`;
+        frictionChart.appendChild(fLimitTxt);
+
+        const cx = xOf(F), cy = yOf(friction);
+        frictionChart.appendChild(svgEl("line", {
+          x1: cx, y1: cy, x2: cx, y2: mT + pH, stroke: "#16a34a", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+        }));
+        frictionChart.appendChild(svgEl("line", {
+          x1: mL, y1: cy, x2: cx, y2: cy, stroke: "#16a34a", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+        }));
+
+        frictionChart.appendChild(svgEl("circle", {
+          cx, cy, r: 8, fill: "#16a34a", opacity: "0.22"
+        }));
+        frictionChart.appendChild(svgEl("circle", {
+          cx, cy, r: 5, fill: isMoving ? "#15803d" : "#16a34a", stroke: "#fff", "stroke-width": 2
+        }));
+
+        const tipX = Math.min(mL + pW - 44, Math.max(mL + 44, cx));
+        const tipY = Math.max(mT + 26, cy - 12);
+        const bgRect = svgEl("rect", {
+          x: tipX - 42, y: tipY - 14, width: 84, height: 18, rx: 4,
+          fill: "#0f172a", opacity: "0.88"
+        });
+        const tipTxt = svgEl("text", {
+          x: tipX, y: tipY - 1, "text-anchor": "middle",
+          "font-size": 10.5, "font-weight": 600, fill: "#fff", "font-family": "Segoe UI, sans-serif"
+        });
+        tipTxt.textContent = `(${F.toFixed(1)}, ${friction.toFixed(1)})`;
+        frictionChart.appendChild(bgRect);
+        frictionChart.appendChild(tipTxt);
+      }
+
+      function renderAccelGraph(state) {
+        const { F, fMax, m, accel, isMoving } = state;
+        const W = 460, H = 270;
+        const mL = 56, mR = 22, mT = 26, mB = 46;
+        const pW = W - mL - mR;
+        const pH = H - mT - mB;
+
+        const maxPossibleA = Math.max(0, (MAX_FORCE - fMax) / m);
+        const yMax = Math.max(5, Math.ceil(maxPossibleA * 1.2));
+        const yStep = yMax <= 6 ? 1 : (yMax <= 12 ? 2 : 5);
+
+        const xOf = (val) => mL + (val / MAX_FORCE) * pW;
+        const yOf = (val) => mT + pH - (val / yMax) * pH;
+
+        accelChart.innerHTML = "";
+
+        accelChart.appendChild(svgEl("rect", {
+          x: xOf(0), y: mT, width: xOf(fMax) - xOf(0), height: pH,
+          fill: "#eff6ff", opacity: "0.75"
+        }));
+        accelChart.appendChild(svgEl("rect", {
+          x: xOf(fMax), y: mT, width: xOf(MAX_FORCE) - xOf(fMax), height: pH,
+          fill: "#faf5ff", opacity: "0.75"
+        }));
+
+        for (let xVal = 0; xVal <= MAX_FORCE; xVal += 5) {
+          const x = xOf(xVal);
+          accelChart.appendChild(svgEl("line", {
+            x1: x, y1: mT, x2: x, y2: mT + pH, stroke: "#e2e8f0", "stroke-width": 1
+          }));
+          const t = svgEl("text", {
+            x: x, y: mT + pH + 17, "text-anchor": "middle",
+            "font-size": 11, fill: "#64748b", "font-family": "Segoe UI, sans-serif"
+          });
+          t.textContent = xVal;
+          accelChart.appendChild(t);
+        }
+
+        for (let yVal = 0; yVal <= yMax; yVal += yStep) {
+          const y = yOf(yVal);
+          accelChart.appendChild(svgEl("line", {
+            x1: mL, y1: y, x2: mL + pW, y2: y, stroke: "#e2e8f0", "stroke-width": 1
+          }));
+          const t = svgEl("text", {
+            x: mL - 8, y: y + 4, "text-anchor": "end",
+            "font-size": 11, fill: "#64748b", "font-family": "Segoe UI, sans-serif"
+          });
+          t.textContent = yVal;
+          accelChart.appendChild(t);
+        }
+
+        accelChart.appendChild(svgEl("line", {
+          x1: xOf(fMax), y1: mT, x2: xOf(fMax), y2: mT + pH,
+          stroke: "#94a3b8", "stroke-width": 1.5, "stroke-dasharray": "4 4"
+        }));
+
+        const s1Txt = svgEl("text", {
+          x: (xOf(0) + xOf(fMax)) / 2, y: mT + 14, "text-anchor": "middle",
+          "font-size": 10.5, "font-weight": 700, fill: "#2563eb", "font-family": "Segoe UI, sans-serif"
+        });
+        s1Txt.textContent = "Stage 1 (a = 0)";
+        accelChart.appendChild(s1Txt);
+
+        const s2Txt = svgEl("text", {
+          x: (xOf(fMax) + xOf(MAX_FORCE)) / 2, y: mT + 14, "text-anchor": "middle",
+          "font-size": 10.5, "font-weight": 700, fill: "#7e228a", "font-family": "Segoe UI, sans-serif"
+        });
+        s2Txt.textContent = "Stage 2 (slope = 1/m)";
+        accelChart.appendChild(s2Txt);
+
+        accelChart.appendChild(svgEl("line", { x1: mL, y1: mT, x2: mL, y2: mT + pH, stroke: "#334155", "stroke-width": 1.8 }));
+        accelChart.appendChild(svgEl("line", { x1: mL, y1: mT + pH, x2: mL + pW, y2: mT + pH, stroke: "#334155", "stroke-width": 1.8 }));
+
+        const xLbl = svgEl("text", {
+          x: mL + pW / 2, y: H - 8, "text-anchor": "middle",
+          "font-size": 12, "font-weight": 600, fill: "#1e293b", "font-family": "Segoe UI, sans-serif"
+        });
+        xLbl.textContent = "Applied Force F (N)";
+        accelChart.appendChild(xLbl);
+
+        const yLbl = svgEl("text", {
+          x: 16, y: mT + pH / 2, "text-anchor": "middle",
+          transform: `rotate(-90 16 ${mT + pH / 2})`,
+          "font-size": 12, "font-weight": 600, fill: "#1e293b", "font-family": "Segoe UI, sans-serif"
+        });
+        yLbl.textContent = "Acceleration a (m/s²)";
+        accelChart.appendChild(yLbl);
+
+        const fullPath = `M ${xOf(0)} ${yOf(0)} L ${xOf(fMax)} ${yOf(0)} L ${xOf(MAX_FORCE)} ${yOf(maxPossibleA)}`;
+        accelChart.appendChild(svgEl("path", {
+          d: fullPath, fill: "none", stroke: "#d8b4fe", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+
+        let activePath = `M ${xOf(0)} ${yOf(0)}`;
+        if (F <= fMax) {
+          activePath += ` L ${xOf(F)} ${yOf(0)}`;
+        } else {
+          activePath += ` L ${xOf(fMax)} ${yOf(0)} L ${xOf(F)} ${yOf(accel)}`;
+        }
+        accelChart.appendChild(svgEl("path", {
+          d: activePath, fill: "none", stroke: "#7e228a", "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+
+        const cx = xOf(F), cy = yOf(accel);
+        accelChart.appendChild(svgEl("line", {
+          x1: cx, y1: cy, x2: cx, y2: mT + pH, stroke: "#7e228a", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+        }));
+        accelChart.appendChild(svgEl("line", {
+          x1: mL, y1: cy, x2: cx, y2: cy, stroke: "#7e228a", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+        }));
+
+        accelChart.appendChild(svgEl("circle", {
+          cx, cy, r: 8, fill: "#7e228a", opacity: "0.22"
+        }));
+        accelChart.appendChild(svgEl("circle", {
+          cx, cy, r: 5, fill: isMoving ? "#7e228a" : "#2563eb", stroke: "#fff", "stroke-width": 2
+        }));
+
+        const tipX = Math.min(mL + pW - 48, Math.max(mL + 48, cx));
+        const tipY = Math.max(mT + 26, cy - 12);
+        const bgRect = svgEl("rect", {
+          x: tipX - 46, y: tipY - 14, width: 92, height: 18, rx: 4,
+          fill: "#0f172a", opacity: "0.88"
+        });
+        const tipTxt = svgEl("text", {
+          x: tipX, y: tipY - 1, "text-anchor": "middle",
+          "font-size": 10.5, "font-weight": 600, fill: "#fff", "font-family": "Segoe UI, sans-serif"
+        });
+        tipTxt.textContent = `(${F.toFixed(1)}, ${accel.toFixed(2)})`;
+        accelChart.appendChild(bgRect);
+        accelChart.appendChild(tipTxt);
+      }
+
+      function updateLiveDiagram(state) {
+        const { F, fMax, m, friction, accel, isMoving } = state;
+        blockMassLabel.textContent = `${m.toFixed(1)} kg`;
+
+        const pxPerNewton = 9.5;
+
+        if (F <= 0.01) {
+          simAppliedGroup.style.display = "none";
+        } else {
+          simAppliedGroup.style.display = "block";
+          const len = F * pxPerNewton;
+          simAppliedArrow.setAttribute("x2", 315 + len);
+          simAppliedLabel.setAttribute("x", 315 + Math.max(28, len / 2));
+          simAppliedLabel.textContent = `F = ${F.toFixed(1)} N`;
+        }
+
+        if (friction <= 0.01) {
+          simFrictionGroup.style.display = "none";
+        } else {
+          simFrictionGroup.style.display = "block";
+          const len = friction * pxPerNewton;
+          simFrictionArrow.setAttribute("x2", 245 - len);
+          simFrictionLabel.setAttribute("x", 245 - Math.max(28, len / 2));
+          simFrictionLabel.textContent = `f = ${friction.toFixed(1)} N`;
+        }
+
+        if (!isMoving) {
+          simAccelZeroText.style.display = "block";
+          simAccelGroup.style.display = "none";
+        } else {
+          simAccelZeroText.style.display = "none";
+          simAccelGroup.style.display = "block";
+          const aLen = Math.min(140, 26 + accel * 20);
+          const x1 = 280 - aLen / 2;
+          const x2 = 280 + aLen / 2;
+          simAccelArrow.setAttribute("x1", x1);
+          simAccelArrow.setAttribute("x2", x2);
+          simAccelLabel.textContent = `a = ${accel.toFixed(2)} m/s²`;
+        }
+
+        limitPresetBtn.textContent = `Limit (${fMax} N)`;
+        limitPresetBtn.dataset.force = fMax;
+      }
+
+      function updateAll() {
+        const state = getParams();
+        const { F, fMax, friction, netForce, accel, isMoving } = state;
+
+        forcePill.textContent = `${F.toFixed(1)} N`;
+        metricApplied.textContent = `${F.toFixed(1)} N`;
+        metricFriction.textContent = `${friction.toFixed(1)} N`;
+        metricNet.textContent = `${netForce.toFixed(1)} N`;
+        metricAccel.textContent = `${accel.toFixed(2)} m/s²`;
+
+        if (!isMoving) {
+          stageBadge.className = "stage-badge s1";
+          stageBadge.textContent = `Stage 1: At rest (F ≤ ${fMax} N)`;
+          textbookStage1.classList.add("active-stage-1");
+          textbookStage2.classList.remove("active-stage-2");
+          motionStatusText.textContent = "Object stays at rest (a = 0 m/s²)";
+          visualSpeed = 0;
+        } else {
+          stageBadge.className = "stage-badge s2";
+          stageBadge.textContent = `Stage 2: Speeding up (F > ${fMax} N)`;
+          textbookStage1.classList.remove("active-stage-1");
+          textbookStage2.classList.add("active-stage-2");
+          motionStatusText.textContent = `Forward net force = ${netForce.toFixed(1)} N → speeds up`;
+        }
+
+        updateLiveDiagram(state);
+        renderFrictionGraph(state);
+        renderAccelGraph(state);
+      }
+
+      function drawSurfaceMarkers() {
+        surfaceMarkers.innerHTML = "";
+        const spacing = 26;
+        for (let x = 20 - spacing; x <= 540 + spacing; x += spacing) {
+          const px = x - (beltOffset % spacing);
+          surfaceMarkers.appendChild(svgEl("line", {
+            x1: px, y1: 106, x2: px - 6, y2: 114
+          }));
+        }
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (isSweeping) {
+          sweepForce += sweepDir * SWEEP_SPEED * dt;
+          if (sweepForce >= MAX_FORCE) {
+            sweepForce = MAX_FORCE;
+            sweepDir = -1;
+          } else if (sweepForce <= 0) {
+            sweepForce = 0;
+            sweepDir = 1;
+          }
+          forceSlider.value = sweepForce.toFixed(1);
+          updateAll();
+        }
+
+        const state = getParams();
+        if (state.isMoving) {
+          visualSpeed = Math.min(260, visualSpeed + state.accel * 45 * dt);
+          beltOffset += visualSpeed * dt;
+        } else {
+          visualSpeed = 0;
+        }
+        drawSurfaceMarkers();
+
+        requestAnimationFrame(tick);
+      }
+
+      function stopSweep() {
+        isSweeping = false;
+        playBtn.textContent = "Auto Sweep";
+        playBtn.classList.remove("running");
+      }
+
+      forceSlider.addEventListener("input", () => {
+        if (isSweeping) stopSweep();
+        sweepForce = parseFloat(forceSlider.value);
+        updateAll();
+      });
+
+      limitInput.addEventListener("input", updateAll);
+      massInput.addEventListener("input", updateAll);
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isSweeping) stopSweep();
+          forceSlider.value = btn.dataset.force;
+          sweepForce = parseFloat(forceSlider.value);
+          updateAll();
+        });
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (isSweeping) {
+          stopSweep();
+        } else {
+          isSweeping = true;
+          sweepForce = parseFloat(forceSlider.value);
+          if (sweepForce >= MAX_FORCE) {
+            sweepDir = -1;
+          } else if (sweepForce <= 0) {
+            sweepDir = 1;
+          }
+          playBtn.textContent = "Pause Sweep";
+          playBtn.classList.add("running");
+        }
+      });
+
+      updateAll();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
