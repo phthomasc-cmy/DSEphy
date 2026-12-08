@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pushing Two Blocks — Newton's Second Law Lab</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --blue: #2563eb;
+      --green: #15803d;
+      --purple: #7e22ce;
+      --red: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warm-bg: #fff7ed;
+      --warm-border: #fdba74;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      border-bottom: 2px dotted var(--warm-border);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .example-banner {
+      background: linear-gradient(90deg, #fed7aa, #ffedd5);
+      border-left: 6px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .example-banner h2 {
+      font-size: 1.25rem;
+      color: #9a3412;
+    }
+
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 14px 0;
+    }
+
+    /* Tactics 4-step row */
+    .tactics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .tactic-step {
+      background: var(--warm-bg);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 14px;
+      position: relative;
+    }
+
+    .tactic-step strong {
+      display: block;
+      color: #c2410c;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .tactic-step span {
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    /* Solution blocks */
+    .solution-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 780px) {
+      .solution-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sol-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .sol-box h3 {
+      font-size: 1.08rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .math-block {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.08rem;
+      text-align: center;
+      margin: 12px 0;
+      line-height: 1.7;
+    }
+
+    .answer-pill {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .note-box {
+      margin-top: 14px;
+      background: #eff6ff;
+      border-left: 4px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.93rem;
+      color: #1e3a8a;
+    }
+
+    /* Simulation */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .sim-layout {
+        grid-template-columns: 310px 1fr;
+      }
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .control-value {
+      color: var(--primary-dark);
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .fbd-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .fbd-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .fbd-btn.active {
+      background: #fff7ed;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+    }
+
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .readout-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .readout-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .readout-val {
+      font-size: 1.18rem;
+      font-weight: 700;
+      font-family: monospace;
+      margin-top: 3px;
+      color: #0f172a;
+    }
+
+    .live-math-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .live-math-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .live-eq-card {
+      background: var(--warm-bg);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .live-eq-card strong {
+      color: #9a3412;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .live-eq-card .eq-line {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.9rem;
+      color: #1e293b;
+    }
+
+    /* Random Exercise */
+    .score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .question-box {
+      background: #fffdfb;
+      border: 2px solid var(--warm-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .q-type-pill {
+      display: inline-block;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .part-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    @media (min-width: 680px) {
+      .part-inputs {
+        grid-template-columns: 1fr 1.35fr;
+      }
+    }
+
+    .part-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .part-card > label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .part-b-split {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+    }
+
+    .sub-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .answer-input {
+      padding: 9px 12px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      width: 125px;
+      outline: none;
+      background: #fff;
+    }
+
+    .answer-select {
+      padding: 9px 12px;
+      font-size: 0.98rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .answer-input:focus,
+    .answer-select:focus {
+      border-color: var(--primary);
+    }
+
+    .unit-label {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+
+    .feedback.partial {
+      display: block;
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #854d0e;
+    }
+
+    .feedback.incorrect {
+      display: block;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .worked-sol {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+      color: #1e293b;
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pushing Two Blocks — Interactive Physics Lab</h1>
+      <p>Analysing connected objects moving together using Newton’s Second Law (<strong>F<sub>net</sub> = ma</strong>)</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('tab1', this)">Tab 1: Example 7.1</button>
+      <button class="tab-btn" onclick="switchTab('tab2', this)">Tab 2: Simulation</button>
+      <button class="tab-btn" onclick="switchTab('tab3', this)">Tab 3: Random Exercise</button>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: EXAMPLE 7.1 (FROM TEXTBOOK)
+    =========================================== -->
+    <section id="tab1" class="tab-content active">
+      <div class="card">
+        <div class="example-banner">
+          <h2>Example 7.1 — Pushing Two Blocks</h2>
+          <span style="font-weight:600; color:#9a3412;">Smooth Horizontal Surface (No Friction)</span>
+        </div>
+
+        <p style="font-size: 1.05rem;">
+          A block <em>A</em> of mass <strong>2 kg</strong> and a block <em>B</em> of mass <strong>1 kg</strong> are pushed by a <strong>3 N</strong> force on a smooth horizontal surface as shown.
+        </p>
+        <p style="margin-top: 8px;">
+          <strong>(a)</strong> Find the common acceleration of the blocks.<br />
+          <strong>(b)</strong> Find the force exerted on <em>A</em> by <em>B</em>.
+        </p>
+
+        <!-- Main Problem Diagram -->
+        <div class="svg-wrap">
+          <svg width="420" height="125" viewBox="0 0 420 125" aria-label="Block A and Block B pushed by 3 N force">
+            <defs>
+              <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.1" />
+              </linearGradient>
+              <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L8,4 L0,7 Z" fill="#15803d" />
+              </marker>
+            </defs>
+            <rect x="30" y="84" width="360" height="24" fill="url(#groundGrad)" />
+            <line x1="30" y1="84" x2="390" y2="84" stroke="#d97706" stroke-width="2" />
+            <line x1="70" y1="60" x2="163" y2="60" stroke="#15803d" stroke-width="3" marker-end="url(#arrowGreen)" />
+            <text x="115" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">3 N</text>
+            <rect x="167" y="38" width="46" height="46" fill="#cbd5e1" stroke="#334155" stroke-width="1.8" />
+            <text x="190" y="61" text-anchor="middle" font-size="15" font-style="italic" font-weight="bold" fill="#0f172a">A</text>
+            <text x="190" y="77" text-anchor="middle" font-size="11" fill="#334155">2 kg</text>
+            <rect x="213" y="38" width="42" height="46" fill="#b47b56" stroke="#334155" stroke-width="1.8" />
+            <text x="234" y="61" text-anchor="middle" font-size="15" font-style="italic" font-weight="bold" fill="#0f172a">B</text>
+            <text x="234" y="77" text-anchor="middle" font-size="11" fill="#1e293b">1 kg</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tactics Card -->
+      <div class="card">
+        <div class="section-title">Tactics — Analysing the Motion of Several Objects Moving Together</div>
+        <div class="tactics-grid">
+          <div class="tactic-step">
+            <strong>Step 1</strong>
+            <span>Identify the objects or the <em>system</em> in motion.</span>
+          </div>
+          <div class="tactic-step">
+            <strong>Step 2</strong>
+            <span>Draw a free body diagram (FBD) for each object or the whole system.</span>
+          </div>
+          <div class="tactic-step">
+            <strong>Step 3</strong>
+            <span>Apply <strong>F<sub>net</sub> = ma</strong> to each object or the whole system.</span>
+          </div>
+          <div class="tactic-step">
+            <strong>Step 4</strong>
+            <span>Solve for the unknown(s).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solution Card -->
+      <div class="card">
+        <div class="section-title">Solution</div>
+        <p style="margin-bottom: 14px;">Take the direction <strong>to the right</strong> as positive.</p>
+
+        <div class="solution-grid">
+          <!-- Part (a) -->
+          <div class="sol-box">
+            <h3>(a) Consider the blocks as a system</h3>
+            <div class="svg-wrap">
+              <svg width="310" height="110" viewBox="0 0 310 110">
+                <defs>
+                  <marker id="arrowGreenA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#15803d" />
+                  </marker>
+                  <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#7e22ce" />
+                  </marker>
+                </defs>
+                <line x1="158" y1="22" x2="225" y2="22" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#arrowPurple)" />
+                <text x="190" y="15" text-anchor="middle" font-size="13" font-style="italic" font-weight="bold" fill="#7e22ce">a</text>
+                <rect x="142" y="34" width="110" height="62" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" />
+                <line x1="40" y1="65" x2="138" y2="65" stroke="#15803d" stroke-width="2.8" marker-end="url(#arrowGreenA)" />
+                <text x="88" y="55" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">3 N</text>
+                <rect x="152" y="42" width="46" height="46" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+                <text x="175" y="70" text-anchor="middle" font-size="14" font-style="italic" font-weight="bold">A</text>
+                <rect x="198" y="42" width="44" height="46" fill="#b47b56" stroke="#334155" stroke-width="1.5" />
+                <text x="220" y="70" text-anchor="middle" font-size="14" font-style="italic" font-weight="bold">B</text>
+              </svg>
+            </div>
+            <p>By Newton’s second law:</p>
+            <div class="math-block">
+              F<sub>net</sub> = ma<br />
+              3 = (2 + 1)a<br />
+              Therefore, a = <strong>1 m s<sup>&minus;2</sup></strong>
+            </div>
+            <div class="answer-pill">Common acceleration = 1 m s<sup>&minus;2</sup> (to the right)</div>
+            <p style="font-size: 0.85rem; color: var(--muted); margin-top: 10px;">
+              <em>Note:</em> "Smooth" means zero friction, so 3 N is the only horizontal force acting on the system. Internal contact forces cancel out inside the system.
+            </p>
+          </div>
+
+          <!-- Part (b) -->
+          <div class="sol-box">
+            <h3>(b) Consider block <em>A</em> alone</h3>
+            <div class="svg-wrap">
+              <svg width="310" height="110" viewBox="0 0 310 110">
+                <defs>
+                  <marker id="arrowGreenB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#15803d" />
+                  </marker>
+                  <marker id="arrowRedB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#dc2626" />
+                  </marker>
+                  <marker id="arrowPurpleB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#7e22ce" />
+                  </marker>
+                </defs>
+                <line x1="150" y1="22" x2="205" y2="22" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#arrowPurpleB)" />
+                <text x="177" y="15" text-anchor="middle" font-size="13" font-style="italic" font-weight="bold" fill="#7e22ce">a</text>
+                <line x1="50" y1="65" x2="148" y2="65" stroke="#15803d" stroke-width="2.8" marker-end="url(#arrowGreenB)" />
+                <text x="98" y="55" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">3 N</text>
+                <rect x="152" y="42" width="46" height="46" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+                <text x="175" y="70" text-anchor="middle" font-size="14" font-style="italic" font-weight="bold">A</text>
+                <line x1="252" y1="65" x2="202" y2="65" stroke="#dc2626" stroke-width="2.8" marker-end="url(#arrowRedB)" />
+                <text x="228" y="55" text-anchor="middle" font-size="13" font-style="italic" font-weight="bold" fill="#dc2626">F</text>
+              </svg>
+            </div>
+            <p>By Newton’s second law on block <em>A</em>:</p>
+            <div class="math-block">
+              F<sub>net</sub> = ma<br />
+              3 &minus; F = 2(1)<br />
+              Therefore, F = <strong>1 N</strong>
+            </div>
+            <div class="answer-pill">Force on A by B = 1 N (to the left)</div>
+            <div class="note-box">
+              <strong>Alternative check (Block <em>B</em> alone):</strong><br />
+              Only the push from <em>A</em> acts horizontally on <em>B</em>:<br />
+              F<sub>on B by A</sub> = m<sub>B</sub>a = 1 &times; 1 = <strong>1 N (to the right)</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: INTERACTIVE SIMULATION
+    =========================================== -->
+    <section id="tab2" class="tab-content">
+      <div class="card">
+        <div class="section-title">Interactive Two-Block Simulation</div>
+        <p style="color: var(--muted); margin-bottom: 16px;">
+          Change the pushing force and the masses of Block <em>A</em> and Block <em>B</em> to see how common acceleration and the internal contact force respond in real time.
+        </p>
+
+        <div class="sim-layout">
+          <!-- Parameter Controls -->
+          <div>
+            <div class="control-group">
+              <div class="control-header">
+                <span>Pushing Force (F<sub>push</sub>)</span>
+                <span class="control-value" id="valPush">3 N</span>
+              </div>
+              <input type="range" id="sliderPush" min="0" max="40" step="1" value="3" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Mass of Block A (m<sub>A</sub>)</span>
+                <span class="control-value" id="valMassA">2.0 kg</span>
+              </div>
+              <input type="range" id="sliderMassA" min="1" max="15" step="0.5" value="2" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Mass of Block B (m<sub>B</sub>)</span>
+                <span class="control-value" id="valMassB">1.0 kg</span>
+              </div>
+              <input type="range" id="sliderMassB" min="1" max="15" step="0.5" value="1" />
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnPlayPause" onclick="toggleSim()">Pause</button>
+              <button class="btn btn-secondary" onclick="resetMotion()">Stop &amp; Reset Motion</button>
+              <button class="btn btn-blue" onclick="loadExample71()">Preset: Example 7.1</button>
+            </div>
+
+            <div class="note-box" style="margin-top: 18px;">
+              <strong>Key Insights to Explore:</strong>
+              <ul style="padding-left: 18px; margin-top: 6px; font-size: 0.87rem;">
+                <li>Increase <strong>m<sub>B</sub></strong> while keeping F<sub>push</sub> fixed: acceleration drops, and Block <em>A</em> must push harder on <em>B</em> (F<sub>contact</sub> increases).</li>
+                <li>Increase <strong>m<sub>A</sub></strong> while keeping F<sub>push</sub> fixed: acceleration drops, and Block <em>A</em> absorbs more force, so F<sub>contact</sub> <em>decreases</em>!</li>
+                <li>Double <strong>F<sub>push</sub></strong>: both acceleration and contact force double.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Canvas & Live Physics -->
+          <div>
+            <div class="fbd-tabs">
+              <button class="fbd-btn active" onclick="setFbdMode('combined', this)">Motion + All Forces</button>
+              <button class="fbd-btn" onclick="setFbdMode('system', this)">FBD: System (A + B)</button>
+              <button class="fbd-btn" onclick="setFbdMode('blockA', this)">FBD: Block A Alone</button>
+              <button class="fbd-btn" onclick="setFbdMode('blockB', this)">FBD: Block B Alone</button>
+            </div>
+
+            <canvas id="simCanvas" width="680" height="310"></canvas>
+
+            <div class="readouts">
+              <div class="readout-box">
+                <div class="readout-label">Total Mass (m<sub>A</sub> + m<sub>B</sub>)</div>
+                <div class="readout-val" id="outTotalMass">3.0 kg</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Common Accel (a)</div>
+                <div class="readout-val" id="outAccel" style="color: var(--purple);">1.00 m s<sup>&minus;2</sup></div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Contact Force (F)</div>
+                <div class="readout-val" id="outContact" style="color: var(--red);">1.00 N</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Velocity (v)</div>
+                <div class="readout-val" id="outVel">0.0 m s<sup>&minus;1</sup></div>
+              </div>
+            </div>
+
+            <div class="live-math-grid">
+              <div class="live-eq-card">
+                <strong>Step (a) Whole System: F<sub>net</sub> = (m<sub>A</sub> + m<sub>B</sub>)a</strong>
+                <div class="eq-line" id="eqSystem">a = 3 / (2.0 + 1.0) = 1.00 m s<sup>&minus;2</sup></div>
+              </div>
+              <div class="live-eq-card">
+                <strong>Step (b) Contact Force: F<sub>push</sub> &minus; F = m<sub>A</sub>a</strong>
+                <div class="eq-line" id="eqContact">F = 3 &minus; 2.0(1.00) = 1.00 N (= m<sub>B</sub> &times; a)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: RANDOM EXERCISE
+    =========================================== -->
+    <section id="tab3" class="tab-content">
+      <div class="card">
+        <div class="section-title">Random Two-Block Practice Exercise</div>
+
+        <div class="score-bar">
+          <div>Correct Answers: <span id="scoreCorrect">0</span> / <span id="scoreTotal">0</span></div>
+          <div>Streak: <span id="scoreStreak">0</span></div>
+          <button class="btn btn-secondary" onclick="generateExercise()">New Random Problem</button>
+        </div>
+
+        <div class="question-box">
+          <span class="q-type-pill" id="qTypePill">Standard Two-Block Problem</span>
+          <p id="exerciseText" style="font-size: 1.08rem; margin-bottom: 10px;"></p>
+
+          <!-- Dynamic SVG for the generated problem -->
+          <div class="svg-wrap" id="exerciseSvgWrap"></div>
+
+          <div class="part-inputs">
+            <div class="part-card">
+              <label id="labelPartA" for="inputPartA">(a) Common acceleration of the blocks:</label>
+              <div class="input-group">
+                <input type="number" step="any" id="inputPartA" class="answer-input" placeholder="0.00" onkeydown="if(event.key==='Enter') checkExercise()" />
+                <span class="unit-label" id="unitPartA">m s<sup>&minus;2</sup></span>
+              </div>
+            </div>
+
+            <div class="part-card">
+              <label id="labelPartB" for="inputPartBMag">(b) Force exerted on <em>A</em> by <em>B</em>:</label>
+              <div class="part-b-split">
+                <div class="sub-field">
+                  <span class="sub-label">Magnitude</span>
+                  <div class="input-group">
+                    <input type="number" step="any" id="inputPartBMag" class="answer-input" placeholder="0.00" onkeydown="if(event.key==='Enter') checkExercise()" />
+                    <span class="unit-label" id="unitPartB">N</span>
+                  </div>
+                </div>
+                <div class="sub-field">
+                  <span class="sub-label">Direction</span>
+                  <select id="selectPartBDir" class="answer-select">
+                    <option value="">-- Select direction --</option>
+                    <option value="left">To the left</option>
+                    <option value="right">To the right</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="checkExercise()">Check Answers</button>
+
+          <div id="exerciseFeedback" class="feedback"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================
+       TAB NAVIGATION
+    ========================= */
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    /* =========================
+       TAB 2: TWO-BLOCK SIMULATION
+    ========================= */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const LOGICAL_W = 680;
+    const LOGICAL_H = 310;
+
+    function syncCanvasDpr() {
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(LOGICAL_W * dpr);
+      const targetH = Math.round(LOGICAL_H * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const sliderPush = document.getElementById('sliderPush');
+    const sliderMassA = document.getElementById('sliderMassA');
+    const sliderMassB = document.getElementById('sliderMassB');
+
+    let simRunning = true;
+    let fbdMode = 'combined'; // 'combined', 'system', 'blockA', 'blockB'
+
+    const sim = {
+      fPush: 3,
+      mA: 2,
+      mB: 1,
+      accel: 1,
+      fContact: 1,
+      velocity: 0,
+      position: 0
+    };
+
+    function updateSimParams() {
+      sim.fPush = parseFloat(sliderPush.value);
+      sim.mA = parseFloat(sliderMassA.value);
+      sim.mB = parseFloat(sliderMassB.value);
+
+      const totalM = sim.mA + sim.mB;
+      sim.accel = sim.fPush / totalM;
+      sim.fContact = sim.mB * sim.accel;
+
+      document.getElementById('valPush').textContent = `${sim.fPush} N`;
+      document.getElementById('valMassA').textContent = `${sim.mA.toFixed(1)} kg`;
+      document.getElementById('valMassB').textContent = `${sim.mB.toFixed(1)} kg`;
+
+      document.getElementById('outTotalMass').textContent = `${totalM.toFixed(1)} kg`;
+      document.getElementById('outAccel').innerHTML = `${sim.accel.toFixed(2)} m s<sup>&minus;2</sup>`;
+      document.getElementById('outContact').textContent = `${sim.fContact.toFixed(2)} N`;
+
+      document.getElementById('eqSystem').innerHTML =
+        `a = ${sim.fPush} / (${sim.mA.toFixed(1)} + ${sim.mB.toFixed(1)}) = ${sim.accel.toFixed(2)} m s<sup>&minus;2</sup>`;
+      document.getElementById('eqContact').innerHTML =
+        `F = ${sim.fPush} &minus; ${sim.mA.toFixed(1)}(${sim.accel.toFixed(2)}) = ${sim.fContact.toFixed(2)} N (= m<sub>B</sub> &times; a)`;
+    }
+
+    sliderPush.addEventListener('input', updateSimParams);
+    sliderMassA.addEventListener('input', updateSimParams);
+    sliderMassB.addEventListener('input', updateSimParams);
+
+    function setFbdMode(mode, btnEl) {
+      fbdMode = mode;
+      document.querySelectorAll('.fbd-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    function toggleSim() {
+      simRunning = !simRunning;
+      document.getElementById('btnPlayPause').textContent = simRunning ? 'Pause' : 'Play';
+    }
+
+    function resetMotion() {
+      sim.velocity = 0;
+      sim.position = 0;
+    }
+
+    function loadExample71() {
+      sliderPush.value = 3;
+      sliderMassA.value = 2;
+      sliderMassB.value = 1;
+      updateSimParams();
+      resetMotion();
+      if (!simRunning) toggleSim();
+    }
+
+    // Draws a clean pill label with proper subscripts & superscripts
+    function drawRichPill(cx, cy, parts, color, clampMinX = 8, clampMaxX = LOGICAL_W - 8) {
+      ctx.save();
+      const baseFont = 'bold 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      const scriptFont = 'bold 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      let totalW = 0;
+      const widths = parts.map(p => {
+        ctx.font = p.script ? scriptFont : baseFont;
+        const w = ctx.measureText(p.text).width;
+        totalW += w;
+        return w;
+      });
+
+      const padX = 7;
+      const boxW = totalW + padX * 2;
+      const boxH = 20;
+
+      let leftX = cx - boxW / 2;
+      if (leftX < clampMinX) leftX = clampMinX;
+      if (leftX + boxW > clampMaxX) leftX = clampMaxX - boxW;
+      const topY = cy - boxH / 2;
+
+      // Pill background
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(leftX, topY, boxW, boxH, 6);
+      } else {
+        ctx.rect(leftX, topY, boxW, boxH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Render text segments
+      ctx.fillStyle = color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      let curX = leftX + padX;
+      parts.forEach((p, idx) => {
+        ctx.font = p.script ? scriptFont : baseFont;
+        const offsetY = p.script === 'sub' ? 4 : p.script === 'sup' ? -4.5 : 0;
+        ctx.fillText(p.text, curX, cy + offsetY);
+        curX += widths[idx];
+      });
+      ctx.restore();
+    }
+
+    function drawForceArrow(x1, y1, x2, y2, color) {
+      if (Math.abs(x2 - x1) < 2 && Math.abs(y2 - y1) < 2) return;
+      const headLen = 9;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBlock(x, y, w, h, fillColor, letter, massKg) {
+      ctx.save();
+      ctx.fillStyle = fillColor;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'italic bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(letter, x + w / 2, y + h / 2 - 9);
+
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText(`${massKg.toFixed(1)} kg`, x + w / 2, y + h / 2 + 11);
+      ctx.restore();
+    }
+
+    function drawSimulation() {
+      syncCanvasDpr();
+      const w = LOGICAL_W;
+      const h = LOGICAL_H;
+      ctx.clearRect(0, 0, w, h);
+
+      const groundY = 250;
+
+      // Ground
+      const grad = ctx.createLinearGradient(0, groundY, 0, h);
+      grad.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
+      grad.addColorStop(1, 'rgba(254, 243, 199, 0.08)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, groundY, w, h - groundY);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w, groundY);
+      ctx.stroke();
+
+      // Scrolling distance markers (1 meter = 14 px)
+      const pxPerMeter = 14;
+      const shift = (sim.position * pxPerMeter) % 70;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      for (let x = -shift - 70; x < w + 70; x += 70) {
+        ctx.beginPath();
+        ctx.moveTo(x, groundY);
+        ctx.lineTo(x, groundY + 11);
+        ctx.stroke();
+      }
+
+      // Top HUD
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 12px "SFMono-Regular", Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`Distance: ${sim.position.toFixed(1)} m   |   Smooth Surface (no friction)`, 14, 18);
+
+      // Block dimensions
+      const wA = 54 + (sim.mA / 15) * 44;
+      const hA = 54 + (sim.mA / 15) * 34;
+      const wB = 54 + (sim.mB / 15) * 44;
+      const hB = 54 + (sim.mB / 15) * 34;
+
+      const yA = groundY - hA;
+      const yB = groundY - hB;
+      const minTopY = Math.min(yA, yB);
+
+      // Arrow lengths
+      const pushLen = sim.fPush > 0 ? Math.min(130, Math.max(32, sim.fPush * 3.2)) : 0;
+      const contactLen = sim.fContact > 0 ? Math.min(125, Math.max(30, sim.fContact * 3.2)) : 0;
+      const accelLen = sim.accel > 0 ? Math.min(125, Math.max(36, sim.accel * 15)) : 0;
+
+      const pushParts = [
+        { text: 'F' }, { text: 'push', script: 'sub' }, { text: ` = ${sim.fPush} N` }
+      ];
+      const onAParts = [
+        { text: 'F' }, { text: 'on A', script: 'sub' }, { text: ` = ${sim.fContact.toFixed(2)} N` }
+      ];
+      const onBParts = [
+        { text: 'F' }, { text: 'on B', script: 'sub' }, { text: ` = ${sim.fContact.toFixed(2)} N` }
+      ];
+      const accelParts = [
+        { text: 'a = ' }, { text: `${sim.accel.toFixed(2)} m s` }, { text: '−2', script: 'sup' }
+      ];
+
+      if (fbdMode === 'combined' || fbdMode === 'system') {
+        const totalWidth = wA + wB;
+        const xA = w / 2 - totalWidth / 2;
+        const xB = xA + wA;
+        const xInterface = xB;
+
+        drawBlock(xA, yA, wA, hA, '#cbd5e1', 'A', sim.mA);
+        drawBlock(xB, yB, wB, hB, '#b47b56', 'B', sim.mB);
+
+        if (fbdMode === 'system') {
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(xA - 8, minTopY - 8, totalWidth + 16, Math.max(hA, hB) + 14);
+          ctx.restore();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = 'italic 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Internal contact forces between A and B cancel out inside the system.', w / 2, groundY + 32);
+        }
+
+        // Pushing force on A
+        if (pushLen > 0) {
+          const targetX = fbdMode === 'system' ? xA - 10 : xA - 4;
+          const tailX = targetX - pushLen;
+          const midY = yA + hA / 2;
+          drawForceArrow(tailX, midY, targetX, midY, '#15803d');
+          drawRichPill((tailX + targetX) / 2, midY - 20, pushParts, '#15803d', 8, targetX - 4);
+        }
+
+        // Contact forces (shown cleanly above the contact interface with dashed leader line)
+        if (fbdMode === 'combined' && contactLen > 0) {
+          const yOnA = minTopY - 24;
+          const yOnB = minTopY - 58;
+
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(xInterface, minTopY);
+          ctx.lineTo(xInterface, yOnB - 8);
+          ctx.stroke();
+          ctx.restore();
+
+          // Force on A by B (leftward from interface)
+          drawForceArrow(xInterface, yOnA, xInterface - contactLen, yOnA, '#dc2626');
+          drawRichPill(xInterface - contactLen / 2, yOnA - 17, onAParts, '#dc2626', 8, xInterface - 2);
+
+          // Force on B by A (rightward from interface)
+          drawForceArrow(xInterface, yOnB, xInterface + contactLen, yOnB, '#2563eb');
+          drawRichPill(xInterface + contactLen / 2, yOnB - 17, onBParts, '#2563eb', xInterface + 2, w - 8);
+        }
+
+        // Acceleration arrow at top
+        if (accelLen > 0) {
+          const accelY = fbdMode === 'combined' ? 58 : minTopY - 34;
+          const ax1 = w / 2 - accelLen / 2;
+          const ax2 = ax1 + accelLen;
+          drawForceArrow(ax1, accelY, ax2, accelY, '#7e22ce');
+          drawRichPill(w / 2, accelY - 18, accelParts, '#7e22ce');
+        }
+      } else if (fbdMode === 'blockA') {
+        const xA = w / 2 - wA / 2;
+        drawBlock(xA, yA, wA, hA, '#cbd5e1', 'A', sim.mA);
+
+        if (pushLen > 0) {
+          const tailX = xA - 4 - pushLen;
+          const headX = xA - 4;
+          const midY = yA + hA / 2;
+          drawForceArrow(tailX, midY, headX, midY, '#15803d');
+          drawRichPill((tailX + headX) / 2, midY - 20, pushParts, '#15803d', 8, xA - 6);
+        }
+
+        if (contactLen > 0) {
+          const tailX = xA + wA + 4 + contactLen;
+          const headX = xA + wA + 4;
+          const midY = yA + hA / 2;
+          drawForceArrow(tailX, midY, headX, midY, '#dc2626');
+          drawRichPill((tailX + headX) / 2, midY - 20, onAParts, '#dc2626', xA + wA + 6, w - 8);
+        }
+
+        if (accelLen > 0) {
+          const accelY = yA - 32;
+          const ax1 = w / 2 - accelLen / 2;
+          drawForceArrow(ax1, accelY, ax1 + accelLen, accelY, '#7e22ce');
+          drawRichPill(w / 2, accelY - 18, accelParts, '#7e22ce');
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Free Body Diagram of Block A alone (horizontal forces only).', w / 2, groundY + 32);
+      } else if (fbdMode === 'blockB') {
+        const xB = w / 2 - wB / 2;
+        drawBlock(xB, yB, wB, hB, '#b47b56', 'B', sim.mB);
+
+        if (contactLen > 0) {
+          const tailX = xB - 4 - contactLen;
+          const headX = xB - 4;
+          const midY = yB + hB / 2;
+          drawForceArrow(tailX, midY, headX, midY, '#2563eb');
+          drawRichPill((tailX + headX) / 2, midY - 20, onBParts, '#2563eb', 8, xB - 6);
+        }
+
+        if (accelLen > 0) {
+          const accelY = yB - 32;
+          const ax1 = w / 2 - accelLen / 2;
+          drawForceArrow(ax1, accelY, ax1 + accelLen, accelY, '#7e22ce');
+          drawRichPill(w / 2, accelY - 18, accelParts, '#7e22ce');
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Free Body Diagram of Block B alone: only the push from A acts horizontally on B.', w / 2, groundY + 32);
+      }
+    }
+
+    let lastTime = performance.now();
+    function simLoop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (simRunning) {
+        sim.velocity += sim.accel * dt;
+        sim.position += sim.velocity * dt;
+      }
+
+      document.getElementById('outVel').innerHTML = `${sim.velocity.toFixed(1)} m s<sup>&minus;1</sup>`;
+      drawSimulation();
+      requestAnimationFrame(simLoop);
+    }
+
+    updateSimParams();
+    requestAnimationFrame(simLoop);
+
+    /* =========================
+       TAB 3: RANDOM EXERCISE
+    ========================= */
+    let currentEx = null;
+    let scoreCorrect = 0;
+    let scoreTotal = 0;
+    let scoreStreak = 0;
+    let currentAnswered = false;
+
+    function randPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buildExerciseSvg(forceSvgContent, mALabel, mBSvgContent) {
+      return `
+        <svg width="400" height="115" viewBox="0 0 400 115">
+          <defs>
+            <marker id="exArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,1 L8,4 L0,7 Z" fill="#15803d" />
+            </marker>
+          </defs>
+          <rect x="25" y="82" width="350" height="18" fill="#fef3c7" />
+          <line x1="25" y1="82" x2="375" y2="82" stroke="#d97706" stroke-width="2" />
+          <line x1="55" y1="58" x2="152" y2="58" stroke="#15803d" stroke-width="3" marker-end="url(#exArrow)" />
+          <text x="103" y="47" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">${forceSvgContent}</text>
+          <rect x="156" y="34" width="52" height="48" fill="#cbd5e1" stroke="#334155" stroke-width="1.8" />
+          <text x="182" y="57" text-anchor="middle" font-size="14" font-style="italic" font-weight="bold">A</text>
+          <text x="182" y="74" text-anchor="middle" font-size="11" fill="#334155">${mALabel}</text>
+          <rect x="208" y="34" width="48" height="48" fill="#b47b56" stroke="#334155" stroke-width="1.8" />
+          <text x="232" y="57" text-anchor="middle" font-size="14" font-style="italic" font-weight="bold">B</text>
+          <text x="232" y="74" text-anchor="middle" font-size="11" fill="#1e293b">${mBSvgContent}</text>
+        </svg>
+      `;
+    }
+
+    function dirText(dir) {
+      return dir === 'left' ? 'to the left' : 'to the right';
+    }
+
+    function generateExercise() {
+      currentAnswered = false;
+      document.getElementById('inputPartA').value = '';
+      document.getElementById('inputPartBMag').value = '';
+      document.getElementById('selectPartBDir').value = '';
+      const fb = document.getElementById('exerciseFeedback');
+      fb.className = 'feedback';
+      fb.innerHTML = '';
+
+      const mA = randPick([1, 2, 3, 4, 5, 6, 8]);
+      const mB = randPick([1, 2, 3, 4, 5]);
+      const a = randPick([0.5, 1, 1.5, 2, 2.5, 3, 4]);
+      const fPush = Number(((mA + mB) * a).toFixed(2));
+      const fContact = Number((mB * a).toFixed(2));
+
+      const mode = randPick(['standard', 'standard', 'findPush', 'findMassB']);
+      const contactTarget = randPick(['onAbyB', 'onBbyA']); // Vary direction asked in part (b)
+
+      if (mode === 'standard') {
+        const askOnA = contactTarget === 'onAbyB';
+        const targetLabel = askOnA ? 'on <em>A</em> by <em>B</em>' : 'on <em>B</em> by <em>A</em>';
+        const ansDir = askOnA ? 'left' : 'right';
+
+        document.getElementById('qTypePill').textContent = 'Type 1: Find Acceleration & Contact Force';
+        document.getElementById('exerciseText').innerHTML =
+          `Block <em>A</em> of mass <strong>${mA} kg</strong> and block <em>B</em> of mass <strong>${mB} kg</strong> are pushed to the right by a <strong>${fPush} N</strong> horizontal force on a smooth surface.`;
+        document.getElementById('exerciseSvgWrap').innerHTML =
+          buildExerciseSvg(`${fPush} N`, `${mA} kg`, `${mB} kg`);
+
+        document.getElementById('labelPartA').innerHTML = `(a) Find the common acceleration of the blocks:`;
+        document.getElementById('unitPartA').innerHTML = `m s<sup>&minus;2</sup>`;
+        document.getElementById('labelPartB').innerHTML = `(b) Find the force exerted ${targetLabel}:`;
+        document.getElementById('unitPartB').textContent = `N`;
+
+        currentEx = {
+          ansA: a,
+          ansBMag: fContact,
+          ansBDir: ansDir,
+          unitA: 'm s<sup>&minus;2</sup>',
+          solutionHtml: `
+            <strong>(a) Whole system (A + B):</strong><br>
+            F<sub>net</sub> = (m<sub>A</sub> + m<sub>B</sub>)a &rarr; ${fPush} = (${mA} + ${mB})a &rarr; <strong>a = ${a} m s<sup>&minus;2</sup></strong> (to the right)<br><br>
+            <strong>(b) Force ${targetLabel}:</strong><br>
+            ${askOnA
+              ? `Using Block <em>A</em> alone: F<sub>push</sub> &minus; F = m<sub>A</sub>a &rarr; ${fPush} &minus; F = ${mA}(${a}) &rarr; <strong>${fContact} N, to the left</strong>.`
+              : `Using Block <em>B</em> alone: F = m<sub>B</sub>a = ${mB} &times; ${a} = <strong>${fContact} N, to the right</strong>.`
+            }
+          `
+        };
+      } else if (mode === 'findPush') {
+        document.getElementById('qTypePill').textContent = 'Type 2: Find Acceleration & Pushing Force';
+        document.getElementById('exerciseText').innerHTML =
+          `Block <em>A</em> (<strong>${mA} kg</strong>) and block <em>B</em> (<strong>${mB} kg</strong>) are pushed to the right across a smooth horizontal surface by an unknown force <em>F<sub>push</sub></em>. If the contact force exerted on <em>A</em> by <em>B</em> has magnitude <strong>${fContact} N</strong>:`;
+        document.getElementById('exerciseSvgWrap').innerHTML =
+          buildExerciseSvg(`F<tspan dy="4" font-size="10">push</tspan><tspan dy="-4"> = ?</tspan>`, `${mA} kg`, `${mB} kg`);
+
+        document.getElementById('labelPartA').innerHTML = `(a) Find the common acceleration of the blocks:`;
+        document.getElementById('unitPartA').innerHTML = `m s<sup>&minus;2</sup>`;
+        document.getElementById('labelPartB').innerHTML = `(b) Find the pushing force <em>F<sub>push</sub></em>:`;
+        document.getElementById('unitPartB').textContent = `N`;
+
+        currentEx = {
+          ansA: a,
+          ansBMag: fPush,
+          ansBDir: 'right',
+          unitA: 'm s<sup>&minus;2</sup>',
+          solutionHtml: `
+            <strong>(a) Consider Block B alone:</strong><br>
+            The force on B by A is ${fContact} N to the right (equal &amp; opposite to the force on A by B).<br>
+            F = m<sub>B</sub>a &rarr; ${fContact} = ${mB}a &rarr; <strong>a = ${a} m s<sup>&minus;2</sup></strong><br><br>
+            <strong>(b) Consider the whole system (A + B):</strong><br>
+            F<sub>push</sub> = (m<sub>A</sub> + m<sub>B</sub>)a = (${mA} + ${mB}) &times; ${a} = <strong>${fPush} N, to the right</strong>.
+          `
+        };
+      } else {
+        const askOnA = contactTarget === 'onAbyB';
+        const targetLabel = askOnA ? 'on <em>A</em> by <em>B</em>' : 'on <em>B</em> by <em>A</em>';
+        const ansDir = askOnA ? 'left' : 'right';
+
+        document.getElementById('qTypePill').textContent = 'Type 3: Find Unknown Mass & Contact Force';
+        document.getElementById('exerciseText').innerHTML =
+          `Block <em>A</em> of mass <strong>${mA} kg</strong> and block <em>B</em> of unknown mass <em>m<sub>B</sub></em> are pushed to the right by a <strong>${fPush} N</strong> force on a smooth surface, giving them a common acceleration of <strong>${a} m s<sup>&minus;2</sup></strong>.`;
+        document.getElementById('exerciseSvgWrap').innerHTML =
+          buildExerciseSvg(`${fPush} N`, `${mA} kg`, `m<tspan dy="3" font-size="9">B</tspan><tspan dy="-3"> = ?</tspan>`);
+
+        document.getElementById('labelPartA').innerHTML = `(a) Find the mass of block <em>B</em> (m<sub>B</sub>):`;
+        document.getElementById('unitPartA').textContent = `kg`;
+        document.getElementById('labelPartB').innerHTML = `(b) Find the force exerted ${targetLabel}:`;
+        document.getElementById('unitPartB').textContent = `N`;
+
+        currentEx = {
+          ansA: mB,
+          ansBMag: fContact,
+          ansBDir: ansDir,
+          unitA: 'kg',
+          solutionHtml: `
+            <strong>(a) Whole system (A + B):</strong><br>
+            F<sub>net</sub> = (m<sub>A</sub> + m<sub>B</sub>)a &rarr; ${fPush} = (${mA} + m<sub>B</sub>)(${a})<br>
+            ${mA} + m<sub>B</sub> = ${fPush} / ${a} = ${mA + mB} &rarr; <strong>m<sub>B</sub> = ${mB} kg</strong><br><br>
+            <strong>(b) Force ${targetLabel}:</strong><br>
+            Magnitude = m<sub>B</sub>a = ${mB} &times; ${a} = <strong>${fContact} N</strong>; Direction = <strong>${dirText(ansDir)}</strong>.
+          `
+        };
+      }
+    }
+
+    function checkExercise() {
+      const valA = parseFloat(document.getElementById('inputPartA').value);
+      const valBMag = parseFloat(document.getElementById('inputPartBMag').value);
+      const valBDir = document.getElementById('selectPartBDir').value;
+      const fb = document.getElementById('exerciseFeedback');
+
+      if (isNaN(valA) || isNaN(valBMag) || !valBDir) {
+        fb.className = 'feedback incorrect';
+        fb.innerHTML = 'Please enter numeric values for part (a) and part (b) magnitude, and select a direction for part (b).';
+        return;
+      }
+
+      const okA = Math.abs(valA - currentEx.ansA) <= 0.05;
+      const okBMag = Math.abs(valBMag - currentEx.ansBMag) <= 0.05;
+      const okBDir = valBDir === currentEx.ansBDir;
+      const okB = okBMag && okBDir;
+
+      if (!currentAnswered) {
+        scoreTotal++;
+        if (okA && okB) {
+          scoreCorrect++;
+          scoreStreak++;
+        } else {
+          scoreStreak = 0;
+        }
+        currentAnswered = true;
+        document.getElementById('scoreCorrect').textContent = scoreCorrect;
+        document.getElementById('scoreTotal').textContent = scoreTotal;
+        document.getElementById('scoreStreak').textContent = scoreStreak;
+      }
+
+      if (okA && okB) {
+        fb.className = 'feedback correct';
+        fb.innerHTML = `
+          <strong>All answers are correct! Excellent work.</strong>
+          <div class="worked-sol">${currentEx.solutionHtml}</div>
+        `;
+      } else if (okA || okBMag || okBDir) {
+        fb.className = 'feedback partial';
+        fb.innerHTML = `
+          <strong>Partially correct:</strong><br>
+          &bull; Part (a): ${okA ? 'Correct' : `Incorrect (expected ${currentEx.ansA} ${currentEx.unitA})`}<br>
+          &bull; Part (b) Magnitude: ${okBMag ? 'Correct' : `Incorrect (expected ${currentEx.ansBMag} N)`}<br>
+          &bull; Part (b) Direction: ${okBDir ? 'Correct' : `Incorrect (expected ${dirText(currentEx.ansBDir)})`}
+          <div class="worked-sol">${currentEx.solutionHtml}</div>
+        `;
+      } else {
+        fb.className = 'feedback incorrect';
+        fb.innerHTML = `
+          <strong>Not quite.</strong> Expected (a) ${currentEx.ansA} ${currentEx.unitA} and (b) ${currentEx.ansBMag} N, ${dirText(currentEx.ansBDir)}.
+          <div class="worked-sol">${currentEx.solutionHtml}</div>
+        `;
+      }
+    }
+
+    // Initialize first exercise
+    generateExercise();
+  </script>
+</body>
+</html>

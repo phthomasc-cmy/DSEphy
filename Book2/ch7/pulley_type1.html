@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulley &amp; Air Track — Newton's Second Law Lab</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --blue: #2563eb;
+      --green: #15803d;
+      --purple: #7e22ce;
+      --red: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warm-bg: #fff7ed;
+      --warm-border: #fdba74;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      border-bottom: 2px dotted var(--warm-border);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .example-banner {
+      background: linear-gradient(90deg, #fed7aa, #ffedd5);
+      border-left: 6px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .example-banner h2 {
+      font-size: 1.25rem;
+      color: #9a3412;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (min-width: 720px) {
+      .concept-grid {
+        grid-template-columns: 1.5fr 1fr;
+      }
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (min-width: 760px) {
+      .problem-grid {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    .svg-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .fig-caption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .highlight-rule {
+      background: var(--warm-bg);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 10px;
+      font-size: 0.98rem;
+    }
+
+    .air-track-note {
+      background: #fef2f2;
+      border-left: 4px solid var(--red);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: #7f1d1d;
+      margin-top: 12px;
+    }
+
+    /* Solution blocks */
+    .solution-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .solution-grid {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    .sol-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .sol-box h3 {
+      font-size: 1.08rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .math-block {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.06rem;
+      text-align: center;
+      margin: 12px 0;
+      line-height: 1.75;
+    }
+
+    .answer-pill {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .note-box {
+      margin-top: 14px;
+      background: #eff6ff;
+      border-left: 4px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+      color: #1e3a8a;
+    }
+
+    /* Simulation */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 840px) {
+      .sim-layout {
+        grid-template-columns: 310px 1fr;
+      }
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 5px;
+    }
+
+    .control-value {
+      color: var(--primary-dark);
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .control-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .fbd-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .fbd-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .fbd-btn.active {
+      background: #fff7ed;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+    }
+
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .readout-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .readout-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .readout-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-family: monospace;
+      margin-top: 3px;
+      color: #0f172a;
+    }
+
+    .live-math-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .live-math-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .live-eq-card {
+      background: var(--warm-bg);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .live-eq-card strong {
+      color: #9a3412;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .eq-line {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.87rem;
+      color: #1e293b;
+    }
+
+    /* Random Exercise */
+    .score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .question-box {
+      background: #fffdfb;
+      border: 2px solid var(--warm-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .q-type-pill {
+      display: inline-block;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .part-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    @media (min-width: 720px) {
+      .part-inputs {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .part-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .part-card > label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .split-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .sub-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .answer-input {
+      padding: 9px 12px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      width: 120px;
+      outline: none;
+      background: #fff;
+    }
+
+    .answer-select {
+      padding: 9px 12px;
+      font-size: 0.96rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .answer-input:focus,
+    .answer-select:focus {
+      border-color: var(--primary);
+    }
+
+    .unit-label {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+
+    .feedback.partial {
+      display: block;
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #854d0e;
+    }
+
+    .feedback.incorrect {
+      display: block;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .worked-sol {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+      color: #1e293b;
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pulley &amp; Air Track — Interactive Physics Lab</h1>
+      <p>Analysing connected objects over a light smooth pulley using Newton’s Second Law (<strong>F<sub>net</sub> = ma</strong>)</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('tab1', this)">Tab 1: Example 7.3</button>
+      <button class="tab-btn" onclick="switchTab('tab2', this)">Tab 2: Simulation</button>
+      <button class="tab-btn" onclick="switchTab('tab3', this)">Tab 3: Random Exercise</button>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: EXAMPLE 7.3 (FROM TEXTBOOK)
+    =========================================== -->
+    <section id="tab1" class="tab-content active">
+      <div class="card">
+        <div class="section-title">Pulley — Key Principle</div>
+        <div class="concept-grid">
+          <div>
+            <p style="font-size: 1.03rem;">
+              Strings are often used with pulleys.
+            </p>
+            <div class="highlight-rule">
+              <strong>A light and smooth pulley changes the direction of tension in the string without changing its magnitude.</strong>
+              In other words, <strong>the tensions in the string on both sides of the pulley are the same</strong> (Fig. 7.8).
+            </div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg width="210" height="175" viewBox="0 0 210 175" aria-label="Fig. 7.8 Using a pulley">
+              <defs>
+                <marker id="arrowT78" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L8,4 L0,7 Z" fill="#15803d" />
+                </marker>
+              </defs>
+              <rect x="65" y="10" width="80" height="10" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
+              <line x1="105" y1="20" x2="105" y2="54" stroke="#64748b" stroke-width="5" />
+              <circle cx="105" cy="54" r="22" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" />
+              <circle cx="105" cy="54" r="14" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+              <circle cx="105" cy="54" r="4" fill="#334155" />
+              <text x="134" y="46" font-size="12" fill="#475569">pulley</text>
+              <line x1="83" y1="54" x2="83" y2="140" stroke="#b45309" stroke-width="2.5" />
+              <line x1="127" y1="54" x2="127" y2="112" stroke="#b45309" stroke-width="2.5" />
+              <line x1="83" y1="138" x2="83" y2="92" stroke="#15803d" stroke-width="2.8" marker-end="url(#arrowT78)" />
+              <text x="70" y="116" font-size="13" font-style="italic" font-weight="bold" fill="#15803d">T</text>
+              <line x1="127" y1="110" x2="127" y2="74" stroke="#15803d" stroke-width="2.8" marker-end="url(#arrowT78)" />
+              <text x="137" y="96" font-size="13" font-style="italic" font-weight="bold" fill="#15803d">T</text>
+              <rect x="67" y="138" width="32" height="28" fill="#78350f" stroke="#334155" stroke-width="1.2" />
+              <rect x="113" y="110" width="28" height="24" fill="#a16244" stroke="#334155" stroke-width="1.2" />
+            </svg>
+            <div class="fig-caption"><strong>Fig. 7.8</strong> Using a pulley</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="example-banner">
+          <h2>Example 7.3 — Pulley</h2>
+          <span style="font-weight:600; color:#9a3412;">Linear Air Track (Negligible Friction, g = 9.81 m s<sup>&minus;2</sup>)</span>
+        </div>
+
+        <div class="problem-grid">
+          <div>
+            <p style="font-size: 1.05rem;">
+              A rider of mass <strong>0.3 kg</strong> placed on a linear air track is connected to a <strong>0.2 kg</strong> mass by a light string over a light smooth pulley as shown.
+            </p>
+            <p style="margin-top: 10px;">
+              <strong>(a)</strong> Find the accelerations of the rider and the mass respectively.<br />
+              <strong>(b)</strong> Find the tension in the string.
+            </p>
+            <div class="air-track-note">
+              <strong>Note:</strong> An air track provides a cushion of air below the rider so that the friction acting on the rider can be neglected.
+            </div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg width="310" height="190" viewBox="0 0 310 190" aria-label="Rider on air track connected to hanging mass over pulley">
+              <rect x="20" y="74" width="225" height="92" fill="#e5c158" stroke="#ca8a04" stroke-width="1" />
+              <rect x="20" y="56" width="235" height="16" fill="#94a3b8" stroke="#475569" stroke-width="1.5" />
+              <rect x="45" y="72" width="12" height="8" fill="#475569" />
+              <rect x="205" y="72" width="12" height="8" fill="#475569" />
+              <rect x="42" y="34" width="44" height="22" fill="#64748b" stroke="#1e293b" stroke-width="1.5" />
+              <text x="64" y="25" text-anchor="middle" font-size="12" fill="#334155">rider (0.3 kg)</text>
+              <circle cx="268" cy="54" r="14" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+              <circle cx="268" cy="54" r="3" fill="#334155" />
+              <line x1="252" y1="62" x2="268" y2="54" stroke="#475569" stroke-width="4" />
+              <text x="268" y="25" text-anchor="middle" font-size="12" fill="#334155">pulley</text>
+              <line x1="86" y1="40" x2="268" y2="40" stroke="#b45309" stroke-width="2.2" />
+              <line x1="282" y1="54" x2="282" y2="138" stroke="#b45309" stroke-width="2.2" />
+              <rect x="269" y="138" width="26" height="24" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+              <text x="282" y="177" text-anchor="middle" font-size="12" fill="#334155">mass (0.2 kg)</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Solution</div>
+        <p style="margin-bottom: 14px;">Take the <strong>rightward</strong> and the <strong>downward</strong> directions as positive.</p>
+
+        <div class="solution-grid">
+          <div>
+            <h3>(a) Consider the rider and the mass individually</h3>
+            <p style="margin-top: 6px;">
+              Applying <strong>F<sub>net</sub> = ma</strong> on the rider and the mass respectively:
+            </p>
+            <div class="math-block">
+              T = 0.3a &nbsp;&nbsp;&nbsp;&nbsp;and&nbsp;&nbsp;&nbsp;&nbsp; mg &minus; T = 0.2a
+            </div>
+            <p>Adding up the equations to eliminate <em>T</em>, we get:</p>
+            <div class="math-block">
+              T + (mg &minus; T) = 0.3a + 0.2a<br />
+              (0.2)(9.81) = 0.5a<br />
+              &there4; a = 3.924 &approx; <strong>3.92 m s<sup>&minus;2</sup></strong>
+            </div>
+            <div class="answer-pill">
+              Acceleration of rider = 3.92 m s<sup>&minus;2</sup> (to the right)<br />
+              Acceleration of mass = 3.92 m s<sup>&minus;2</sup> (downwards)
+            </div>
+
+            <h3 style="margin-top: 20px;">(b) Find the tension in the string</h3>
+            <p style="margin-top: 4px;">From (a), substituting <em>a</em> into <em>T = 0.3a</em>:</p>
+            <div class="math-block">
+              T = 0.3a = (0.3)(3.924) &approx; <strong>1.18 N</strong>
+            </div>
+            <div class="answer-pill">Tension in the string = 1.18 N</div>
+          </div>
+
+          <div class="sol-box">
+            <h3>Free Body Diagrams (Individual Objects)</h3>
+            <div class="svg-wrap" style="margin-top: 14px;">
+              <svg width="290" height="240" viewBox="0 0 290 240">
+                <defs>
+                  <marker id="solGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#15803d" />
+                  </marker>
+                  <marker id="solPurple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#7e22ce" />
+                  </marker>
+                  <marker id="solBlack" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                    <path d="M0,1 L7,3.5 L0,6 Z" fill="#334155" />
+                  </marker>
+                </defs>
+
+                <text x="16" y="22" font-size="12" font-weight="bold" fill="#0f172a">Rider (0.3 kg)</text>
+                <line x1="16" y1="42" x2="46" y2="42" stroke="#334155" stroke-width="1.5" marker-end="url(#solBlack)" />
+                <text x="51" y="46" font-size="13" font-weight="bold" fill="#334155">+</text>
+
+                <line x1="40" y1="74" x2="102" y2="74" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#solPurple)" />
+                <text x="70" y="66" text-anchor="middle" font-size="13" font-style="italic" font-weight="bold" fill="#7e22ce">a</text>
+
+                <rect x="44" y="88" width="44" height="22" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+                <line x1="88" y1="99" x2="138" y2="99" stroke="#15803d" stroke-width="2.8" marker-end="url(#solGreen)" />
+                <text x="146" y="103" font-size="13" font-style="italic" font-weight="bold" fill="#15803d">T</text>
+
+                <line x1="165" y1="15" x2="165" y2="225" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4,4" />
+
+                <text x="180" y="22" font-size="12" font-weight="bold" fill="#0f172a">Mass (0.2 kg)</text>
+                <line x1="190" y1="40" x2="190" y2="68" stroke="#334155" stroke-width="1.5" marker-end="url(#solBlack)" />
+                <text x="186" y="82" font-size="13" font-weight="bold" fill="#334155">+</text>
+
+                <line x1="215" y1="90" x2="215" y2="152" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#solPurple)" />
+                <text x="204" y="124" font-size="13" font-style="italic" font-weight="bold" fill="#7e22ce">a</text>
+
+                <line x1="246" y1="108" x2="246" y2="54" stroke="#15803d" stroke-width="2.8" marker-end="url(#solGreen)" />
+                <text x="256" y="64" font-size="13" font-style="italic" font-weight="bold" fill="#15803d">T</text>
+
+                <rect x="233" y="108" width="26" height="24" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+
+                <line x1="246" y1="132" x2="246" y2="212" stroke="#15803d" stroke-width="2.8" marker-end="url(#solGreen)" />
+                <text x="256" y="206" font-size="13" font-style="italic" font-weight="bold" fill="#15803d">mg</text>
+              </svg>
+            </div>
+            <div class="note-box">
+              Both objects are connected by an inextensible light string, so they share the <strong>same magnitude of acceleration</strong> <em>a</em> and the <strong>same tension</strong> <em>T</em>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Remark — Treating the Rider &amp; Mass as One Straight-Line System</div>
+        <div class="problem-grid">
+          <div>
+            <p>
+              Imagine that the rider and the mass accelerate along a straight line due to a horizontal force of magnitude <em>mg</em>. By <strong>F<sub>net</sub> = ma</strong>, we have:
+            </p>
+            <div class="math-block">
+              mg = (M + m)a<br />
+              (0.2)(9.81) = (0.3 + 0.2)a<br />
+              &there4; a = 3.924 &approx; <strong>3.92 m s<sup>&minus;2</sup></strong>
+            </div>
+            <p>The magnitude of the acceleration is the same as that in (a).</p>
+          </div>
+
+          <div class="svg-wrap">
+            <svg width="290" height="120" viewBox="0 0 290 120">
+              <defs>
+                <marker id="remPurple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L8,4 L0,7 Z" fill="#7e22ce" />
+                </marker>
+                <marker id="remGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L8,4 L0,7 Z" fill="#15803d" />
+                </marker>
+              </defs>
+              <line x1="100" y1="26" x2="165" y2="26" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#remPurple)" />
+              <text x="132" y="18" text-anchor="middle" font-size="13" font-style="italic" font-weight="bold" fill="#7e22ce">a</text>
+
+              <rect x="20" y="42" width="190" height="52" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" />
+              <rect x="30" y="57" width="42" height="22" fill="#64748b" stroke="#1e293b" stroke-width="1.5" />
+              <line x1="72" y1="68" x2="174" y2="68" stroke="#b45309" stroke-width="2.2" />
+              <rect x="174" y="56" width="26" height="24" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+
+              <line x1="200" y1="68" x2="262" y2="68" stroke="#15803d" stroke-width="2.8" marker-end="url(#remGreen)" />
+              <text x="232" y="58" text-anchor="middle" font-size="13" font-style="italic" font-weight="bold" fill="#15803d">mg</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: INTERACTIVE SIMULATION
+    =========================================== -->
+    <section id="tab2" class="tab-content">
+      <div class="card">
+        <div class="section-title">Interactive Pulley &amp; Track Simulation</div>
+        <p style="color: var(--muted); margin-bottom: 16px;">
+          Adjust the rider mass (<em>M</em>), hanging mass (<em>m</em>), and track friction (<em>f</em>) to explore how acceleration and string tension respond (<em>g</em> = 9.81 m s<sup>&minus;2</sup>).
+        </p>
+
+        <div class="sim-layout">
+          <!-- Parameter Controls -->
+          <div>
+            <div class="control-group">
+              <div class="control-header">
+                <span>Rider Mass (M)</span>
+                <span class="control-value" id="valMassR">0.30 kg</span>
+              </div>
+              <input type="range" id="sliderMassR" min="0.1" max="2.0" step="0.05" value="0.3" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Hanging Mass (m)</span>
+                <span class="control-value" id="valMassH">0.20 kg</span>
+              </div>
+              <input type="range" id="sliderMassH" min="0.05" max="2.0" step="0.05" value="0.2" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Friction on Track (f)</span>
+                <span class="control-value" id="valFriction" style="color: var(--red);">0.00 N</span>
+              </div>
+              <input type="range" id="sliderFriction" min="0" max="8.0" step="0.1" value="0" />
+              <div class="control-hint">0 N = smooth air track; if f &ge; mg from rest, system remains stationary.</div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnPlayPause" onclick="toggleSim()">Pause</button>
+              <button class="btn btn-secondary" onclick="resetMotion()">Reset Motion</button>
+              <button class="btn btn-blue" onclick="loadExample73()">Preset: Example 7.3</button>
+            </div>
+
+            <div class="note-box" style="margin-top: 16px;">
+              <strong>Key Insights to Explore:</strong>
+              <ul style="padding-left: 18px; margin-top: 6px; font-size: 0.86rem;">
+                <li>With friction <strong>f</strong>, net driving force becomes <strong>mg &minus; f</strong>, so acceleration drops to <strong>(mg &minus; f) / (M + m)</strong>.</li>
+                <li>When <strong>f</strong> increases (while still moving), tension <strong>T = Ma + f = m(g &minus; a)</strong> actually <em>increases</em>!</li>
+                <li>If <strong>f &ge; mg</strong> from rest, static friction balances <em>mg</em> so <strong>a = 0</strong> and <strong>T = mg</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Canvas & Live Physics -->
+          <div>
+            <div class="fbd-tabs">
+              <button class="fbd-btn active" onclick="setFbdMode('combined', this)">Motion + All Forces</button>
+              <button class="fbd-btn" onclick="setFbdMode('rider', this)">FBD: Rider Alone</button>
+              <button class="fbd-btn" onclick="setFbdMode('mass', this)">FBD: Hanging Mass Alone</button>
+              <button class="fbd-btn" onclick="setFbdMode('system', this)">System View (Remark)</button>
+            </div>
+
+            <canvas id="simCanvas" width="680" height="350"></canvas>
+
+            <div class="readouts">
+              <div class="readout-box">
+                <div class="readout-label">Total Mass (M + m)</div>
+                <div class="readout-val" id="outTotalMass">0.50 kg</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Weight (mg)</div>
+                <div class="readout-val" id="outWeight" style="color: var(--green);">1.96 N</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Friction (f)</div>
+                <div class="readout-val" id="outFriction" style="color: var(--red);">0.00 N</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Acceleration (a)</div>
+                <div class="readout-val" id="outAccel" style="color: var(--purple);">3.92 m s<sup>&minus;2</sup></div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Tension (T)</div>
+                <div class="readout-val" id="outTension" style="color: var(--blue);">1.18 N</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-label">Speed (v)</div>
+                <div class="readout-val" id="outVel">0.00 m s<sup>&minus;1</sup></div>
+              </div>
+            </div>
+
+            <div class="live-math-grid">
+              <div class="live-eq-card">
+                <strong id="eqAccelTitle">Step (a) System / Elimination: a = mg / (M + m)</strong>
+                <div class="eq-line" id="eqAccel">a = 1.96 / (0.30 + 0.20) = 3.92 m s<sup>&minus;2</sup></div>
+              </div>
+              <div class="live-eq-card">
+                <strong id="eqTensionTitle">Step (b) Tension in String: T = Ma</strong>
+                <div class="eq-line" id="eqTension">T = 0.30 &times; 3.924 = 1.18 N</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: RANDOM EXERCISE
+    =========================================== -->
+    <section id="tab3" class="tab-content">
+      <div class="card">
+        <div class="section-title">Random Pulley Practice Exercise</div>
+
+        <div class="score-bar">
+          <div>Correct Answers: <span id="scoreCorrect">0</span> / <span id="scoreTotal">0</span></div>
+          <div>Streak: <span id="scoreStreak">0</span></div>
+          <button class="btn btn-secondary" onclick="generateExercise()">New Random Problem</button>
+        </div>
+
+        <div class="question-box">
+          <span class="q-type-pill" id="qTypePill">Standard Pulley Problem</span>
+          <p id="exerciseText" style="font-size: 1.08rem; margin-bottom: 10px;"></p>
+
+          <div class="svg-wrap" id="exerciseSvgWrap"></div>
+
+          <div class="part-inputs">
+            <div class="part-card">
+              <label id="labelPartA" for="inputPartAMag">(a) Acceleration:</label>
+              <div class="split-fields" id="partAContainer">
+                <div class="sub-field">
+                  <span class="sub-label" id="subLabelAMag">Magnitude</span>
+                  <div class="input-group">
+                    <input type="number" step="any" id="inputPartAMag" class="answer-input" placeholder="0.00" onkeydown="if(event.key==='Enter') checkExercise()" />
+                    <span class="unit-label" id="unitPartA">m s<sup>&minus;2</sup></span>
+                  </div>
+                </div>
+                <div class="sub-field" id="dirRiderWrap">
+                  <span class="sub-label">Rider Direction</span>
+                  <select id="selectRiderDir" class="answer-select">
+                    <option value="">-- Select --</option>
+                    <option value="right">To the right</option>
+                    <option value="left">To the left</option>
+                  </select>
+                </div>
+                <div class="sub-field" id="dirMassWrap">
+                  <span class="sub-label">Mass Direction</span>
+                  <select id="selectMassDir" class="answer-select">
+                    <option value="">-- Select --</option>
+                    <option value="down">Downwards</option>
+                    <option value="up">Upwards</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="part-card">
+              <label id="labelPartB" for="inputPartBMag">(b) Tension in the string:</label>
+              <div class="split-fields">
+                <div class="sub-field">
+                  <span class="sub-label" id="subLabelBMag">Value</span>
+                  <div class="input-group">
+                    <input type="number" step="any" id="inputPartBMag" class="answer-input" placeholder="0.00" onkeydown="if(event.key==='Enter') checkExercise()" />
+                    <span class="unit-label" id="unitPartB">N</span>
+                  </div>
+                </div>
+                <div class="sub-field" id="dirBWrap" style="display: none;">
+                  <span class="sub-label">Direction</span>
+                  <select id="selectPartBDir" class="answer-select">
+                    <option value="">-- Select --</option>
+                    <option value="up">Upwards</option>
+                    <option value="down">Downwards</option>
+                    <option value="right">To the right</option>
+                    <option value="left">To the left</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="checkExercise()">Check Answers</button>
+
+          <div id="exerciseFeedback" class="feedback"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================
+       TAB NAVIGATION
+    ========================= */
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    /* =========================
+       TAB 2: PULLEY SIMULATION
+    ========================= */
+    const G = 9.81;
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const LOGICAL_W = 680;
+    const LOGICAL_H = 350;
+
+    function syncCanvasDpr() {
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(LOGICAL_W * dpr);
+      const targetH = Math.round(LOGICAL_H * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const sliderMassR = document.getElementById('sliderMassR');
+    const sliderMassH = document.getElementById('sliderMassH');
+    const sliderFriction = document.getElementById('sliderFriction');
+
+    let simRunning = true;
+    let fbdMode = 'combined'; // 'combined', 'rider', 'mass', 'system'
+
+    const sim = {
+      M: 0.3,
+      m: 0.2,
+      fMax: 0,
+      fActual: 0,
+      weight: 0.2 * G,
+      accel: (0.2 * G) / 0.5,
+      tension: 0.3 * ((0.2 * G) / 0.5),
+      velocity: 0,
+      distance: 0,
+      atStaticRest: false,
+      reachedEnd: false
+    };
+
+    function computePhysicsState() {
+      sim.M = parseFloat(sliderMassR.value);
+      sim.m = parseFloat(sliderMassH.value);
+      sim.fMax = parseFloat(sliderFriction.value);
+
+      const totalM = sim.M + sim.m;
+      sim.weight = sim.m * G;
+
+      if (sim.fMax >= sim.weight && sim.velocity <= 0.0001) {
+        // Held stationary by static friction
+        sim.velocity = 0;
+        sim.atStaticRest = true;
+        sim.fActual = sim.weight;
+        sim.accel = 0;
+        sim.tension = sim.weight;
+      } else {
+        // Accelerating (or decelerating if fMax > weight while still moving)
+        sim.atStaticRest = false;
+        sim.fActual = sim.fMax;
+        sim.accel = (sim.weight - sim.fActual) / totalM;
+        sim.tension = sim.M * sim.accel + sim.fActual;
+      }
+    }
+
+    function refreshReadouts() {
+      const totalM = sim.M + sim.m;
+      document.getElementById('valMassR').textContent = `${sim.M.toFixed(2)} kg`;
+      document.getElementById('valMassH').textContent = `${sim.m.toFixed(2)} kg`;
+      document.getElementById('valFriction').textContent = `${sim.fMax.toFixed(2)} N`;
+
+      document.getElementById('outTotalMass').textContent = `${totalM.toFixed(2)} kg`;
+      document.getElementById('outWeight').textContent = `${sim.weight.toFixed(2)} N`;
+      document.getElementById('outFriction').textContent = `${sim.fActual.toFixed(2)} N`;
+      document.getElementById('outAccel').innerHTML = `${sim.accel.toFixed(2)} m s<sup>&minus;2</sup>`;
+      document.getElementById('outTension').textContent = `${sim.tension.toFixed(2)} N`;
+
+      const eqAccelTitle = document.getElementById('eqAccelTitle');
+      const eqAccel = document.getElementById('eqAccel');
+      const eqTensionTitle = document.getElementById('eqTensionTitle');
+      const eqTension = document.getElementById('eqTension');
+
+      if (sim.atStaticRest) {
+        eqAccelTitle.innerHTML = `Static Equilibrium: mg &le; f<sub>max</sub>`;
+        eqAccel.innerHTML = `mg = ${sim.weight.toFixed(2)} N &le; ${sim.fMax.toFixed(2)} N &rarr; at rest (a = 0 m s<sup>&minus;2</sup>)`;
+        eqTensionTitle.innerHTML = `Step (b) Tension &amp; Static Friction`;
+        eqTension.innerHTML = `T = f = mg = ${sim.weight.toFixed(2)} N`;
+      } else if (sim.fMax === 0) {
+        eqAccelTitle.innerHTML = `Step (a) System / Elimination: a = mg / (M + m)`;
+        eqAccel.innerHTML = `a = ${sim.weight.toFixed(2)} / (${sim.M.toFixed(2)} + ${sim.m.toFixed(2)}) = ${sim.accel.toFixed(2)} m s<sup>&minus;2</sup>`;
+        eqTensionTitle.innerHTML = `Step (b) Tension in String: T = Ma`;
+        eqTension.innerHTML = `T = ${sim.M.toFixed(2)} &times; ${sim.accel.toFixed(3)} = ${sim.tension.toFixed(2)} N`;
+      } else {
+        eqAccelTitle.innerHTML = `Step (a) With Friction: a = (mg &minus; f) / (M + m)`;
+        eqAccel.innerHTML = `a = (${sim.weight.toFixed(2)} &minus; ${sim.fActual.toFixed(2)}) / ${totalM.toFixed(2)} = ${sim.accel.toFixed(2)} m s<sup>&minus;2</sup>`;
+        eqTensionTitle.innerHTML = `Step (b) Tension in String: T = Ma + f`;
+        eqTension.innerHTML = `T = ${sim.M.toFixed(2)}(${sim.accel.toFixed(2)}) + ${sim.fActual.toFixed(2)} = ${sim.tension.toFixed(2)} N`;
+      }
+    }
+
+    function updateSimParams() {
+      computePhysicsState();
+      refreshReadouts();
+    }
+
+    sliderMassR.addEventListener('input', updateSimParams);
+    sliderMassH.addEventListener('input', updateSimParams);
+    sliderFriction.addEventListener('input', updateSimParams);
+
+    function setFbdMode(mode, btnEl) {
+      fbdMode = mode;
+      document.querySelectorAll('.fbd-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    function toggleSim() {
+      if (sim.reachedEnd) {
+        resetMotion();
+        simRunning = true;
+      } else {
+        simRunning = !simRunning;
+      }
+      document.getElementById('btnPlayPause').textContent = simRunning ? 'Pause' : 'Play';
+    }
+
+    function resetMotion() {
+      sim.velocity = 0;
+      sim.distance = 0;
+      sim.reachedEnd = false;
+      computePhysicsState();
+      refreshReadouts();
+      document.getElementById('btnPlayPause').textContent = simRunning ? 'Pause' : 'Play';
+    }
+
+    function loadExample73() {
+      sliderMassR.value = 0.3;
+      sliderMassH.value = 0.2;
+      sliderFriction.value = 0;
+      resetMotion();
+      simRunning = true;
+      document.getElementById('btnPlayPause').textContent = 'Pause';
+    }
+
+    function drawRichPill(cx, cy, parts, color, align = 'center', clampMinX = 8, clampMaxX = LOGICAL_W - 8) {
+      ctx.save();
+      const baseFont = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      const scriptFont = 'bold 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      let totalW = 0;
+      const widths = parts.map(p => {
+        ctx.font = p.script ? scriptFont : baseFont;
+        const w = ctx.measureText(p.text).width;
+        totalW += w;
+        return w;
+      });
+
+      const padX = 7;
+      const boxW = totalW + padX * 2;
+      const boxH = 20;
+
+      let leftX = align === 'left' ? cx : align === 'right' ? cx - boxW : cx - boxW / 2;
+      if (leftX < clampMinX) leftX = clampMinX;
+      if (leftX + boxW > clampMaxX) leftX = clampMaxX - boxW;
+      const topY = cy - boxH / 2;
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(leftX, topY, boxW, boxH, 6);
+      } else {
+        ctx.rect(leftX, topY, boxW, boxH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      let curX = leftX + padX;
+      parts.forEach((p, idx) => {
+        ctx.font = p.script ? scriptFont : baseFont;
+        const offsetY = p.script === 'sub' ? 4 : p.script === 'sup' ? -4.5 : 0;
+        ctx.fillText(p.text, curX, cy + offsetY);
+        curX += widths[idx];
+      });
+      ctx.restore();
+    }
+
+    function drawArrow(x1, y1, x2, y2, color) {
+      if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+      const headLen = 9;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function getTravelLimits() {
+      const riderW = 54 + (sim.M / 2) * 24;
+      const massH = 28 + (sim.m / 2) * 16;
+      const xRider0 = 122;
+      const trackEnd = 468;
+      const yMass0 = 165;
+      const floorY = 330;
+
+      const maxHorizPx = trackEnd - 18 - (xRider0 + riderW);
+      const maxVertPx = floorY - 8 - massH - yMass0;
+      const maxTravelPx = Math.max(20, Math.min(maxHorizPx, maxVertPx));
+      return { riderW, massH, xRider0, yMass0, floorY, maxTravelPx };
+    }
+
+    function drawTrackSurface(x, y, width, height, hasFriction) {
+      ctx.save();
+      ctx.fillStyle = hasFriction ? '#cbd5e1' : '#94a3b8';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(x, y, width, height);
+      ctx.strokeRect(x, y, width, height);
+
+      if (hasFriction) {
+        // Rough surface teeth along top edge to represent friction
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let tx = x + 4; tx < x + width - 6; tx += 8) {
+          ctx.moveTo(tx, y);
+          ctx.lineTo(tx + 4, y - 3);
+          ctx.lineTo(tx + 8, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSimulation() {
+      syncCanvasDpr();
+      const w = LOGICAL_W;
+      const h = LOGICAL_H;
+      ctx.clearRect(0, 0, w, h);
+
+      const accelSign = sim.accel < 0 ? '−' : '';
+      const accelAbs = Math.abs(sim.accel).toFixed(2);
+      const accelParts = [{ text: `a = ${accelSign}${accelAbs} m s` }, { text: '−2', script: 'sup' }];
+      const tensionParts = [{ text: `T = ${sim.tension.toFixed(2)} N` }];
+      const weightParts = [{ text: `mg = ${sim.weight.toFixed(2)} N` }];
+      const frictionParts = [{ text: `f = ${sim.fActual.toFixed(2)} N` }];
+
+      const pxPerMeter = 22;
+      const { riderW, massH, xRider0, yMass0, floorY, maxTravelPx } = getTravelLimits();
+      const shiftPx = Math.min(sim.distance * pxPerMeter, maxTravelPx);
+      const hasFriction = sim.fMax > 0;
+
+      // HUD
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 12px "SFMono-Regular", Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const surfaceLabel = hasFriction ? `Track with Friction (f_max = ${sim.fMax.toFixed(1)} N)` : 'Smooth Air Track (f = 0 N)';
+      ctx.fillText(`Displacement: ${sim.distance.toFixed(2)} m   |   g = 9.81 m s⁻²   |   ${surfaceLabel}`, 14, 18);
+
+      if (fbdMode === 'combined') {
+        const trackY = 128;
+        const riderH = 30 + (sim.M / 2) * 10;
+        const riderTop = trackY - riderH;
+        const stringY = riderTop + riderH / 2;
+
+        const pulleyR = 17;
+        const pulleyX = 492;
+        const pulleyY = stringY + pulleyR;
+        const xRope = pulleyX + pulleyR;
+        const massW = 30 + (sim.m / 2) * 16;
+
+        // Table / bench
+        ctx.fillStyle = '#e5c158';
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(55, trackY + 18, 385, floorY - (trackY + 18));
+        ctx.strokeRect(55, trackY + 18, 385, floorY - (trackY + 18));
+
+        // Floor line
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(20, floorY);
+        ctx.lineTo(w - 20, floorY);
+        ctx.stroke();
+
+        // Track body
+        drawTrackSurface(55, trackY, 415, 16, hasFriction);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(90, trackY + 16, 12, 6);
+        ctx.fillRect(410, trackY + 16, 12, 6);
+
+        // Pulley bracket
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(468, trackY + 8);
+        ctx.lineTo(pulleyX, pulleyY);
+        ctx.stroke();
+
+        const xRider = xRider0 + shiftPx;
+        const yMass = yMass0 + shiftPx;
+
+        // String
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xRider + riderW, stringY);
+        ctx.lineTo(pulleyX, stringY);
+        ctx.arc(pulleyX, pulleyY, pulleyR, -Math.PI / 2, 0);
+        ctx.lineTo(xRope, yMass);
+        ctx.stroke();
+
+        // Pulley wheel + spokes
+        ctx.save();
+        ctx.translate(pulleyX, pulleyY);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, pulleyR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const theta = shiftPx / pulleyR;
+        ctx.rotate(theta);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        for (let k = 0; k < 4; k++) {
+          const ang = (k * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * (pulleyR - 3), Math.sin(ang) * (pulleyR - 3));
+          ctx.lineTo(-Math.cos(ang) * (pulleyR - 3), -Math.sin(ang) * (pulleyR - 3));
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Rider block
+        ctx.fillStyle = '#64748b';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.fillRect(xRider, riderTop, riderW, riderH);
+        ctx.strokeRect(xRider, riderTop, riderW, riderH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`M = ${sim.M.toFixed(2)}`, xRider + riderW / 2, riderTop + riderH / 2);
+
+        // Hanging mass
+        const xMass = xRope - massW / 2;
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.fillRect(xMass, yMass, massW, massH);
+        ctx.strokeRect(xMass, yMass, massW, massH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(`m=${sim.m.toFixed(2)}`, xRope, yMass + massH / 2);
+
+        // 1. Tension on Rider (rightward)
+        const tLenH = Math.min(82, Math.max(28, sim.tension * 12));
+        drawArrow(xRider + riderW, stringY, Math.min(pulleyX - 6, xRider + riderW + tLenH), stringY, '#2563eb');
+        drawRichPill(xRider + riderW + tLenH / 2, stringY - 19, tensionParts, '#2563eb', 'center', xRider + riderW - 6, pulleyX + 12);
+
+        // 2. Friction on Rider (leftward along track surface)
+        if (sim.fActual > 0) {
+          const fLen = Math.min(86, Math.max(26, sim.fActual * 12));
+          const fY = trackY - 8;
+          drawArrow(xRider, fY, xRider - fLen, fY, '#dc2626');
+          drawRichPill(xRider - fLen / 2, fY - 18, frictionParts, '#dc2626', 'center', 8, xRider - 4);
+        }
+
+        // 3. Acceleration of Rider (purple above rider)
+        if (Math.abs(sim.accel) > 0.005) {
+          const aLen = Math.min(82, Math.max(32, Math.abs(sim.accel) * 9));
+          const aY = riderTop - 24;
+          if (sim.accel > 0) {
+            drawArrow(xRider + riderW / 2 - aLen / 2, aY, xRider + riderW / 2 + aLen / 2, aY, '#7e22ce');
+          } else {
+            drawArrow(xRider + riderW / 2 + aLen / 2, aY, xRider + riderW / 2 - aLen / 2, aY, '#7e22ce');
+          }
+          drawRichPill(xRider + riderW / 2, aY - 18, accelParts, '#7e22ce');
+        } else {
+          drawRichPill(xRider + riderW / 2, riderTop - 22, [{ text: 'At rest: a = 0 (mg ≤ f)' }], '#b45309');
+        }
+
+        // 4. Hanging mass forces
+        const yMassMid = yMass + massH / 2;
+        const xForceCol = xRope + massW / 2 + 16;
+        const tLenV = Math.min(56, Math.max(22, sim.tension * 8.5));
+        const wLenV = Math.min(64, Math.max(26, sim.weight * 8.5));
+
+        drawArrow(xForceCol, yMassMid - 4, xForceCol, yMassMid - 4 - tLenV, '#2563eb');
+        drawRichPill(xForceCol + 9, yMassMid - 4 - tLenV, tensionParts, '#2563eb', 'left');
+
+        drawArrow(xForceCol, yMassMid + 4, xForceCol, yMassMid + 4 + wLenV, '#15803d');
+        drawRichPill(xForceCol + 9, yMassMid + 4 + wLenV, weightParts, '#15803d', 'left');
+
+        if (Math.abs(sim.accel) > 0.005) {
+          const xAccelCol = xMass - 16;
+          const aLenV = Math.min(52, Math.max(24, Math.abs(sim.accel) * 6));
+          if (sim.accel > 0) {
+            drawArrow(xAccelCol, yMassMid - aLenV / 2, xAccelCol, yMassMid + aLenV / 2, '#7e22ce');
+          } else {
+            drawArrow(xAccelCol, yMassMid + aLenV / 2, xAccelCol, yMassMid - aLenV / 2, '#7e22ce');
+          }
+          drawRichPill(xAccelCol - 9, yMassMid, accelParts, '#7e22ce', 'right');
+        }
+
+        if (sim.reachedEnd) {
+          drawRichPill(w / 2, floorY - 22, [{ text: 'End of track reached — Click "Reset Motion" to replay' }], '#b45309');
+        }
+      } else if (fbdMode === 'rider') {
+        const trackY = 215;
+        const riderW = 88;
+        const riderH = 42;
+        const xR = w / 2 - riderW / 2;
+        const yR = trackY - riderH;
+
+        drawTrackSurface(120, trackY, 440, 14, hasFriction);
+        ctx.fillStyle = '#64748b';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.fillRect(xR, yR, riderW, riderH);
+        ctx.strokeRect(xR, yR, riderW, riderH);
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`M = ${sim.M.toFixed(2)} kg`, xR + riderW / 2, yR + riderH / 2);
+
+        drawArrow(140, 68, 190, 68, '#334155');
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('+', 204, 68);
+
+        // Tension T right
+        const tLen = Math.min(135, Math.max(46, sim.tension * 18));
+        drawArrow(xR + riderW, yR + riderH / 2, xR + riderW + tLen, yR + riderH / 2, '#2563eb');
+        drawRichPill(xR + riderW + tLen / 2, yR + riderH / 2 - 22, tensionParts, '#2563eb', 'center', xR + riderW + 4, w - 8);
+
+        // Friction f left
+        if (sim.fActual > 0) {
+          const fLen = Math.min(135, Math.max(46, sim.fActual * 18));
+          const fY = trackY - 9;
+          drawArrow(xR, fY, xR - fLen, fY, '#dc2626');
+          drawRichPill(xR - fLen / 2, fY - 22, frictionParts, '#dc2626', 'center', 8, xR - 4);
+        }
+
+        // Accel a
+        if (Math.abs(sim.accel) > 0.005) {
+          const aLen = Math.min(120, Math.max(46, Math.abs(sim.accel) * 14));
+          if (sim.accel > 0) {
+            drawArrow(xR + riderW / 2 - aLen / 2, yR - 36, xR + riderW / 2 + aLen / 2, yR - 36, '#7e22ce');
+          } else {
+            drawArrow(xR + riderW / 2 + aLen / 2, yR - 36, xR + riderW / 2 - aLen / 2, yR - 36, '#7e22ce');
+          }
+          drawRichPill(xR + riderW / 2, yR - 58, accelParts, '#7e22ce');
+        } else {
+          drawRichPill(xR + riderW / 2, yR - 40, [{ text: 'At rest: a = 0 (T = f)' }], '#b45309');
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(sim.fActual > 0 ? 'FBD of Rider alone: T − f = Ma' : 'FBD of Rider alone: T = Ma', w / 2, 275);
+      } else if (fbdMode === 'mass') {
+        const massW = 52;
+        const massH = 46;
+        const cx = w / 2;
+        const cy = 170;
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.fillRect(cx - massW / 2, cy - massH / 2, massW, massH);
+        ctx.strokeRect(cx - massW / 2, cy - massH / 2, massW, massH);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${sim.m.toFixed(2)} kg`, cx, cy);
+
+        drawArrow(190, 80, 190, 125, '#334155');
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('+', 190, 142);
+
+        const tLen = Math.min(82, Math.max(36, sim.tension * 13));
+        drawArrow(cx, cy - massH / 2, cx, cy - massH / 2 - tLen, '#2563eb');
+        drawRichPill(cx + 12, cy - massH / 2 - tLen / 2, tensionParts, '#2563eb', 'left');
+
+        const wLen = Math.min(96, Math.max(44, sim.weight * 13));
+        drawArrow(cx, cy + massH / 2, cx, cy + massH / 2 + wLen, '#15803d');
+        drawRichPill(cx + 12, cy + massH / 2 + wLen / 2, weightParts, '#15803d', 'left');
+
+        if (Math.abs(sim.accel) > 0.005) {
+          const aLen = Math.min(88, Math.max(38, Math.abs(sim.accel) * 10));
+          if (sim.accel > 0) {
+            drawArrow(cx - massW / 2 - 36, cy - aLen / 2, cx - massW / 2 - 36, cy + aLen / 2, '#7e22ce');
+          } else {
+            drawArrow(cx - massW / 2 - 36, cy + aLen / 2, cx - massW / 2 - 36, cy - aLen / 2, '#7e22ce');
+          }
+          drawRichPill(cx - massW / 2 - 48, cy, accelParts, '#7e22ce', 'right');
+        } else {
+          drawRichPill(cx - massW / 2 - 20, cy, [{ text: 'a = 0 (T = mg)' }], '#b45309', 'right');
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('FBD of Hanging Mass alone: mg − T = ma', w / 2, 322);
+      } else if (fbdMode === 'system') {
+        const boxW = 300;
+        const boxH = 82;
+        const boxX = 190;
+        const boxY = 148;
+
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+        ctx.restore();
+
+        const rW = 68;
+        const rH = 38;
+        const rX = boxX + 20;
+        const rY = boxY + boxH / 2 - rH / 2;
+        ctx.fillStyle = '#64748b';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.fillRect(rX, rY, rW, rH);
+        ctx.strokeRect(rX, rY, rW, rH);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`M = ${sim.M.toFixed(2)}`, rX + rW / 2, rY + rH / 2);
+
+        const mW = 54;
+        const mH = 38;
+        const mX = boxX + boxW - mW - 20;
+        const mY = boxY + boxH / 2 - mH / 2;
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#334155';
+        ctx.fillRect(mX, mY, mW, mH);
+        ctx.strokeRect(mX, mY, mW, mH);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(`m = ${sim.m.toFixed(2)}`, mX + mW / 2, mY + mH / 2);
+
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(rX + rW, boxY + boxH / 2);
+        ctx.lineTo(mX, boxY + boxH / 2);
+        ctx.stroke();
+
+        // External pulling force mg (right)
+        const wLen = Math.min(125, Math.max(46, sim.weight * 15));
+        drawArrow(boxX + boxW, boxY + boxH / 2, boxX + boxW + wLen, boxY + boxH / 2, '#15803d');
+        drawRichPill(boxX + boxW + wLen / 2, boxY + boxH / 2 - 22, weightParts, '#15803d', 'center', boxX + boxW + 4, w - 8);
+
+        // External friction f (left)
+        if (sim.fActual > 0) {
+          const fLen = Math.min(125, Math.max(46, sim.fActual * 15));
+          drawArrow(boxX, boxY + boxH / 2, boxX - fLen, boxY + boxH / 2, '#dc2626');
+          drawRichPill(boxX - fLen / 2, boxY + boxH / 2 - 22, frictionParts, '#dc2626', 'center', 8, boxX - 4);
+        }
+
+        // System accel a
+        if (Math.abs(sim.accel) > 0.005) {
+          const aLen = Math.min(125, Math.max(46, Math.abs(sim.accel) * 15));
+          if (sim.accel > 0) {
+            drawArrow(boxX + boxW / 2 - aLen / 2, boxY - 30, boxX + boxW / 2 + aLen / 2, boxY - 30, '#7e22ce');
+          } else {
+            drawArrow(boxX + boxW / 2 + aLen / 2, boxY - 30, boxX + boxW / 2 - aLen / 2, boxY - 30, '#7e22ce');
+          }
+          drawRichPill(boxX + boxW / 2, boxY - 52, accelParts, '#7e22ce');
+        } else {
+          drawRichPill(boxX + boxW / 2, boxY - 34, [{ text: 'At rest: a = 0 (mg = f)' }], '#b45309');
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(
+          sim.fActual > 0
+            ? 'Straightened system: internal tension T cancels out, so mg − f = (M + m)a'
+            : 'Straightened system: internal tension T cancels out, so mg = (M + m)a',
+          w / 2,
+          272
+        );
+      }
+    }
+
+    let lastTime = performance.now();
+    function simLoop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (simRunning && fbdMode === 'combined' && !sim.reachedEnd && !sim.atStaticRest) {
+        const { maxTravelPx } = getTravelLimits();
+        const maxMeters = maxTravelPx / 22;
+
+        sim.velocity += sim.accel * dt;
+        if (sim.velocity <= 0) {
+          // Friction stopped the moving rider cleanly
+          sim.velocity = 0;
+          computePhysicsState();
+          refreshReadouts();
+        } else {
+          sim.distance += sim.velocity * dt;
+          if (sim.distance >= maxMeters) {
+            sim.distance = maxMeters;
+            sim.reachedEnd = true;
+            simRunning = false;
+            document.getElementById('btnPlayPause').textContent = 'Replay';
+          }
+        }
+      }
+
+      document.getElementById('outVel').innerHTML = `${sim.velocity.toFixed(2)} m s<sup>&minus;1</sup>`;
+      drawSimulation();
+      requestAnimationFrame(simLoop);
+    }
+
+    updateSimParams();
+    requestAnimationFrame(simLoop);
+
+    /* =========================
+       TAB 3: RANDOM EXERCISE
+    ========================= */
+    let currentEx = null;
+    let scoreCorrect = 0;
+    let scoreTotal = 0;
+    let scoreStreak = 0;
+    let currentAnswered = false;
+
+    function randPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buildExerciseSvg(riderLabel, massLabel) {
+      return `
+        <svg width="310" height="175" viewBox="0 0 310 175">
+          <rect x="20" y="70" width="215" height="80" fill="#e5c158" stroke="#ca8a04" stroke-width="1" />
+          <rect x="20" y="54" width="225" height="15" fill="#94a3b8" stroke="#475569" stroke-width="1.5" />
+          <rect x="42" y="32" width="48" height="22" fill="#64748b" stroke="#1e293b" stroke-width="1.5" />
+          <text x="66" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">rider (${riderLabel})</text>
+          <circle cx="258" cy="52" r="13" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <circle cx="258" cy="52" r="3" fill="#334155" />
+          <line x1="244" y1="60" x2="258" y2="52" stroke="#475569" stroke-width="3.5" />
+          <line x1="90" y1="39" x2="258" y2="39" stroke="#b45309" stroke-width="2" />
+          <line x1="271" y1="52" x2="271" y2="128" stroke="#b45309" stroke-width="2" />
+          <rect x="258" y="128" width="26" height="23" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+          <text x="271" y="166" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">mass (${massLabel})</text>
+        </svg>
+      `;
+    }
+
+    function generateExercise() {
+      currentAnswered = false;
+      document.getElementById('inputPartAMag').value = '';
+      document.getElementById('selectRiderDir').value = '';
+      document.getElementById('selectMassDir').value = '';
+      document.getElementById('inputPartBMag').value = '';
+      document.getElementById('selectPartBDir').value = '';
+      const fb = document.getElementById('exerciseFeedback');
+      fb.className = 'feedback';
+      fb.innerHTML = '';
+
+      const M = randPick([0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2]);
+      let m = randPick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]);
+      while (m === M && M === 0.3 && m === 0.2) {
+        m = randPick([0.1, 0.4, 0.5]);
+      }
+
+      const aExact = (m * G) / (M + m);
+      const tExact = M * aExact;
+      const aRound = Number(aExact.toFixed(2));
+      const tRound = Number(tExact.toFixed(2));
+
+      const mode = randPick(['standard', 'standard', 'findMassH', 'findMassR']);
+
+      if (mode === 'standard') {
+        const askForceOn = randPick(['string', 'rider', 'mass']);
+        document.getElementById('qTypePill').textContent = 'Type 1: Find Accelerations & Tension';
+        document.getElementById('exerciseText').innerHTML =
+          `A rider of mass <strong>${M} kg</strong> on a smooth linear air track is connected to a <strong>${m} kg</strong> hanging mass by a light string over a light smooth pulley (<em>g</em> = 9.81 m s<sup>&minus;2</sup>).`;
+        document.getElementById('exerciseSvgWrap').innerHTML = buildExerciseSvg(`${M} kg`, `${m} kg`);
+
+        document.getElementById('labelPartA').innerHTML = `(a) Find the accelerations of the rider and the hanging mass:`;
+        document.getElementById('subLabelAMag').textContent = `Magnitude`;
+        document.getElementById('unitPartA').innerHTML = `m s<sup>&minus;2</sup>`;
+        document.getElementById('dirRiderWrap').style.display = 'flex';
+        document.getElementById('dirMassWrap').style.display = 'flex';
+
+        if (askForceOn === 'string') {
+          document.getElementById('labelPartB').innerHTML = `(b) Find the tension in the string:`;
+          document.getElementById('subLabelBMag').textContent = `Magnitude`;
+          document.getElementById('dirBWrap').style.display = 'none';
+        } else if (askForceOn === 'rider') {
+          document.getElementById('labelPartB').innerHTML = `(b) Find the tension acting on the <em>rider</em>:`;
+          document.getElementById('subLabelBMag').textContent = `Magnitude`;
+          document.getElementById('dirBWrap').style.display = 'flex';
+        } else {
+          document.getElementById('labelPartB').innerHTML = `(b) Find the tension acting on the <em>hanging mass</em>:`;
+          document.getElementById('subLabelBMag').textContent = `Magnitude`;
+          document.getElementById('dirBWrap').style.display = 'flex';
+        }
+        document.getElementById('unitPartB').textContent = `N`;
+
+        const expectedBDir = askForceOn === 'rider' ? 'right' : askForceOn === 'mass' ? 'up' : null;
+        const dirWord = expectedBDir === 'right' ? 'to the right' : expectedBDir === 'up' ? 'upwards' : '';
+
+        currentEx = {
+          mode,
+          needPartADirs: true,
+          needPartBDir: expectedBDir !== null,
+          ansA: aExact,
+          ansARound: aRound,
+          ansRiderDir: 'right',
+          ansMassDir: 'down',
+          ansB: tExact,
+          ansBRound: tRound,
+          ansBDir: expectedBDir,
+          unitA: 'm s<sup>&minus;2</sup>',
+          unitB: 'N',
+          solutionHtml: `
+            <strong>(a) Consider the rider and hanging mass individually:</strong><br>
+            Rider: T = ${M}a &nbsp;&nbsp;|&nbsp;&nbsp; Mass: (${m})(9.81) &minus; T = ${m}a<br>
+            Adding both: (${m})(9.81) = (${M} + ${m})a &rarr; a = ${(m * G).toFixed(3)} / ${(M + m).toFixed(2)} = ${aExact.toFixed(3)} &approx; <strong>${aRound.toFixed(2)} m s<sup>&minus;2</sup></strong><br>
+            Rider moves <strong>to the right</strong>; hanging mass moves <strong>downwards</strong>.<br><br>
+            <strong>(b) Tension:</strong><br>
+            T = ${M}a = (${M})(${aExact.toFixed(3)}) = ${tExact.toFixed(3)} &approx; <strong>${tRound.toFixed(2)} N</strong>${dirWord ? ` (${dirWord})` : ''}.
+          `
+        };
+      } else if (mode === 'findMassH') {
+        document.getElementById('qTypePill').textContent = 'Type 2: Find Tension & Unknown Hanging Mass';
+        document.getElementById('exerciseText').innerHTML =
+          `A rider of mass <strong>${M} kg</strong> on a smooth air track is pulled by a hanging mass <em>m</em> over a light smooth pulley, giving the system an acceleration of <strong>${aRound.toFixed(2)} m s<sup>&minus;2</sup></strong> (<em>g</em> = 9.81 m s<sup>&minus;2</sup>).`;
+        document.getElementById('exerciseSvgWrap').innerHTML = buildExerciseSvg(`${M} kg`, `m = ?`);
+
+        document.getElementById('labelPartA').innerHTML = `(a) Find the tension in the string acting on the rider:`;
+        document.getElementById('subLabelAMag').textContent = `Magnitude`;
+        document.getElementById('unitPartA').innerHTML = `N`;
+        document.getElementById('dirRiderWrap').style.display = 'none';
+        document.getElementById('dirMassWrap').style.display = 'none';
+
+        document.getElementById('labelPartB').innerHTML = `(b) Find the unknown hanging mass <em>m</em>:`;
+        document.getElementById('subLabelBMag').textContent = `Mass`;
+        document.getElementById('unitPartB').textContent = `kg`;
+        document.getElementById('dirBWrap').style.display = 'none';
+
+        const tFromRoundA = M * aRound;
+        const mFromRoundA = tFromRoundA / (G - aRound);
+
+        currentEx = {
+          mode,
+          needPartADirs: false,
+          needPartBDir: false,
+          ansA: tFromRoundA,
+          ansARound: Number(tFromRoundA.toFixed(2)),
+          ansB: mFromRoundA,
+          ansBRound: Number(mFromRoundA.toFixed(2)),
+          unitA: 'N',
+          unitB: 'kg',
+          solutionHtml: `
+            <strong>(a) Consider the rider alone:</strong><br>
+            T = Ma = (${M})(${aRound.toFixed(2)}) = <strong>${tFromRoundA.toFixed(2)} N</strong><br><br>
+            <strong>(b) Consider the hanging mass alone:</strong><br>
+            mg &minus; T = ma &rarr; m(9.81 &minus; ${aRound.toFixed(2)}) = ${tFromRoundA.toFixed(2)}<br>
+            m = ${tFromRoundA.toFixed(2)} / ${(G - aRound).toFixed(2)} &approx; <strong>${mFromRoundA.toFixed(2)} kg</strong>.
+          `
+        };
+      } else {
+        document.getElementById('qTypePill').textContent = 'Type 3: Find Acceleration & Unknown Rider Mass';
+        document.getElementById('exerciseText').innerHTML =
+          `A rider of unknown mass <em>M</em> on a smooth air track is connected to a <strong>${m} kg</strong> hanging mass over a light smooth pulley. If the tension in the string is <strong>${tRound.toFixed(2)} N</strong> (<em>g</em> = 9.81 m s<sup>&minus;2</sup>):`;
+        document.getElementById('exerciseSvgWrap').innerHTML = buildExerciseSvg(`M = ?`, `${m} kg`);
+
+        document.getElementById('labelPartA').innerHTML = `(a) Find the acceleration of the hanging mass:`;
+        document.getElementById('subLabelAMag').textContent = `Magnitude`;
+        document.getElementById('unitPartA').innerHTML = `m s<sup>&minus;2</sup>`;
+        document.getElementById('dirRiderWrap').style.display = 'none';
+        document.getElementById('dirMassWrap').style.display = 'flex';
+
+        document.getElementById('labelPartB').innerHTML = `(b) Find the mass of the rider <em>M</em>:`;
+        document.getElementById('subLabelBMag').textContent = `Mass`;
+        document.getElementById('unitPartB').textContent = `kg`;
+        document.getElementById('dirBWrap').style.display = 'none';
+
+        const aFromRoundT = (m * G - tRound) / m;
+        const MFromRoundT = tRound / aFromRoundT;
+
+        currentEx = {
+          mode,
+          needPartADirs: false,
+          needMassDirOnly: true,
+          needPartBDir: false,
+          ansA: aFromRoundT,
+          ansARound: Number(aFromRoundT.toFixed(2)),
+          ansMassDir: 'down',
+          ansB: MFromRoundT,
+          ansBRound: Number(MFromRoundT.toFixed(2)),
+          unitA: 'm s<sup>&minus;2</sup>',
+          unitB: 'kg',
+          solutionHtml: `
+            <strong>(a) Consider the hanging mass alone:</strong><br>
+            mg &minus; T = ma &rarr; (${m})(9.81) &minus; ${tRound.toFixed(2)} = ${m}a<br>
+            a = ${(m * G - tRound).toFixed(3)} / ${m} = ${aFromRoundT.toFixed(3)} &approx; <strong>${aFromRoundT.toFixed(2)} m s<sup>&minus;2</sup> (downwards)</strong><br><br>
+            <strong>(b) Consider the rider alone:</strong><br>
+            T = Ma &rarr; ${tRound.toFixed(2)} = M(${aFromRoundT.toFixed(3)}) &rarr; M &approx; <strong>${MFromRoundT.toFixed(2)} kg</strong>.
+          `
+        };
+      }
+    }
+
+    function withinTol(userVal, exactVal) {
+      const tol = Math.max(0.025, Math.abs(exactVal) * 0.02);
+      return Math.abs(userVal - exactVal) <= tol;
+    }
+
+    function checkExercise() {
+      const valA = parseFloat(document.getElementById('inputPartAMag').value);
+      const valRiderDir = document.getElementById('selectRiderDir').value;
+      const valMassDir = document.getElementById('selectMassDir').value;
+      const valB = parseFloat(document.getElementById('inputPartBMag').value);
+      const valBDir = document.getElementById('selectPartBDir').value;
+      const fb = document.getElementById('exerciseFeedback');
+
+      if (
+        isNaN(valA) ||
+        isNaN(valB) ||
+        (currentEx.needPartADirs && (!valRiderDir || !valMassDir)) ||
+        (currentEx.needMassDirOnly && !valMassDir) ||
+        (currentEx.needPartBDir && !valBDir)
+      ) {
+        fb.className = 'feedback incorrect';
+        fb.innerHTML = 'Please fill in all required values and direction selections before checking.';
+        return;
+      }
+
+      const okAMag = withinTol(valA, currentEx.ansA);
+      const okRiderDir = !currentEx.needPartADirs || valRiderDir === currentEx.ansRiderDir;
+      const okMassDir = (!currentEx.needPartADirs && !currentEx.needMassDirOnly) || valMassDir === currentEx.ansMassDir;
+      const okA = okAMag && okRiderDir && okMassDir;
+
+      const okBMag = withinTol(valB, currentEx.ansB);
+      const okBDir = !currentEx.needPartBDir || valBDir === currentEx.ansBDir;
+      const okB = okBMag && okBDir;
+
+      if (!currentAnswered) {
+        scoreTotal++;
+        if (okA && okB) {
+          scoreCorrect++;
+          scoreStreak++;
+        } else {
+          scoreStreak = 0;
+        }
+        currentAnswered = true;
+        document.getElementById('scoreCorrect').textContent = scoreCorrect;
+        document.getElementById('scoreTotal').textContent = scoreTotal;
+        document.getElementById('scoreStreak').textContent = scoreStreak;
+      }
+
+      if (okA && okB) {
+        fb.className = 'feedback correct';
+        fb.innerHTML = `
+          <strong>All answers are correct! Excellent work.</strong>
+          <div class="worked-sol">${currentEx.solutionHtml}</div>
+        `;
+      } else {
+        const anyCorrect = okAMag || okRiderDir || okMassDir || okBMag || okBDir;
+        fb.className = anyCorrect ? 'feedback partial' : 'feedback incorrect';
+        let details = `<strong>${anyCorrect ? 'Partially correct:' : 'Not quite right:'}</strong><br>`;
+        details += `&bull; Part (a) value: ${okAMag ? 'Correct' : `Incorrect (expected ${currentEx.ansARound.toFixed(2)} ${currentEx.unitA})`}<br>`;
+        if (currentEx.needPartADirs) {
+          details += `&bull; Rider direction: ${okRiderDir ? 'Correct' : 'Incorrect (expected To the right)'}<br>`;
+          details += `&bull; Hanging mass direction: ${okMassDir ? 'Correct' : 'Incorrect (expected Downwards)'}<br>`;
+        } else if (currentEx.needMassDirOnly) {
+          details += `&bull; Hanging mass direction: ${okMassDir ? 'Correct' : 'Incorrect (expected Downwards)'}<br>`;
+        }
+        details += `&bull; Part (b) value: ${okBMag ? 'Correct' : `Incorrect (expected ${currentEx.ansBRound.toFixed(2)} ${currentEx.unitB})`}`;
+        if (currentEx.needPartBDir) {
+          const dirStr = currentEx.ansBDir === 'right' ? 'To the right' : 'Upwards';
+          details += `<br>&bull; Part (b) direction: ${okBDir ? 'Correct' : `Incorrect (expected ${dirStr})`}`;
+        }
+        fb.innerHTML = `${details}<div class="worked-sol">${currentEx.solutionHtml}</div>`;
+      }
+    }
+
+    // Initialize first exercise
+    generateExercise();
+  </script>
+</body>
+</html>
