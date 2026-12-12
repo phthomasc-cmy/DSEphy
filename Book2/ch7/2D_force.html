@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Forces &amp; Newton's Second Law — Interactive Practice Lab</title>
+<style>
+  :root {
+    --orange: #e67e22;
+    --orange-dark: #c0560e;
+    --orange-light: #fef3e6;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #15803d;
+    --green-bright: #16a34a;
+    --green-light: #f0fdf4;
+    --purple: #7e22ce;
+    --purple-light: #faf5ff;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-900: #0f172a;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--slate-100);
+    color: var(--slate-900);
+    line-height: 1.5;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #d97706, #ea580c);
+    color: white;
+    padding: 18px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .header-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+    opacity: 0.92;
+  }
+  .progress-pill {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .container {
+    max-width: 1260px;
+    margin: 20px auto;
+    padding: 0 16px 40px;
+  }
+
+  /* 4-Step Tactics Banner */
+  .tactics-bar {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-left: 5px solid var(--orange);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .tactics-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--orange-dark);
+    margin-bottom: 8px;
+  }
+  .tactics-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .tactic-step {
+    background: var(--orange-light);
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    position: relative;
+  }
+  .tactic-step strong {
+    color: var(--orange-dark);
+    display: block;
+    font-size: 0.78rem;
+  }
+
+  /* Scenario Selector */
+  .case-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .case-btn {
+    flex: 1 1 180px;
+    background: white;
+    border: 2px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .case-btn:hover {
+    border-color: #fdba74;
+    transform: translateY(-1px);
+  }
+  .case-btn.active {
+    border-color: var(--orange);
+    background: var(--orange-light);
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.14);
+  }
+  .case-btn .case-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--orange-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .case-btn .case-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--slate-900);
+  }
+  .case-btn .case-type {
+    font-size: 0.75rem;
+    color: var(--slate-600);
+  }
+  .done-badge {
+    background: var(--green-bright);
+    color: white;
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  /* Main Two-Column Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .problem-box {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .problem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .badge-eq { background: var(--blue-light); color: var(--blue); border: 1px solid #bfdbfe; }
+  .badge-acc { background: var(--purple-light); color: var(--purple); border: 1px solid #e9d5ff; }
+
+  .problem-text {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  /* Interactive Canvas Area */
+  .svg-wrapper {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  svg#fbdSvg {
+    width: 100%;
+    height: 360px;
+    display: block;
+    user-select: none;
+  }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--slate-300);
+    background: white;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .toggle-chip.active {
+    background: var(--slate-900);
+    color: white;
+    border-color: var(--slate-900);
+  }
+  .toggle-chip.warn-chip.active {
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  /* Sliders */
+  .lab-controls {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .lab-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .lab-header h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--slate-700);
+  }
+  .btn-sm {
+    background: white;
+    border: 1px solid var(--slate-300);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--slate-700);
+  }
+  .btn-sm:hover { background: var(--slate-100); }
+  .btn-primary {
+    background: var(--orange);
+    border: 1px solid var(--orange-dark);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--orange-dark); }
+  .btn-blue {
+    background: var(--blue);
+    border: 1px solid #1d4ed8;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-blue:hover { background: #1d4ed8; }
+
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px 14px;
+  }
+  .slider-item label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    margin-bottom: 2px;
+  }
+  .slider-item input[type="range"] {
+    width: 100%;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+
+  .remark-callout {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    font-size: 0.84rem;
+    color: #92400e;
+  }
+
+  /* Right Panel Tabs */
+  .panel-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 2px solid var(--slate-200);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--slate-600);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--orange-light);
+    color: var(--orange-dark);
+  }
+
+  /* Practice Steps */
+  .practice-step {
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .practice-step h4 {
+    margin: 0 0 8px;
+    font-size: 0.92rem;
+    color: var(--slate-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: white;
+    font-size: 0.76rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mcq-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    transition: background 0.12s;
+  }
+  .mcq-opt:hover { background: var(--slate-50); }
+  .mcq-opt input { accent-color: var(--orange); }
+
+  .eq-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    background: var(--slate-50);
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .eq-row select, .num-input {
+    padding: 5px 8px;
+    border: 1px solid var(--slate-300);
+    border-radius: 6px;
+    font-size: 0.86rem;
+    background: white;
+    font-family: inherit;
+  }
+  .num-input {
+    width: 110px;
+    font-weight: 600;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .calc-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--slate-700);
+  }
+  .input-unit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .unit-tag {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--slate-600);
+  }
+
+  .feedback {
+    margin-top: 8px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    display: none;
+  }
+  .feedback.ok {
+    display: block;
+    background: var(--green-light);
+    border: 1px solid #bbf7d0;
+    color: var(--green);
+  }
+  .feedback.err {
+    display: block;
+    background: var(--red-light);
+    border: 1px solid #fecaca;
+    color: var(--red);
+  }
+
+  /* Solution Display */
+  .sol-block {
+    font-size: 0.9rem;
+  }
+  .sol-section {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .sol-section h4 {
+    margin: 0 0 6px;
+    font-size: 0.84rem;
+    color: var(--orange-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .math-line {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1rem;
+    margin: 4px 0;
+    padding-left: 8px;
+  }
+  .final-ans {
+    background: var(--green-light);
+    border: 1px solid #86efac;
+    color: var(--green);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 960px) {
+    .workspace { grid-template-columns: 1fr; }
+    .tactics-steps { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .tactics-steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Analysing 2D Forces &amp; Newton's Second Law</h1>
+      <p>Interactive Free-Body Diagrams, Component Resolution &amp; Practice Lab (g = 9.81 m s⁻²)</p>
+    </div>
+    <div class="progress-pill">
+      <span>Mastery Progress:</span>
+      <strong id="progressText">0 / 5 Cases Solved</strong>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 4-Step Tactics -->
+  <div class="tactics-bar">
+    <div class="tactics-title">Textbook 4-Step Tactics for Forces in 2D</div>
+    <div class="tactics-steps">
+      <div class="tactic-step"><strong>Step 1: Draw FBD</strong>Identify all forces acting on the object (weight, tension, normal reaction, friction, thrust).</div>
+      <div class="tactic-step"><strong>Step 2: Choose Axes &amp; Resolve</strong>Pick two perpendicular axes (align one with acceleration if present!) and resolve tilted forces.</div>
+      <div class="tactic-step"><strong>Step 3: Apply Equations</strong>Use ΣF = 0 if at rest or constant velocity; use F<sub>net</sub> = ma along the acceleration axis.</div>
+      <div class="tactic-step"><strong>Step 4: Solve Unknowns</strong>Substitute known values (g = 9.81 m s⁻²) and solve simultaneously.</div>
+    </div>
+  </div>
+
+  <!-- Case Selector -->
+  <div class="case-nav" id="caseNav"></div>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Column: Visual Lab -->
+    <div class="card">
+      <div class="problem-box">
+        <div class="problem-header">
+          <strong id="caseTitle" style="font-size:1.05rem;"></strong>
+          <span id="caseBadge" class="badge"></span>
+        </div>
+        <p id="casePrompt" class="problem-text"></p>
+      </div>
+
+      <div class="toggle-row" id="toggleRow">
+        <button class="toggle-chip active" id="btnToggleAxes" onclick="toggleOpt('axes')">Show Axes</button>
+        <button class="toggle-chip active" id="btnToggleComp" onclick="toggleOpt('components')">Show Resolved Components</button>
+        <button class="toggle-chip warn-chip" id="btnToggleBadAxes" style="display:none;" onclick="toggleOpt('badAxes')">Compare Horizontal/Vertical Axes</button>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="fbdSvg" viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="lab-controls">
+        <div class="lab-header">
+          <h3>"What-If" Parameter Explorer</h3>
+          <button class="btn-sm" onclick="resetTextbookValues()">Reset to Textbook Example</button>
+        </div>
+        <div class="slider-grid" id="sliderGrid"></div>
+      </div>
+
+      <div class="remark-callout" id="remarkBox"></div>
+    </div>
+
+    <!-- Right Column: Practice & Solution -->
+    <div class="card">
+      <div class="panel-tabs">
+        <button class="tab-btn active" id="tabPracticeBtn" onclick="switchRightTab('practice')">Practice &amp; Check</button>
+        <button class="tab-btn" id="tabSolutionBtn" onclick="switchRightTab('solution')">Step-by-Step Solution</button>
+      </div>
+
+      <!-- Practice Tab -->
+      <div id="practicePane">
+        <div class="action-bar">
+          <span style="font-size:0.84rem; color:var(--slate-600);">Work through the steps using the current parameters:</span>
+          <button class="btn-blue" onclick="randomizeNumbers()">New Random Numbers</button>
+        </div>
+
+        <!-- Step 1: Conceptual -->
+        <div class="practice-step">
+          <h4><span class="step-num">1</span> Motion &amp; Axis Strategy Check</h4>
+          <p id="q1Text" style="font-size:0.88rem; margin:0 0 8px;"></p>
+          <div class="mcq-options" id="q1Options"></div>
+          <div style="margin-top:8px;">
+            <button class="btn-sm" onclick="checkStep1()">Check Step 1</button>
+          </div>
+          <div class="feedback" id="fb1"></div>
+        </div>
+
+        <!-- Step 2: Equations -->
+        <div class="practice-step">
+          <h4><span class="step-num">2</span> Set Up Component Equations</h4>
+          <div id="eqBuilder"></div>
+          <div style="margin-top:8px;">
+            <button class="btn-sm" onclick="checkStep2()">Check Equations</button>
+          </div>
+          <div class="feedback" id="fb2"></div>
+        </div>
+
+        <!-- Step 3: Solve Numerically -->
+        <div class="practice-step">
+          <h4><span class="step-num">3</span> Calculate the Unknowns (3 sig. fig.)</h4>
+          <div class="calc-grid" id="calcInputs"></div>
+          <button class="btn-primary" onclick="checkStep3()">Check Final Answers</button>
+          <div class="feedback" id="fb3"></div>
+        </div>
+      </div>
+
+      <!-- Solution Tab -->
+      <div id="solutionPane" style="display:none;">
+        <div id="dynamicSolution" class="sol-block"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const g = 9.81;
+const toRad = d => d * Math.PI / 180;
+const toDeg = r => r * 180 / Math.PI;
+
+const state = {
+  caseId: '7.9',
+  rightTab: 'practice',
+  showAxes: true,
+  showComponents: true,
+  badAxes: false,
+  solved: { '7.9': false, '7.10': false, '7.11': false, '7.12': false, '7.13': false },
+  params: {}
+};
+
+const CASES = {
+  '7.9': {
+    id: '7.9',
+    tag: 'Example 7.9',
+    name: 'Necklace Pendant',
+    type: 'Static Equilibrium (a = 0)',
+    badgeText: 'At Rest • ΣF = 0',
+    badgeClass: 'badge-eq',
+    hasBadAxesToggle: false,
+    defaults: { m: 0.02, theta: 35 },
+    sliders: [
+      { key: 'm', label: 'Mass m (kg)', min: 0.01, max: 0.20, step: 0.01 },
+      { key: 'theta', label: 'Half-angle θ (°)', min: 15, max: 65, step: 1 }
+    ],
+    prompt: p => `A necklace has a pendant of mass <strong>${p.m.toFixed(2)} kg</strong> hanging at rest. Each side of the chain makes an angle of <strong>${p.theta}°</strong> with the vertical. Find the tensions <em>T</em>₁ and <em>T</em>₂ in the chain.`,
+    remark: '<strong>Key Insight:</strong> Because the angle is measured from the <em>vertical</em>, the vertical upward component of each tension uses <strong>cos θ</strong>, while the horizontal component uses <strong>sin θ</strong>. Symmetry makes T₁ = T₂.',
+    compute: p => {
+      const W = p.m * g;
+      const T = W / (2 * Math.cos(toRad(p.theta)));
+      return { T1: T, T2: T, W };
+    },
+    q1: {
+      text: 'The pendant is hanging at rest. Which statement about the horizontal components of T₁ and T₂ is true?',
+      options: [
+        'They point in opposite directions and must have equal magnitudes (T₁ sin θ = T₂ sin θ).',
+        'They both point upwards to support the weight mg.',
+        'They equal mg cos θ because the pendant is stationary.'
+      ],
+      correct: 0,
+      explain: 'Correct! With zero acceleration, horizontal forces balance: T₁ sin θ (left) = T₂ sin θ (right), so T₁ = T₂.'
+    },
+    eqStep: {
+      rows: [
+        { label: 'Horizontal balance:', parts: ['T₁', { id:'e1', opts:['sin θ','cos θ'], ans:'sin θ' }, '=', 'T₂', { id:'e2', opts:['sin θ','cos θ'], ans:'sin θ' }] },
+        { label: 'Vertical balance:', parts: ['T₁', { id:'e3', opts:['cos θ','sin θ'], ans:'cos θ' }, '+', 'T₂', { id:'e4', opts:['cos θ','sin θ'], ans:'cos θ' }, '=', { id:'e5', opts:['mg','0','ma'], ans:'mg' }] }
+      ]
+    },
+    unknowns: [
+      { key: 'T1', label: 'Tension T₁', unit: 'N' },
+      { key: 'T2', label: 'Tension T₂', unit: 'N' }
+    ],
+    randomize: () => ({
+      m: +( (Math.floor(Math.random()*15)+2) * 0.01 ).toFixed(2),
+      theta: Math.floor(Math.random()*40) + 20
+    })
+  },
+
+  '7.10': {
+    id: '7.10',
+    tag: 'Example 7.10',
+    name: 'Pulling a Suitcase',
+    type: 'Constant Velocity (a = 0)',
+    badgeText: 'Constant Velocity • ΣF = 0',
+    badgeClass: 'badge-eq',
+    hasBadAxesToggle: false,
+    defaults: { m: 5, F: 20, theta: 60 },
+    sliders: [
+      { key: 'm', label: 'Mass m (kg)', min: 2, max: 15, step: 0.5 },
+      { key: 'F', label: 'Pulling Force F (N)', min: 5, max: 60, step: 1 },
+      { key: 'theta', label: 'Angle θ (°)', min: 15, max: 75, step: 1 }
+    ],
+    prompt: p => `A woman pulls a <strong>${p.m} kg</strong> suitcase with a <strong>${p.F} N</strong> force at <strong>${p.theta}°</strong> to the horizontal ground. The suitcase moves at a <strong>constant velocity</strong>. Find the friction <em>f</em> and normal reaction <em>R</em> acting on the suitcase.`,
+    remark: '<strong>Textbook Remark:</strong> The normal reaction <em>R</em> acting on an object is <strong>not</strong> necessarily equal to its weight <em>mg</em>! Here, the upward component F sin θ helps lift the suitcase, reducing R.',
+    compute: p => {
+      const W = p.m * g;
+      const f = p.F * Math.cos(toRad(p.theta));
+      const Fy = p.F * Math.sin(toRad(p.theta));
+      const R = Math.max(0, W - Fy);
+      const lifted = Fy > W;
+      return { f, R, W, Fy, lifted };
+    },
+    q1: {
+      text: 'The suitcase moves at a constant velocity while a pulling force acts on it. What does this imply?',
+      options: [
+        'Net force is zero, so horizontal friction f must balance F cos θ, and R < mg.',
+        'Net force equals F cos θ, and normal reaction R equals mg.',
+        'Friction is zero because velocity is constant.'
+      ],
+      correct: 0,
+      explain: 'Correct! Constant velocity means zero acceleration (ΣF = 0). Friction balances F cos θ, and R + F sin θ = mg.'
+    },
+    eqStep: {
+      rows: [
+        { label: 'Horizontal balance:', parts: ['f =', 'F', { id:'e1', opts:['cos θ','sin θ'], ans:'cos θ' }] },
+        { label: 'Vertical balance:', parts: ['R', { id:'e2', opts:['+','-'], ans:'+' }, 'F', { id:'e3', opts:['sin θ','cos θ'], ans:'sin θ' }, '= mg'] }
+      ]
+    },
+    unknowns: [
+      { key: 'f', label: 'Friction f', unit: 'N' },
+      { key: 'R', label: 'Normal reaction R', unit: 'N' }
+    ],
+    randomize: () => {
+      const m = Math.floor(Math.random()*8) + 4; // 4..11 kg
+      const theta = [30, 35, 40, 45, 50, 55, 60][Math.floor(Math.random()*7)];
+      const F = Math.floor(Math.random()*20) + 12; // safe below lift-off
+      return { m, F, theta };
+    }
+  },
+
+  '7.11': {
+    id: '7.11',
+    tag: 'Example 7.11',
+    name: 'Toy Car on a Slope',
+    type: 'Slope • Constant Speed',
+    badgeText: 'Constant Speed • ΣF = 0',
+    badgeClass: 'badge-eq',
+    hasBadAxesToggle: true,
+    defaults: { m: 0.1, theta: 30 },
+    sliders: [
+      { key: 'm', label: 'Mass m (kg)', min: 0.05, max: 1.0, step: 0.05 },
+      { key: 'theta', label: 'Slope Angle θ (°)', min: 10, max: 55, step: 1 }
+    ],
+    prompt: p => `A toy car of mass <strong>${p.m} kg</strong> is travelling down a slope of inclination angle <strong>${p.theta}°</strong> at a <strong>constant speed</strong>. Find the friction <em>f</em> and normal reaction <em>R</em> acting on the toy car.`,
+    remark: '<strong>Textbook Remark:</strong> Always tilt your x-y axes along and perpendicular to the slope! Try clicking <em>"Compare Horizontal/Vertical Axes"</em> above to see how messy it gets when you have to resolve BOTH R and f instead of just mg.',
+    compute: p => {
+      const W = p.m * g;
+      const f = W * Math.sin(toRad(p.theta));
+      const R = W * Math.cos(toRad(p.theta));
+      return { f, R, W };
+    },
+    q1: {
+      text: 'Why is it smarter to choose tilted axes (x along the slope, y perpendicular to the slope)?',
+      options: [
+        'Only one force (weight mg) needs to be resolved; R and f already lie along the axes.',
+        'Weight mg becomes zero along the slope.',
+        'Because normal reaction R always points vertically upward.'
+      ],
+      correct: 0,
+      explain: 'Spot on! Tilting the axes means R lies on the y-axis and f lies on the x-axis, leaving only mg to resolve.'
+    },
+    eqStep: {
+      rows: [
+        { label: 'x-axis (along slope):', parts: ['f =', 'mg', { id:'e1', opts:['sin θ','cos θ'], ans:'sin θ' }] },
+        { label: 'y-axis (perp. to slope):', parts: ['R =', 'mg', { id:'e2', opts:['cos θ','sin θ'], ans:'cos θ' }] }
+      ]
+    },
+    unknowns: [
+      { key: 'f', label: 'Friction f', unit: 'N' },
+      { key: 'R', label: 'Normal reaction R', unit: 'N' }
+    ],
+    randomize: () => ({
+      m: +( (Math.floor(Math.random()*15)+1) * 0.1 ).toFixed(1),
+      theta: [15, 20, 25, 30, 35, 40, 45][Math.floor(Math.random()*7)]
+    })
+  },
+
+  '7.12': {
+    id: '7.12',
+    tag: 'Example 7.12',
+    name: 'Accelerating Honey Bee',
+    type: '2D Acceleration (F_net = ma)',
+    badgeText: 'Accelerating • F_net = ma',
+    badgeClass: 'badge-acc',
+    hasBadAxesToggle: false,
+    defaults: { mGrams: 1.0, a: 4.0 },
+    sliders: [
+      { key: 'mGrams', label: 'Mass m (g)', min: 0.5, max: 5.0, step: 0.5 },
+      { key: 'a', label: 'Horizontal a (m s⁻²)', min: 1.0, max: 12.0, step: 0.5 }
+    ],
+    prompt: p => `A honey bee of mass <strong>${p.mGrams} g</strong> (${(p.mGrams/1000).toFixed(4)} kg) is flying horizontally with an acceleration of <strong>${p.a} m s⁻²</strong>. Neglect air resistance. Find the magnitude of the thrust <em>F</em> and the angle <em>θ</em> it makes with the vertical.`,
+    remark: '<strong>"What-If" Check:</strong> Try doubling the bee’s mass <em>m</em> using the slider! Notice that <strong>θ remains unchanged</strong> (since tan θ = a/g, mass cancels out), while the required thrust <strong>F doubles</strong>!',
+    compute: p => {
+      const m = p.mGrams / 1000;
+      const W = m * g;
+      const thetaRad = Math.atan(p.a / g);
+      const theta = toDeg(thetaRad);
+      const F = Math.sqrt((m * p.a)**2 + W**2);
+      return { F, theta, m, W };
+    },
+    q1: {
+      text: 'The bee accelerates horizontally (zero vertical acceleration). How do we analyse the horizontal and vertical directions?',
+      options: [
+        'Horizontal: F sin θ = ma; Vertical: F cos θ = mg (balanced).',
+        'Horizontal: F cos θ = ma; Vertical: F sin θ = mg.',
+        'Both horizontal and vertical forces must sum to zero.'
+      ],
+      correct: 0,
+      explain: 'Correct! Since θ is measured from the vertical, the vertical lift is F cos θ = mg and the horizontal thrust is F sin θ = ma.'
+    },
+    eqStep: {
+      rows: [
+        { label: 'Horizontal (F_net = ma):', parts: ['F', { id:'e1', opts:['sin θ','cos θ'], ans:'sin θ' }, '=', { id:'e2', opts:['ma','mg','0'], ans:'ma' }] },
+        { label: 'Vertical (balanced):', parts: ['F', { id:'e3', opts:['cos θ','sin θ'], ans:'cos θ' }, '=', { id:'e4', opts:['mg','ma','0'], ans:'mg' }] }
+      ]
+    },
+    unknowns: [
+      { key: 'F', label: 'Thrust F', unit: 'N' },
+      { key: 'theta', label: 'Angle θ to vertical', unit: '°' }
+    ],
+    randomize: () => ({
+      mGrams: +( (Math.floor(Math.random()*8)+1) * 0.5 ).toFixed(1),
+      a: +( (Math.floor(Math.random()*16)+4) * 0.5 ).toFixed(1)
+    })
+  },
+
+  '7.13': {
+    id: '7.13',
+    tag: 'Example 7.13',
+    name: 'Trolley on Inclined Plane',
+    type: 'Slope • Accelerating',
+    badgeText: 'Accelerating • F_net = ma',
+    badgeClass: 'badge-acc',
+    hasBadAxesToggle: true,
+    defaults: { m: 0.2, theta: 30, f: 0.1 },
+    sliders: [
+      { key: 'm', label: 'Mass m (kg)', min: 0.1, max: 2.0, step: 0.1 },
+      { key: 'theta', label: 'Slope Angle θ (°)', min: 15, max: 55, step: 1 },
+      { key: 'f', label: 'Friction f (N)', min: 0.0, max: 1.5, step: 0.05 }
+    ],
+    prompt: p => `A trolley of mass <strong>${p.m} kg</strong> is released on an inclined plane at <strong>${p.theta}°</strong> to the horizontal. The friction acting on the trolley is <strong>${p.f.toFixed(2)} N</strong>. Find the acceleration <em>a</em> of the trolley and the normal reaction <em>R</em>.`,
+    remark: '<strong>Textbook Remark:</strong> Aligning the x-axis with the slope ensures acceleration only has an x-component (a<sub>y</sub> = 0). Try toggling <em>"Compare Horizontal/Vertical Axes"</em> to see why standard axes would force you to apply F<sub>net</sub> = ma in BOTH x and y directions!',
+    compute: p => {
+      const W = p.m * g;
+      const Wx = W * Math.sin(toRad(p.theta));
+      const R = W * Math.cos(toRad(p.theta));
+      const netX = Wx - p.f;
+      const a = netX / p.m;
+      return { a, R, W, Wx, netX };
+    },
+    q1: {
+      text: 'The trolley accelerates down the plane against friction f. What is the net force along the slope (x-direction)?',
+      options: [
+        'mg sin θ − f = ma, while y-components balance (R = mg cos θ).',
+        'mg cos θ − f = ma, while R = mg sin θ.',
+        'mg sin θ + f = ma because both point down the plane.'
+      ],
+      correct: 0,
+      explain: 'Yes! mg sin θ pulls the trolley down the plane, friction f opposes motion up the plane, so F_net = mg sin θ − f = ma.'
+    },
+    eqStep: {
+      rows: [
+        { label: 'x-axis (F_net = ma):', parts: ['mg', { id:'e1', opts:['sin θ','cos θ'], ans:'sin θ' }, { id:'e2', opts:['-','+'], ans:'-' }, 'f = ma'] },
+        { label: 'y-axis (balanced):', parts: ['R =', 'mg', { id:'e3', opts:['cos θ','sin θ'], ans:'cos θ' }] }
+      ]
+    },
+    unknowns: [
+      { key: 'a', label: 'Acceleration a', unit: 'm s⁻²' },
+      { key: 'R', label: 'Normal reaction R', unit: 'N' }
+    ],
+    randomize: () => {
+      const m = +( (Math.floor(Math.random()*8)+2) * 0.1 ).toFixed(1);
+      const theta = [20, 25, 30, 35, 40, 45][Math.floor(Math.random()*6)];
+      const maxF = m * g * Math.sin(toRad(theta)) * 0.6;
+      const f = +( Math.max(0.05, Math.floor(Math.random() * maxF * 20) / 20) ).toFixed(2);
+      return { m, theta, f };
+    }
+  }
+};
+
+function init() {
+  for (const id of Object.keys(CASES)) {
+    state.params[id] = { ...CASES[id].defaults };
+  }
+  renderCaseNav();
+  loadCase('7.9');
+}
+
+function renderCaseNav() {
+  const nav = document.getElementById('caseNav');
+  nav.innerHTML = '';
+  Object.values(CASES).forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'case-btn' + (state.caseId === c.id ? ' active' : '');
+    btn.onclick = () => loadCase(c.id);
+    btn.innerHTML = `
+      <div class="case-tag">
+        <span>${c.tag}</span>
+        ${state.solved[c.id] ? '<span class="done-badge">✓ Solved</span>' : ''}
+      </div>
+      <div class="case-name">${c.name}</div>
+      <div class="case-type">${c.type}</div>
+    `;
+    nav.appendChild(btn);
+  });
+}
+
+function loadCase(id) {
+  state.caseId = id;
+  state.badAxes = false;
+  renderCaseNav();
+  const c = CASES[id];
+  const p = state.params[id];
+
+  document.getElementById('caseTitle').textContent = `${c.tag}: ${c.name}`;
+  const badge = document.getElementById('caseBadge');
+  badge.textContent = c.badgeText;
+  badge.className = 'badge ' + c.badgeClass;
+
+  const badAxesBtn = document.getElementById('btnToggleBadAxes');
+  badAxesBtn.style.display = c.hasBadAxesToggle ? 'inline-flex' : 'none';
+  badAxesBtn.classList.remove('active');
+
+  document.getElementById('remarkBox').innerHTML = c.remark;
+
+  renderSliders();
+  renderPracticeSteps();
+  updateAllViews();
+}
+
+function toggleOpt(opt) {
+  if (opt === 'axes') {
+    state.showAxes = !state.showAxes;
+    document.getElementById('btnToggleAxes').classList.toggle('active', state.showAxes);
+  } else if (opt === 'components') {
+    state.showComponents = !state.showComponents;
+    document.getElementById('btnToggleComp').classList.toggle('active', state.showComponents);
+  } else if (opt === 'badAxes') {
+    state.badAxes = !state.badAxes;
+    document.getElementById('btnToggleBadAxes').classList.toggle('active', state.badAxes);
+  }
+  renderSVG();
+}
+
+function renderSliders() {
+  const c = CASES[state.caseId];
+  const p = state.params[state.caseId];
+  const grid = document.getElementById('sliderGrid');
+  grid.innerHTML = '';
+
+  c.sliders.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'slider-item';
+    div.innerHTML = `
+      <label><span>${s.label}</span><span id="val_${s.key}">${p[s.key]}</span></label>
+      <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${p[s.key]}" oninput="onSlider('${s.key}', this.value)">
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function onSlider(key, val) {
+  state.params[state.caseId][key] = parseFloat(val);
+  document.getElementById('val_' + key).textContent = val;
+  updateAllViews();
+  clearFeedbacks();
+}
+
+function resetTextbookValues() {
+  state.params[state.caseId] = { ...CASES[state.caseId].defaults };
+  renderSliders();
+  updateAllViews();
+  clearFeedbacks();
+}
+
+function randomizeNumbers() {
+  const c = CASES[state.caseId];
+  state.params[state.caseId] = c.randomize();
+  renderSliders();
+  updateAllViews();
+  clearFeedbacks();
+  document.querySelectorAll('#calcInputs input').forEach(inp => inp.value = '');
+}
+
+function updateAllViews() {
+  const c = CASES[state.caseId];
+  const p = state.params[state.caseId];
+  document.getElementById('casePrompt').innerHTML = c.prompt(p);
+  renderSVG();
+  renderSolution();
+}
+
+function switchRightTab(tab) {
+  state.rightTab = tab;
+  document.getElementById('tabPracticeBtn').classList.toggle('active', tab === 'practice');
+  document.getElementById('tabSolutionBtn').classList.toggle('active', tab === 'solution');
+  document.getElementById('practicePane').style.display = tab === 'practice' ? 'block' : 'none';
+  document.getElementById('solutionPane').style.display = tab === 'solution' ? 'block' : 'none';
+}
+
+/* ================= PRACTICE PANEL ================= */
+function renderPracticeSteps() {
+  const c = CASES[state.caseId];
+  // Step 1
+  document.getElementById('q1Text').textContent = c.q1.text;
+  const q1Opts = document.getElementById('q1Options');
+  q1Opts.innerHTML = '';
+  c.q1.options.forEach((opt, idx) => {
+    q1Opts.innerHTML += `
+      <label class="mcq-opt">
+        <input type="radio" name="q1Radio" value="${idx}">
+        <span>${opt}</span>
+      </label>
+    `;
+  });
+
+  // Step 2
+  const eqDiv = document.getElementById('eqBuilder');
+  eqDiv.innerHTML = '';
+  c.eqStep.rows.forEach(row => {
+    const r = document.createElement('div');
+    r.className = 'eq-row';
+    let html = `<strong style="min-width:165px; color:var(--slate-700);">${row.label}</strong>`;
+    row.parts.forEach(part => {
+      if (typeof part === 'string') {
+        html += `<span><strong>${part}</strong></span>`;
+      } else {
+        html += `<select id="${part.id}">
+          <option value="">--</option>
+          ${part.opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+        </select>`;
+      }
+    });
+    r.innerHTML = html;
+    eqDiv.appendChild(r);
+  });
+
+  // Step 3
+  const calcDiv = document.getElementById('calcInputs');
+  calcDiv.innerHTML = '';
+  c.unknowns.forEach(u => {
+    calcDiv.innerHTML += `
+      <div class="calc-field">
+        <label for="ans_${u.key}">${u.label}</label>
+        <div class="input-unit">
+          <input type="number" step="any" class="num-input" id="ans_${u.key}" placeholder="0.00">
+          <span class="unit-tag">${u.unit}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  clearFeedbacks();
+}
+
+function clearFeedbacks() {
+  ['fb1','fb2','fb3'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'feedback';
+    el.textContent = '';
+  });
+}
+
+function checkStep1() {
+  const c = CASES[state.caseId];
+  const sel = document.querySelector('input[name="q1Radio"]:checked');
+  const fb = document.getElementById('fb1');
+  if (!sel) {
+    fb.className = 'feedback err';
+    fb.textContent = 'Please select an option first.';
+    return;
+  }
+  if (parseInt(sel.value) === c.q1.correct) {
+    fb.className = 'feedback ok';
+    fb.textContent = c.q1.explain;
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = 'Not quite — check the Free-Body Diagram and resolved components on the left!';
+  }
+}
+
+function checkStep2() {
+  const c = CASES[state.caseId];
+  const fb = document.getElementById('fb2');
+  let allFilled = true, allCorrect = true;
+  c.eqStep.rows.forEach(row => {
+    row.parts.forEach(part => {
+      if (typeof part === 'object') {
+        const val = document.getElementById(part.id).value;
+        if (!val) allFilled = false;
+        if (val !== part.ans) allCorrect = false;
+      }
+    });
+  });
+  if (!allFilled) {
+    fb.className = 'feedback err';
+    fb.textContent = 'Please fill in all dropdown menus in both equations.';
+    return;
+  }
+  if (allCorrect) {
+    fb.className = 'feedback ok';
+    fb.textContent = 'Great! Both component equations are set up accurately.';
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = 'Check your sin/cos or +/− signs against the green resolved components in the diagram.';
+  }
+}
+
+function checkStep3() {
+  const c = CASES[state.caseId];
+  const p = state.params[state.caseId];
+  const res = c.compute(p);
+  const fb = document.getElementById('fb3');
+
+  let allOk = true;
+  let msgs = [];
+  for (const u of c.unknowns) {
+    const raw = document.getElementById('ans_' + u.key).value.trim();
+    if (raw === '') {
+      fb.className = 'feedback err';
+      fb.textContent = 'Please enter values for all unknowns before checking.';
+      return;
+    }
+    const userVal = parseFloat(raw);
+    const trueVal = res[u.key];
+    const tol = Math.max(Math.abs(trueVal) * 0.025, 0.005);
+    if (Math.abs(userVal - trueVal) <= tol) {
+      msgs.push(`${u.label}: ✓`);
+    } else {
+      allOk = false;
+      msgs.push(`${u.label}: ✗ (check calculation)`);
+    }
+  }
+
+  if (allOk) {
+    fb.className = 'feedback ok';
+    fb.textContent = `Excellent! All answers are correct (${msgs.join(', ')}).`;
+    state.solved[state.caseId] = true;
+    const count = Object.values(state.solved).filter(Boolean).length;
+    document.getElementById('progressText').textContent = `${count} / 5 Cases Solved`;
+    renderCaseNav();
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = `Keep trying: ${msgs.join(' | ')}. Remember g = 9.81 m s⁻².`;
+  }
+}
+
+/* ================= DYNAMIC SOLUTION ================= */
+function renderSolution() {
+  const c = CASES[state.caseId];
+  const p = state.params[state.caseId];
+  const r = c.compute(p);
+  const el = document.getElementById('dynamicSolution');
+  let html = '';
+
+  if (state.caseId === '7.9') {
+    html = `
+      <div class="sol-section">
+        <h4>1. Horizontal Components (Balanced, a = 0)</h4>
+        <div class="math-line">T₁ sin ${p.theta}° = T₂ sin ${p.theta}°</div>
+        <div class="math-line">⇒ T₁ = T₂</div>
+      </div>
+      <div class="sol-section">
+        <h4>2. Vertical Components (Balanced, a = 0)</h4>
+        <div class="math-line">T₁ cos ${p.theta}° + T₂ cos ${p.theta}° = mg</div>
+        <div class="math-line">2 T₁ cos ${p.theta}° = (${p.m})(${g}) = ${r.W.toFixed(4)} N</div>
+        <div class="math-line">T₁ = ${r.W.toFixed(4)} / (2 cos ${p.theta}°) ≈ <strong>${r.T1.toPrecision(3)} N</strong></div>
+      </div>
+      <div class="final-ans">Tensions T₁ and T₂ are both ${r.T1.toPrecision(3)} N.</div>
+    `;
+  } else if (state.caseId === '7.10') {
+    html = `
+      <div class="sol-section">
+        <h4>1. Horizontal Components (Constant velocity ⇒ ΣF<sub>x</sub> = 0)</h4>
+        <div class="math-line">f = F cos ${p.theta}° = (${p.F}) cos ${p.theta}° = <strong>${r.f.toPrecision(3)} N</strong></div>
+      </div>
+      <div class="sol-section">
+        <h4>2. Vertical Components (Balanced ⇒ ΣF<sub>y</sub> = 0)</h4>
+        <div class="math-line">R + F sin ${p.theta}° = mg</div>
+        <div class="math-line">R + (${p.F}) sin ${p.theta}° = (${p.m})(${g})</div>
+        <div class="math-line">R = ${r.W.toFixed(2)} − ${r.Fy.toFixed(2)} ≈ <strong>${r.R.toPrecision(3)} N</strong></div>
+        ${r.lifted ? '<div style="color:var(--red); font-weight:600; margin-top:4px;">Note: F sin θ exceeds weight mg, so the suitcase lifts off the ground (R = 0 N)!</div>' : ''}
+      </div>
+      <div class="final-ans">Friction f = ${r.f.toPrecision(3)} N, Normal reaction R = ${r.R.toPrecision(3)} N.</div>
+    `;
+  } else if (state.caseId === '7.11') {
+    html = `
+      <div class="sol-section">
+        <h4>1. Define Tilted Axes &amp; x-Components (Along Slope, a = 0)</h4>
+        <div class="math-line">f = mg sin ${p.theta}° = (${p.m})(${g}) sin ${p.theta}° ≈ <strong>${r.f.toPrecision(3)} N</strong></div>
+      </div>
+      <div class="sol-section">
+        <h4>2. y-Components (Perpendicular to Slope, Balanced)</h4>
+        <div class="math-line">R = mg cos ${p.theta}° = (${p.m})(${g}) cos ${p.theta}° ≈ <strong>${r.R.toPrecision(3)} N</strong></div>
+      </div>
+      <div class="final-ans">Friction f = ${r.f.toPrecision(3)} N, Normal reaction R = ${r.R.toPrecision(3)} N.</div>
+    `;
+  } else if (state.caseId === '7.12') {
+    html = `
+      <div class="sol-section">
+        <h4>1. Horizontal Direction (F<sub>net</sub> = ma)</h4>
+        <div class="math-line">F sin θ = ma &nbsp;&nbsp;… (1)</div>
+      </div>
+      <div class="sol-section">
+        <h4>2. Vertical Direction (Balanced)</h4>
+        <div class="math-line">F cos θ = mg &nbsp;&nbsp;… (2)</div>
+      </div>
+      <div class="sol-section">
+        <h4>3. Divide (1) by (2) to Eliminate F</h4>
+        <div class="math-line">tan θ = a / g = ${p.a} / ${g} = ${(p.a/g).toFixed(4)}</div>
+        <div class="math-line">⇒ θ = ${r.theta.toFixed(2)}° ≈ <strong>${r.theta.toPrecision(3)}°</strong></div>
+      </div>
+      <div class="sol-section">
+        <h4>4. Substitute θ back into (1)</h4>
+        <div class="math-line">F sin ${r.theta.toFixed(2)}° = (${r.m.toFixed(4)})(${p.a})</div>
+        <div class="math-line">⇒ F ≈ <strong>${r.F.toPrecision(3)} N</strong></div>
+      </div>
+      <div class="final-ans">Thrust F = ${r.F.toPrecision(3)} N at ${r.theta.toPrecision(3)}° to the vertical.</div>
+    `;
+  } else if (state.caseId === '7.13') {
+    html = `
+      <div class="sol-section">
+        <h4>1. x-Direction (Down the Slope, F<sub>net</sub> = ma)</h4>
+        <div class="math-line">mg sin ${p.theta}° − f = ma</div>
+        <div class="math-line">(${p.m})(${g}) sin ${p.theta}° − ${p.f.toFixed(2)} = (${p.m}) a</div>
+        <div class="math-line">${r.Wx.toFixed(3)} − ${p.f.toFixed(2)} = ${p.m} a</div>
+        <div class="math-line">⇒ a = ${r.a.toFixed(3)} ≈ <strong>${r.a.toPrecision(3)} m s⁻²</strong></div>
+        ${r.a <= 0 ? '<div style="color:var(--red); font-weight:600; margin-top:4px;">Note: Friction ≥ mg sin θ, so the trolley will not accelerate down from rest!</div>' : ''}
+      </div>
+      <div class="sol-section">
+        <h4>2. y-Direction (Perpendicular to Slope, Balanced)</h4>
+        <div class="math-line">R = mg cos ${p.theta}° = (${p.m})(${g}) cos ${p.theta}° ≈ <strong>${r.R.toPrecision(3)} N</strong></div>
+      </div>
+      <div class="final-ans">Acceleration a = ${r.a.toPrecision(3)} m s⁻² (down the plane), Normal reaction R = ${r.R.toPrecision(3)} N.</div>
+    `;
+  }
+
+  el.innerHTML = html;
+}
+
+/* ================= SVG RENDERER ================= */
+function renderSVG() {
+  const svg = document.getElementById('fbdSvg');
+  const id = state.caseId;
+  const p = state.params[id];
+  const r = CASES[id].compute(p);
+
+  let defs = `
+    <defs>
+      <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+      </marker>
+      <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+      </marker>
+      <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#7e22ce"/>
+      </marker>
+      <marker id="arrAxis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+      </marker>
+    </defs>
+  `;
+
+  let body = '';
+  const arrow = (x1,y1,x2,y2,color,marker,width=3,dash='') =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''} marker-end="url(#${marker})"/>`;
+  const txt = (x,y,str,color='#0f172a',anchor='middle',size=13,weight=700) =>
+    `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" font-family="sans-serif">${str}</text>`;
+
+  if (id === '7.9') {
+    const cx = 280, cy = 175;
+    const L = 115;
+    const rad = toRad(p.theta);
+    const dx = L * Math.sin(rad), dy = L * Math.cos(rad);
+
+    // Subtle chains
+    body += `<line x1="${cx}" y1="${cy}" x2="${cx - dx*1.25}" y2="${cy - dy*1.25}" stroke="#d97706" stroke-width="4" stroke-dasharray="4,3" opacity="0.45"/>`;
+    body += `<line x1="${cx}" y1="${cy}" x2="${cx + dx*1.25}" y2="${cy - dy*1.25}" stroke="#d97706" stroke-width="4" stroke-dasharray="4,3" opacity="0.45"/>`;
+
+    // Axes
+    if (state.showAxes) {
+      body += `<line x1="110" y1="${cy}" x2="450" y2="${cy}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+      body += `<line x1="${cx}" y1="320" x2="${cx}" y2="35" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+      body += txt(458, cy+4, 'x', '#64748b', 'start', 12);
+      body += txt(cx+8, 38, 'y', '#64748b', 'start', 12);
+    }
+
+    // Angle arcs
+    body += `<path d="M ${cx} ${cy-45} A 45 45 0 0 0 ${cx - 45*Math.sin(rad)} ${cy - 45*Math.cos(rad)}" fill="none" stroke="#475569" stroke-width="1.5"/>`;
+    body += `<path d="M ${cx} ${cy-45} A 45 45 0 0 1 ${cx + 45*Math.sin(rad)} ${cy - 45*Math.cos(rad)}" fill="none" stroke="#475569" stroke-width="1.5"/>`;
+    body += txt(cx - 24*Math.sin(rad/2)-10, cy - 54, `${p.theta}°`, '#334155', 'middle', 12);
+    body += txt(cx + 24*Math.sin(rad/2)+10, cy - 54, `${p.theta}°`, '#334155', 'middle', 12);
+
+    // Pendant circle
+    body += `<circle cx="${cx}" cy="${cy+18}" r="14" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`;
+    body += `<circle cx="${cx}" cy="${cy}" r="5" fill="#0f172a"/>`;
+
+    // Forces
+    body += arrow(cx, cy, cx - dx, cy - dy, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx - dx - 12, cy - dy, `T₁ = ${r.T1.toPrecision(3)} N`, '#15803d', 'end', 13);
+
+    body += arrow(cx, cy, cx + dx, cy - dy, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx + dx + 12, cy - dy, `T₂ = ${r.T2.toPrecision(3)} N`, '#15803d', 'start', 13);
+
+    body += arrow(cx, cy, cx, cy + 125, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx + 10, cy + 122, `mg = ${r.W.toFixed(3)} N`, '#15803d', 'start', 13);
+
+    // Resolved components
+    if (state.showComponents) {
+      // dashed rects
+      body += `<rect x="${cx-dx}" y="${cy-dy}" width="${dx}" height="${dy}" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      body += `<rect x="${cx}" y="${cy-dy}" width="${dx}" height="${dy}" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      // horiz
+      body += arrow(cx, cy, cx - dx, cy, '#2563eb', 'arrBlue', 2.4);
+      body += txt(cx - dx/2, cy + 16, `T₁ sin ${p.theta}°`, '#2563eb', 'middle', 11.5);
+      body += arrow(cx, cy, cx + dx, cy, '#2563eb', 'arrBlue', 2.4);
+      body += txt(cx + dx/2, cy + 16, `T₂ sin ${p.theta}°`, '#2563eb', 'middle', 11.5);
+      // vert
+      body += arrow(cx-3, cy, cx-3, cy - dy, '#2563eb', 'arrBlue', 2.4);
+      body += arrow(cx+3, cy, cx+3, cy - dy, '#2563eb', 'arrBlue', 2.4);
+      body += txt(cx - 10, cy - dy - 10, `T₁ cos ${p.theta}°`, '#2563eb', 'end', 11.5);
+      body += txt(cx + 10, cy - dy - 10, `T₂ cos ${p.theta}°`, '#2563eb', 'start', 11.5);
+    }
+    body += txt(18, 26, 'At rest (a = 0)', '#2563eb', 'start', 13);
+  }
+
+  else if (id === '7.10') {
+    const cx = 250, cy = 200;
+    const rad = toRad(p.theta);
+    const Lf = 80 + p.F * 1.1;
+    const fx = Lf * Math.cos(rad), fy = Lf * Math.sin(rad);
+    const Rlen = Math.max(18, 110 * (r.R / Math.max(r.W, 1)));
+    const flen = Math.max(25, Lf * Math.cos(rad));
+
+    // Ground
+    body += `<line x1="50" y1="255" x2="510" y2="255" stroke="#94a3b8" stroke-width="2.5"/>`;
+    // Suitcase silhouette
+    body += `<rect x="${cx-24}" y="${cy-26}" width="48" height="68" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="2" transform="rotate(20 ${cx} ${cy})"/>`;
+    body += `<circle cx="${cx-22}" cy="${cy+44}" r="7" fill="#475569"/>`;
+
+    if (state.showAxes) {
+      body += `<line x1="80" y1="${cy}" x2="480" y2="${cy}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+      body += `<line x1="${cx}" y1="335" x2="${cx}" y2="35" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+      body += txt(486, cy+4, 'x', '#64748b', 'start', 12);
+      body += txt(cx+8, 38, 'y', '#64748b', 'start', 12);
+    }
+
+    // Angle arc
+    body += `<path d="M ${cx+42} ${cy} A 42 42 0 0 0 ${cx + 42*Math.cos(rad)} ${cy - 42*Math.sin(rad)}" fill="none" stroke="#475569" stroke-width="1.5"/>`;
+    body += txt(cx + 52*Math.cos(rad/2), cy - 52*Math.sin(rad/2) + 4, `${p.theta}°`, '#334155', 'start', 12);
+
+    // Forces
+    body += arrow(cx, cy, cx + fx, cy - fy, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx + fx + 8, cy - fy, `F = ${p.F} N`, '#15803d', 'start', 13);
+
+    body += arrow(cx, cy, cx - flen, cy, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx - flen - 8, cy - 8, `f = ${r.f.toPrecision(3)} N`, '#15803d', 'end', 13);
+
+    if (!r.lifted) {
+      body += arrow(cx-4, cy, cx-4, cy - Rlen, '#16a34a', 'arrGreen', 3.2);
+      body += txt(cx - 12, cy - Rlen - 6, `R = ${r.R.toPrecision(3)} N`, '#15803d', 'end', 13);
+    } else {
+      body += txt(cx - 12, cy - 30, `Lifted off! R = 0 N`, '#dc2626', 'end', 12.5);
+    }
+
+    body += arrow(cx, cy, cx, cy + 115, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx + 10, cy + 114, `mg = ${r.W.toFixed(1)} N`, '#15803d', 'start', 13);
+
+    if (state.showComponents) {
+      body += `<rect x="${cx}" y="${cy-fy}" width="${fx}" height="${fy}" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      body += arrow(cx, cy, cx + fx, cy, '#2563eb', 'arrBlue', 2.4);
+      body += txt(cx + fx/2 + 12, cy + 16, `F cos ${p.theta}°`, '#2563eb', 'middle', 11.5);
+      body += arrow(cx+3, cy, cx+3, cy - fy, '#2563eb', 'arrBlue', 2.4);
+      body += txt(cx + 10, cy - fy - 6, `F sin ${p.theta}°`, '#2563eb', 'start', 11.5);
+    }
+
+    body += `<circle cx="${cx}" cy="${cy}" r="5" fill="#0f172a"/>`;
+    body += txt(18, 26, 'Constant velocity (a = 0)', '#2563eb', 'start', 13);
+  }
+
+  else if (id === '7.11' || id === '7.13') {
+    const rad = toRad(p.theta);
+    const cx = 275, cy = 175;
+    // Ramp line passing slightly below center
+    const offset = 18;
+    const rx0 = cx + offset * Math.sin(rad), ry0 = cy + offset * Math.cos(rad); // Wait: outward normal is (+sin, -cos), so into-ramp is (-sin, +cos)
+    const bx = cx - offset * Math.sin(rad), by = cy + offset * Math.cos(rad);
+    const rampHalf = 210;
+    const xL = bx - rampHalf * Math.cos(rad), yL = by - rampHalf * Math.sin(rad);
+    const xR = bx + rampHalf * Math.cos(rad), yR = by + rampHalf * Math.sin(rad);
+
+    // Draw slope triangle
+    body += `<polygon points="${xL},${yL} ${xR},${yR} ${xL},${yR}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>`;
+    body += `<path d="M ${xR-55} ${yR} A 55 55 0 0 0 ${xR - 55*Math.cos(rad)} ${yR - 55*Math.sin(rad)}" fill="none" stroke="#475569" stroke-width="1.5"/>`;
+    body += txt(xR - 72, yR - 8, `${p.theta}°`, '#334155', 'end', 12);
+
+    // Car / Trolley box
+    body += `<g transform="translate(${cx},${cy}) rotate(${p.theta})">
+      <rect x="-28" y="-14" width="56" height="24" rx="6" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+      <circle cx="-16" cy="13" r="5" fill="#334155"/>
+      <circle cx="16" cy="13" r="5" fill="#334155"/>
+    </g>`;
+
+    const Wlen = 115;
+    const Wx_len = Wlen * Math.sin(rad);
+    const Wy_len = Wlen * Math.cos(rad);
+    const flen = id === '7.11' ? Wx_len : Math.min(Wx_len * 0.9, Math.max(15, Wlen * (p.f / Math.max(r.W, 0.01))));
+
+    // Unit vectors in SVG
+    const ux = Math.cos(rad), uy = Math.sin(rad); // down slope
+    const nx = Math.sin(rad), ny = -Math.cos(rad); // outward normal
+
+    if (state.showAxes) {
+      if (!state.badAxes) {
+        // Smart Tilted Axes
+        body += `<line x1="${cx - 135*ux}" y1="${cy - 135*uy}" x2="${cx + 150*ux}" y2="${cy + 150*uy}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+        body += `<line x1="${cx - 135*nx}" y1="${cy - 135*ny}" x2="${cx + 150*nx}" y2="${cy + 150*ny}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+        body += txt(cx + 158*ux, cy + 158*uy + 4, 'x', '#64748b', 'start', 12);
+        body += txt(cx + 158*nx, cy + 158*ny, 'y', '#64748b', 'start', 12);
+      } else {
+        // Complicated H/V Axes
+        body += `<line x1="90" y1="${cy}" x2="470" y2="${cy}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+        body += `<line x1="${cx}" y1="330" x2="${cx}" y2="30" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+        body += txt(475, cy+4, 'x (horiz)', '#dc2626', 'start', 11.5);
+        body += txt(cx+8, 35, 'y (vert)', '#dc2626', 'start', 11.5);
+      }
+    }
+
+    // Forces: R, f, mg
+    const Rx = cx + Wy_len * nx, Ry = cy + Wy_len * ny;
+    body += arrow(cx, cy, Rx, Ry, '#16a34a', 'arrGreen', 3.2);
+    body += txt(Rx + 8, Ry - 4, `R = ${r.R.toPrecision(3)} N`, '#15803d', 'start', 13);
+
+    const fx = cx - flen * ux, fy = cy - flen * uy;
+    body += arrow(cx, cy, fx, fy, '#16a34a', 'arrGreen', 3.2);
+    body += txt(fx - 8, fy - 8, `f = ${(id==='7.11'?r.f:p.f).toPrecision(3)} N`, '#15803d', 'end', 13);
+
+    body += arrow(cx, cy, cx, cy + Wlen, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx + 8, cy + Wlen + 12, `mg = ${r.W.toFixed(2)} N`, '#15803d', 'start', 13);
+
+    // Acceleration arrow for 7.13
+    if (id === '7.13' && r.a > 0) {
+      const ax1 = cx + 65*ux + 35*nx, ay1 = cy + 65*uy + 35*ny;
+      const ax2 = ax1 + 65*ux, ay2 = ay1 + 65*uy;
+      body += arrow(ax1, ay1, ax2, ay2, '#7e22ce', 'arrPurple', 3);
+      body += txt(ax2 + 8, ay2 - 4, `a = ${r.a.toPrecision(3)} m s⁻²`, '#7e22ce', 'start', 12.5);
+    }
+
+    if (state.showComponents) {
+      if (!state.badAxes) {
+        // Resolve ONLY mg into tilted axes
+        const wxEndX = cx + Wx_len * ux, wxEndY = cy + Wx_len * uy;
+        const wyEndX = cx - Wy_len * nx, wyEndY = cy - Wy_len * ny;
+        body += `<line x1="${cx}" y1="${cy+Wlen}" x2="${wxEndX}" y2="${wxEndY}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        body += `<line x1="${cx}" y1="${cy+Wlen}" x2="${wyEndX}" y2="${wyEndY}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        body += arrow(cx, cy, wxEndX, wxEndY, '#2563eb', 'arrBlue', 2.4);
+        body += arrow(cx, cy, wyEndX, wyEndY, '#2563eb', 'arrBlue', 2.4);
+        body += txt(wxEndX + 10, wxEndY + 12, `mg sin ${p.theta}°`, '#2563eb', 'start', 11.5);
+        body += txt(wyEndX - 10, wyEndY + 10, `mg cos ${p.theta}°`, '#2563eb', 'end', 11.5);
+        // Angle theta between mg and -y
+        body += `<path d="M ${cx} ${cy+42} A 42 42 0 0 1 ${cx - 42*nx} ${cy - 42*ny}" fill="none" stroke="#2563eb" stroke-width="1.4"/>`;
+        body += txt(cx - 26*nx, cy + 54, `${p.theta}°`, '#2563eb', 'end', 11);
+      } else {
+        // Resolve BOTH R and f into H/V
+        body += `<rect x="${cx}" y="${Ry}" width="${Rx-cx}" height="${cy-Ry}" fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4,3"/>`;
+        body += arrow(cx, cy, Rx, cy, '#dc2626', 'arrBlue', 2);
+        body += arrow(cx, cy, cx, Ry, '#dc2626', 'arrBlue', 2);
+        body += txt(Rx + 6, cy + 14, `R sin ${p.theta}°`, '#dc2626', 'start', 11);
+        body += txt(cx - 8, Ry, `R cos ${p.theta}°`, '#dc2626', 'end', 11);
+
+        body += `<rect x="${fx}" y="${fy}" width="${cx-fx}" height="${cy-fy}" fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4,3"/>`;
+        body += arrow(cx, cy, fx, cy, '#dc2626', 'arrBlue', 2);
+        body += arrow(cx, cy, cx, fy, '#dc2626', 'arrBlue', 2);
+        body += txt(fx, cy + 14, `f cos ${p.theta}°`, '#dc2626', 'end', 11);
+        body += txt(cx + 8, fy, `f sin ${p.theta}°`, '#dc2626', 'start', 11);
+        body += txt(280, 344, 'Notice: Choosing H/V axes forces you to resolve TWO forces (R and f) instead of ONE!', '#dc2626', 'middle', 11.5);
+      }
+    }
+
+    body += `<circle cx="${cx}" cy="${cy}" r="5" fill="#0f172a"/>`;
+    const status = id === '7.11' ? 'Constant speed (a = 0)' : 'Accelerating down slope';
+    body += txt(18, 26, status, id==='7.11' ? '#2563eb' : '#7e22ce', 'start', 13);
+  }
+
+  else if (id === '7.12') {
+    const cx = 240, cy = 195;
+    const rad = toRad(r.theta);
+    const L = 125;
+    const fx = L * Math.sin(rad), fy = L * Math.cos(rad);
+
+    // Cute bee icon
+    body += `<ellipse cx="${cx}" cy="${cy}" rx="18" ry="11" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>`;
+    body += `<ellipse cx="${cx-4}" cy="${cy-12}" rx="8" ry="13" fill="#e0f2fe" stroke="#64748b" stroke-width="1.3" opacity="0.85" transform="rotate(-20 ${cx} ${cy})"/>`;
+
+    if (state.showAxes) {
+      body += `<line x1="90" y1="${cy}" x2="470" y2="${cy}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+      body += `<line x1="${cx}" y1="335" x2="${cx}" y2="30" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrAxis)"/>`;
+      body += txt(476, cy+4, 'x', '#64748b', 'start', 12);
+      body += txt(cx+8, 35, 'y', '#64748b', 'start', 12);
+    }
+
+    // Angle arc
+    body += `<path d="M ${cx} ${cy-48} A 48 48 0 0 1 ${cx + 48*Math.sin(rad)} ${cy - 48*Math.cos(rad)}" fill="none" stroke="#475569" stroke-width="1.5"/>`;
+    body += txt(cx + 58*Math.sin(rad/2)+8, cy - 58*Math.cos(rad/2), `θ = ${r.theta.toPrecision(3)}°`, '#334155', 'start', 12);
+
+    // Forces
+    body += arrow(cx, cy, cx + fx, cy - fy, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx + fx + 10, cy - fy, `F = ${r.F.toPrecision(3)} N`, '#15803d', 'start', 13);
+
+    body += arrow(cx, cy, cx, cy + fy, '#16a34a', 'arrGreen', 3.2);
+    body += txt(cx + 10, cy + fy + 4, `mg = ${r.W.toPrecision(3)} N`, '#15803d', 'start', 13);
+
+    // Acceleration vector
+    body += arrow(120, cy, 185, cy, '#7e22ce', 'arrPurple', 3);
+    body += txt(150, cy - 12, `a = ${p.a} m s⁻²`, '#7e22ce', 'middle', 12.5);
+
+    if (state.showComponents) {
+      body += `<rect x="${cx}" y="${cy-fy}" width="${fx}" height="${fy}" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      body += arrow(cx, cy, cx + fx, cy, '#2563eb', 'arrBlue', 2.4);
+      body += txt(cx + fx/2 + 12, cy + 16, `F sin θ`, '#2563eb', 'middle', 11.5);
+      body += arrow(cx-3, cy, cx-3, cy - fy, '#2563eb', 'arrBlue', 2.4);
+      body += txt(cx - 10, cy - fy, `F cos θ`, '#2563eb', 'end', 11.5);
+    }
+
+    body += `<circle cx="${cx}" cy="${cy}" r="5" fill="#0f172a"/>`;
+    body += txt(18, 26, 'Horizontal acceleration (F_net = ma)', '#7e22ce', 'start', 13);
+  }
+
+  svg.innerHTML = defs + body;
+}
+
+init();
+</script>
+</body>
+</html>

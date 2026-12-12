@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resultant Force Exercises – Self-Check Practice</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --orange: #e67e22;
+      --orange-dark: #c05600;
+      --green: #007a22;
+      --green-soft: #e8f6ec;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .score-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--green);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+      box-shadow: 0 2px 6px rgba(230, 126, 34, 0.28);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    button.action {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-secondary:hover { background: #d1d5db; }
+    .btn-check { background: var(--green); color: #fff; padding: 10px 20px; font-size: 0.98rem; }
+    .btn-check:hover { background: #005e1a; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--orange);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header-tag {
+      display: inline-block;
+      background: #fff3e6;
+      color: var(--orange-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .svg-frame {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: inline-block;
+      margin: 0 auto;
+    }
+
+    /* Self-Check Panel */
+    .check-panel {
+      margin-top: 18px;
+      padding: 18px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .check-panel h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sign-note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .input-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-row label {
+      min-width: 195px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .input-row input, .input-row select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+
+    .input-row input[type="number"] {
+      width: 125px;
+    }
+
+    .unit-tag {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .feedback-badge {
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .feedback-badge.ok {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #b7dfc3;
+    }
+
+    .feedback-badge.err {
+      display: inline-block;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+
+    .overall-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .overall-banner.ok {
+      display: block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #b7dfc3;
+    }
+
+    .overall-banner.err {
+      display: block;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+
+    /* Solution Card */
+    .solution-card {
+      border-top-color: var(--green);
+    }
+
+    .solution-title {
+      color: var(--orange-dark);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 2px dotted #f3b178;
+    }
+
+    .math-steps {
+      line-height: 1.95;
+      font-size: 1.02rem;
+    }
+
+    .math-eq {
+      margin: 6px 0 12px 16px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.08rem;
+    }
+
+    .final-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: var(--green-soft);
+      border: 1px solid #b7dfc3;
+      border-radius: 8px;
+      font-size: 1.05rem;
+    }
+
+    .solution-svgs {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .hidden { display: none !important; }
+
+    svg text {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Resultant Force Exercises</h1>
+      <div class="score-pill" id="scorePill">Solved: 0</div>
+    </header>
+
+    <!-- Type Switcher -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabType1">Type 1: Perpendicular Forces (Ex. 7.7)</button>
+      <button class="tab-btn" id="tabType2">Type 2: Angled Forces / Tugboats (Ex. 7.8)</button>
+    </div>
+
+    <!-- Action Toolbar -->
+    <div class="toolbar">
+      <button class="action btn-primary" id="randomBtn">Generate Random Exercise</button>
+      <button class="action btn-secondary" id="presetMainBtn">Load Textbook Example</button>
+      <button class="action btn-secondary hidden" id="presetWhatIfBtn">Load "What-if" Variant</button>
+      <button class="action btn-secondary" id="toggleSolBtn">Show Solution</button>
+    </div>
+
+    <!-- Exercise Card -->
+    <section class="card">
+      <div class="card-header-tag" id="exTag">Type 1 • Perpendicular Forces</div>
+      <div class="two-col">
+        <div>
+          <p id="problemText" style="margin-top: 0; font-size: 1.05rem;"></p>
+
+          <!-- Self-Check Area -->
+          <div class="check-panel">
+            <h3>Self-Check Your Answer</h3>
+            <div class="sign-note" id="signNote"></div>
+            <div class="input-grid" id="inputGrid"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <button class="action btn-check" id="checkBtn">Check Answer</button>
+              <button class="action btn-secondary" id="clearBtn">Clear</button>
+            </div>
+            <div class="overall-banner" id="overallBanner"></div>
+          </div>
+        </div>
+
+        <div class="svg-frame" id="problemSvgWrap"></div>
+      </div>
+    </section>
+
+    <!-- Solution Card -->
+    <section class="card solution-card hidden" id="solutionCard">
+      <h2 class="solution-title">Solution</h2>
+      <div class="two-col">
+        <div>
+          <div class="math-steps" id="solutionSteps"></div>
+          <div class="final-box" id="solutionFinal"></div>
+        </div>
+        <div class="solution-svgs" id="solutionSvgsWrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let currentMode = "type1"; // "type1" | "type2"
+    let currentEx = null;
+    let solvedCount = 0;
+    let currentAlreadyScored = false;
+    let uid = 0;
+
+    // ---------- Formatting & Math Helpers ----------
+    function fmtNum(n) {
+      const rounded = Math.round(n);
+      if (Math.abs(n - rounded) < 1e-6) {
+        return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      }
+      return n.toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function roundSigFigs(num, sig = 3) {
+      if (num === 0) return 0;
+      const d = Math.ceil(Math.log10(Math.abs(num)));
+      const power = sig - d;
+      const mag = Math.pow(10, power);
+      return Math.round(num * mag) / mag;
+    }
+
+    function cleanInputNumber(val) {
+      if (typeof val !== "string") return NaN;
+      return parseFloat(val.replace(/\s+/g, "").replace(/,/g, ""));
+    }
+
+    // ---------- Exercise Data Generators ----------
+    function getType1Preset() {
+      return { mode: "type1", fx: 30, fy: 40, nameA: "Peter", nameB: "Paul", obj: "treasure box" };
+    }
+
+    function generateRandomType1() {
+      const triples = [
+        [30, 40], [40, 30], [15, 20], [24, 10], [10, 24],
+        [60, 80], [50, 120], [120, 50], [20, 35], [45, 25],
+        [35, 55], [50, 70], [25, 45], [80, 50]
+      ];
+      const names = [["Peter", "Paul"], ["Alex", "Sam"], ["Maya", "Liam"], ["Noah", "Emma"]];
+      const objs = ["treasure box", "heavy crate", "wooden chest", "supply box"];
+
+      for (let i = 0; i < 50; i++) {
+        const pair = triples[Math.floor(Math.random() * triples.length)];
+        if (currentEx && currentEx.mode === "type1" && pair[0] === currentEx.fx && pair[1] === currentEx.fy) continue;
+        const nPair = names[Math.floor(Math.random() * names.length)];
+        const obj = objs[Math.floor(Math.random() * objs.length)];
+        return { mode: "type1", fx: pair[0], fy: pair[1], nameA: nPair[0], nameB: nPair[1], obj };
+      }
+      return getType1Preset();
+    }
+
+    function getType2MainPreset() {
+      // Example 7.8: FA = 10000 N along East (0°), FB = 10000 N at 70° North of East
+      return {
+        mode: "type2",
+        subType: "oneAngled",
+        fa: 10000,
+        alphaA: 0,      // 0° (East)
+        fb: 10000,
+        alphaB: 70      // 70° North of East
+      };
+    }
+
+    function getType2WhatIfPreset() {
+      // What-if: FB = 10000 N at 40° North of East, FA = 10000 N at 30° South of East
+      return {
+        mode: "type2",
+        subType: "twoAngled",
+        fa: 10000,
+        alphaA: -30,    // 30° South of East
+        fb: 10000,
+        alphaB: 40      // 40° North of East
+      };
+    }
+
+    function generateRandomType2() {
+      const forces = [5000, 6000, 8000, 10000, 12000, 15000];
+      const anglesUp = [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75];
+      const anglesDown = [-20, -25, -30, -35, -40, -45, -50, -55];
+
+      for (let i = 0; i < 100; i++) {
+        const twoAngled = Math.random() < 0.5;
+        const fa = forces[Math.floor(Math.random() * forces.length)];
+        const fb = forces[Math.floor(Math.random() * forces.length)];
+        const alphaB = anglesUp[Math.floor(Math.random() * anglesUp.length)];
+        const alphaA = twoAngled ? anglesDown[Math.floor(Math.random() * anglesDown.length)] : 0;
+
+        const fx = fa * Math.cos(alphaA * Math.PI / 180) + fb * Math.cos(alphaB * Math.PI / 180);
+        const fy = fa * Math.sin(alphaA * Math.PI / 180) + fb * Math.sin(alphaB * Math.PI / 180);
+
+        // Keep net Fx positive (East) and |Fy| large enough so angle isn't 0° or 90°
+        if (fx < 2000 || Math.abs(fy) < 800) continue;
+        if (currentEx && currentEx.mode === "type2" &&
+            currentEx.fa === fa && currentEx.fb === fb &&
+            currentEx.alphaA === alphaA && currentEx.alphaB === alphaB) continue;
+
+        return {
+          mode: "type2",
+          subType: twoAngled ? "twoAngled" : "oneAngled",
+          fa, alphaA, fb, alphaB
+        };
+      }
+      return getType2MainPreset();
+    }
+
+    // ---------- SVG Primitives ----------
+    function el(tag, attrs = {}, textContent = null) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, v);
+      }
+      if (textContent !== null) node.textContent = textContent;
+      return node;
+    }
+
+    function addArrowDefs(svg, id) {
+      const defs = el("defs");
+      defs.innerHTML = `
+        <marker id="arr-g-${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#008a27" />
+        </marker>
+        <marker id="arr-lg-${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#8cc674" />
+        </marker>
+        <marker id="arr-k-${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#111827" />
+        </marker>
+      `;
+      svg.appendChild(defs);
+    }
+
+    function drawAxesIndicator(svg, id, x, y) {
+      svg.appendChild(el("line", { x1: x, y1: y, x2: x, y2: y - 26, stroke: "#111827", "stroke-width": 1.2, "marker-end": `url(#arr-k-${id})` }));
+      svg.appendChild(el("line", { x1: x, y1: y, x2: x + 26, y2: y, stroke: "#111827", "stroke-width": 1.2, "marker-end": `url(#arr-k-${id})` }));
+      svg.appendChild(el("polyline", { points: `${x},${y - 7} ${x + 7},${y - 7} ${x + 7},${y}`, fill: "none", stroke: "#111827", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x, y: y - 31, "font-size": 12, "font-style": "italic", "text-anchor": "middle" }, "y"));
+      svg.appendChild(el("text", { x: x + 33, y: y + 4, "font-size": 12, "font-style": "italic", "text-anchor": "middle" }, "x"));
+    }
+
+    // ---------- Type 1 SVGs ----------
+    function buildType1ProblemSvg(ex) {
+      const id = ++uid;
+      const svg = el("svg", { width: 250, height: 225, viewBox: "0 0 250 225" });
+      addArrowDefs(svg, id);
+
+      // Olive/greenish-yellow card background matching Ex 7.7
+      svg.appendChild(el("rect", { x: 0, y: 0, width: 250, height: 225, rx: 6, fill: "#d2da5a" }));
+
+      const ox = 72, oy = 158;
+      const maxF = Math.max(ex.fx, ex.fy);
+      const lenX = Math.max(58, (ex.fx / maxF) * 112);
+      const lenY = Math.max(58, (ex.fy / maxF) * 112);
+
+      // Treasure box / crate at bottom-left
+      const boxG = el("g", { transform: `translate(${ox}, ${oy}) rotate(-42)` });
+      boxG.appendChild(el("rect", { x: -42, y: -15, width: 42, height: 30, rx: 3, fill: "#b97a32", stroke: "#784915", "stroke-width": 1.6 }));
+      boxG.appendChild(el("rect", { x: -34, y: -15, width: 6, height: 30, fill: "#d4d4d8", opacity: 0.7 }));
+      boxG.appendChild(el("rect", { x: -14, y: -15, width: 6, height: 30, fill: "#d4d4d8", opacity: 0.7 }));
+      svg.appendChild(boxG);
+
+      // Right angle symbol
+      svg.appendChild(el("polyline", { points: `${ox},${oy - 12} ${ox + 12},${oy - 12} ${ox + 12},${oy}`, fill: "none", stroke: "#111827", "stroke-width": 1.2 }));
+
+      // Force arrows
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox + lenX, y2: oy, stroke: "#008a27", "stroke-width": 2.8, "marker-end": `url(#arr-g-${id})` }));
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox, y2: oy - lenY, stroke: "#008a27", "stroke-width": 2.8, "marker-end": `url(#arr-g-${id})` }));
+
+      // Labels
+      svg.appendChild(el("text", { x: ox + lenX / 2, y: oy + 20, "font-size": 13, "font-weight": 700, "text-anchor": "middle" }, `${ex.fx} N`));
+      svg.appendChild(el("text", { x: ox - 10, y: oy - lenY / 2 + 4, "font-size": 13, "font-weight": 700, "text-anchor": "end" }, `${ex.fy} N`));
+
+      svg.appendChild(el("text", { x: ox + lenX + 10, y: oy - 8, "font-size": 13, "font-weight": 700, fill: "#1f2937" }, ex.nameA));
+      svg.appendChild(el("text", { x: ox + 10, y: oy - lenY - 8, "font-size": 13, "font-weight": 700, fill: "#1f2937" }, ex.nameB));
+
+      return svg;
+    }
+
+    function buildType1SolutionSvg(ex) {
+      const id = ++uid;
+      const svg = el("svg", { width: 240, height: 210, viewBox: "0 0 240 210" });
+      addArrowDefs(svg, id);
+
+      drawAxesIndicator(svg, id, 24, 52);
+
+      const ox = 82, oy = 152;
+      const maxF = Math.max(ex.fx, ex.fy);
+      const lenX = Math.max(55, (ex.fx / maxF) * 110);
+      const lenY = Math.max(55, (ex.fy / maxF) * 110);
+
+      // Dashed rectangle
+      svg.appendChild(el("line", { x1: ox, y1: oy - lenY, x2: ox + lenX, y2: oy - lenY, stroke: "#111827", "stroke-width": 1.2, "stroke-dasharray": "5,4" }));
+      svg.appendChild(el("line", { x1: ox + lenX, y1: oy, x2: ox + lenX, y2: oy - lenY, stroke: "#111827", "stroke-width": 1.2, "stroke-dasharray": "5,4" }));
+
+      // Component arrows (light green dashed)
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox + lenX, y2: oy, stroke: "#8cc674", "stroke-width": 2.4, "stroke-dasharray": "5,3", "marker-end": `url(#arr-lg-${id})` }));
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox, y2: oy - lenY, stroke: "#8cc674", "stroke-width": 2.4, "stroke-dasharray": "5,3", "marker-end": `url(#arr-lg-${id})` }));
+
+      // Resultant arrow
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox + lenX, y2: oy - lenY, stroke: "#007a22", "stroke-width": 2.8, "marker-end": `url(#arr-g-${id})` }));
+
+      // Angle arc theta from x-axis
+      const thetaRad = Math.atan2(lenY, lenX);
+      const rad = 26;
+      const ax = ox + rad * Math.cos(thetaRad);
+      const ay = oy - rad * Math.sin(thetaRad);
+      svg.appendChild(el("path", { d: `M ${ox + rad} ${oy} A ${rad} ${rad} 0 0 0 ${ax} ${ay}`, fill: "none", stroke: "#111827", "stroke-width": 1.2 }));
+      svg.appendChild(el("text", { x: ox + (rad + 12) * Math.cos(thetaRad / 2), y: oy - (rad + 12) * Math.sin(thetaRad / 2) + 4, "font-size": 12, "font-style": "italic", "text-anchor": "middle" }, "θ"));
+
+      // Labels
+      svg.appendChild(el("text", { x: ox + lenX / 2, y: oy + 18, "font-size": 12, "font-weight": 600, "text-anchor": "middle" }, `${ex.fx} N`));
+      svg.appendChild(el("text", { x: ox - 10, y: oy - lenY / 2 + 4, "font-size": 12, "font-weight": 600, "text-anchor": "end" }, `${ex.fy} N`));
+
+      return svg;
+    }
+
+    // ---------- Type 2 SVGs ----------
+    function buildType2ProblemSvg(ex) {
+      const id = ++uid;
+      const svg = el("svg", { width: 270, height: 230, viewBox: "0 0 270 230" });
+      addArrowDefs(svg, id);
+
+      // Sea background
+      svg.appendChild(el("rect", { x: 0, y: 0, width: 270, height: 230, rx: 6, fill: "#ddf0fb" }));
+
+      // North arrow top-left
+      svg.appendChild(el("line", { x1: 24, y1: 58, x2: 24, y2: 28, stroke: "#111827", "stroke-width": 1.2, "marker-end": `url(#arr-k-${id})` }));
+      svg.appendChild(el("line", { x1: 18, y1: 42, x2: 30, y2: 42, stroke: "#111827", "stroke-width": 1.1 }));
+      svg.appendChild(el("text", { x: 24, y: 21, "font-size": 12, "font-weight": 700, "text-anchor": "middle" }, "N"));
+
+      const ox = 95;
+      const oy = ex.subType === "oneAngled" ? 155 : 122;
+
+      // Ship hull behind origin
+      const shipAngle = ex.subType === "oneAngled" ? -38 : 0;
+      const shipG = el("g", { transform: `translate(${ox}, ${oy}) rotate(${shipAngle})` });
+      shipG.appendChild(el("path", { d: "M 0 0 L -18 -13 L -72 -13 L -72 13 L -18 13 Z", fill: "#d6d3d1", stroke: "#6b7280", "stroke-width": 1.5 }));
+      shipG.appendChild(el("rect", { x: -45, y: -7, width: 18, height: 14, rx: 2, fill: "#fde047", stroke: "#854d0e", "stroke-width": 1 }));
+      svg.appendChild(shipG);
+
+      // Dashed East reference line if both angled
+      if (ex.subType === "twoAngled") {
+        svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox + 110, y2: oy, stroke: "#374151", "stroke-width": 1.2, "stroke-dasharray": "5,4" }));
+      }
+
+      const maxF = Math.max(ex.fa, ex.fb);
+      const lenA = Math.max(70, (ex.fa / maxF) * 105);
+      const lenB = Math.max(70, (ex.fb / maxF) * 105);
+
+      const radA = (ex.alphaA * Math.PI) / 180;
+      const radB = (ex.alphaB * Math.PI) / 180;
+
+      const ax = ox + lenA * Math.cos(radA);
+      const ay = oy - lenA * Math.sin(radA);
+      const bx = ox + lenB * Math.cos(radB);
+      const by = oy - lenB * Math.sin(radB);
+
+      // Force arrows
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ax, y2: ay, stroke: "#008a27", "stroke-width": 2.8, "marker-end": `url(#arr-g-${id})` }));
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: bx, y2: by, stroke: "#008a27", "stroke-width": 2.8, "marker-end": `url(#arr-g-${id})` }));
+
+      // Angle arc for B (above East)
+      const rB = 28;
+      svg.appendChild(el("path", {
+        d: `M ${ox + rB} ${oy} A ${rB} ${rB} 0 0 0 ${ox + rB * Math.cos(radB)} ${oy - rB * Math.sin(radB)}`,
+        fill: "none", stroke: "#111827", "stroke-width": 1.2
+      }));
+      svg.appendChild(el("text", {
+        x: ox + (rB + 15) * Math.cos(radB / 2),
+        y: oy - (rB + 15) * Math.sin(radB / 2) + 4,
+        "font-size": 11.5, "font-weight": 600, "text-anchor": "middle"
+      }, `${ex.alphaB}°`));
+
+      // Angle arc for A if angled (below East)
+      if (ex.alphaA < 0) {
+        const rA = 26;
+        svg.appendChild(el("path", {
+          d: `M ${ox + rA} ${oy} A ${rA} ${rA} 0 0 1 ${ox + rA * Math.cos(radA)} ${oy - rA * Math.sin(radA)}`,
+          fill: "none", stroke: "#111827", "stroke-width": 1.2
+        }));
+        svg.appendChild(el("text", {
+          x: ox + (rA + 15) * Math.cos(radA / 2),
+          y: oy - (rA + 15) * Math.sin(radA / 2) + 4,
+          "font-size": 11.5, "font-weight": 600, "text-anchor": "middle"
+        }, `${Math.abs(ex.alphaA)}°`));
+      }
+
+      // Labels for tugboats and forces
+      svg.appendChild(el("text", { x: bx + 8, y: by - 6, "font-size": 11.5, "font-weight": 700, "font-style": "italic" }, "tugboat B"));
+      svg.appendChild(el("text", { x: (ox + bx) / 2 - 14, y: (oy + by) / 2 - 6, "font-size": 11.5, "font-weight": 700, "text-anchor": "end" }, `${fmtNum(ex.fb)} N`));
+
+      if (ex.alphaA === 0) {
+        svg.appendChild(el("text", { x: ax - 10, y: ay - 10, "font-size": 11.5, "font-weight": 700, "font-style": "italic", "text-anchor": "middle" }, "tugboat A"));
+        svg.appendChild(el("text", { x: (ox + ax) / 2 + 8, y: ay + 18, "font-size": 11.5, "font-weight": 700, "text-anchor": "middle" }, `${fmtNum(ex.fa)} N`));
+      } else {
+        svg.appendChild(el("text", { x: ax - 4, y: ay + 16, "font-size": 11.5, "font-weight": 700, "font-style": "italic", "text-anchor": "middle" }, "tugboat A"));
+        svg.appendChild(el("text", { x: (ox + ax) / 2 - 12, y: (oy + ay) / 2 + 16, "font-size": 11.5, "font-weight": 700, "text-anchor": "end" }, `${fmtNum(ex.fa)} N`));
+      }
+
+      svg.appendChild(el("text", { x: ox - 36, y: oy + (ex.subType === "oneAngled" ? 42 : 28), "font-size": 11.5, "font-style": "italic", "font-weight": 600 }, "ship"));
+
+      return svg;
+    }
+
+    function buildType2ResolveSvg(ex) {
+      const id = ++uid;
+      const svg = el("svg", { width: 255, height: 185, viewBox: "0 0 255 185" });
+      addArrowDefs(svg, id);
+
+      drawAxesIndicator(svg, id, 22, 46);
+
+      const ox = 85;
+      const oy = ex.subType === "oneAngled" ? 132 : 100;
+      const lenB = 72;
+      const lenA = 72;
+      const radB = (ex.alphaB * Math.PI) / 180;
+      const radA = (ex.alphaA * Math.PI) / 180;
+
+      const bx = ox + lenB * Math.cos(radB);
+      const by = oy - lenB * Math.sin(radB);
+      const ax = ox + lenA * Math.cos(radA);
+      const ay = oy - lenA * Math.sin(radA);
+
+      // Dashed component projection lines for B
+      svg.appendChild(el("line", { x1: ox, y1: by, x2: bx, y2: by, stroke: "#374151", "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+      svg.appendChild(el("line", { x1: bx, y1: oy, x2: bx, y2: by, stroke: "#374151", "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+
+      // FB light green + components dark green
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: bx, y2: by, stroke: "#8cc674", "stroke-width": 2.4, "marker-end": `url(#arr-lg-${id})` }));
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox, y2: by, stroke: "#007a22", "stroke-width": 2.4, "marker-end": `url(#arr-g-${id})` }));
+
+      svg.appendChild(el("text", { x: ox - 8, y: (oy + by) / 2 + 4, "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "FBy"));
+      svg.appendChild(el("text", { x: bx + 4, y: by - 6, "font-size": 11.5, "font-style": "italic" }, `FB = ${fmtNum(ex.fb)} N`));
+
+      if (ex.alphaA === 0) {
+        svg.appendChild(el("line", { x1: ox, y1: oy, x2: bx, y2: oy, stroke: "#007a22", "stroke-width": 2.4, "marker-end": `url(#arr-g-${id})` }));
+        svg.appendChild(el("text", { x: (ox + bx) / 2 + 6, y: oy + 16, "font-size": 11.5, "font-style": "italic", "text-anchor": "middle" }, "FBx"));
+
+        // Separate FA vector on left
+        svg.appendChild(el("line", { x1: 12, y1: oy, x2: 72, y2: oy, stroke: "#007a22", "stroke-width": 2.4, "marker-end": `url(#arr-g-${id})` }));
+        svg.appendChild(el("text", { x: 42, y: oy - 8, "font-size": 11.5, "font-style": "italic", "text-anchor": "middle" }, `FA = ${fmtNum(ex.fa)} N`));
+      } else {
+        svg.appendChild(el("line", { x1: ox, y1: oy, x2: ax, y2: ay, stroke: "#8cc674", "stroke-width": 2.4, "marker-end": `url(#arr-lg-${id})` }));
+        svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox, y2: ay, stroke: "#007a22", "stroke-width": 2.4, "marker-end": `url(#arr-g-${id})` }));
+        svg.appendChild(el("line", { x1: ox, y1: ay, x2: ax, y2: ay, stroke: "#374151", "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+        svg.appendChild(el("line", { x1: ax, y1: oy, x2: ax, y2: ay, stroke: "#374151", "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+        svg.appendChild(el("text", { x: ox - 8, y: (oy + ay) / 2 + 4, "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "FAy"));
+        svg.appendChild(el("text", { x: ax + 4, y: ay + 12, "font-size": 11.5, "font-style": "italic" }, `FA = ${fmtNum(ex.fa)} N`));
+      }
+
+      return svg;
+    }
+
+    function buildType2ResultSvg(fx, fy) {
+      const id = ++uid;
+      const svg = el("svg", { width: 255, height: 175, viewBox: "0 0 255 175" });
+      addArrowDefs(svg, id);
+
+      const isNorth = fy >= 0;
+      const ox = 86;
+      const oy = isNorth ? 132 : 34;
+
+      const maxC = Math.max(Math.abs(fx), Math.abs(fy));
+      const lx = Math.max(38, (Math.abs(fx) / maxC) * 115);
+      const ly = Math.max(38, (Math.abs(fy) / maxC) * 88);
+      const tipY = isNorth ? oy - ly : oy + ly;
+
+      // Dashed rectangle
+      svg.appendChild(el("line", { x1: ox, y1: tipY, x2: ox + lx, y2: tipY, stroke: "#111827", "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+      svg.appendChild(el("line", { x1: ox + lx, y1: oy, x2: ox + lx, y2: tipY, stroke: "#111827", "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+
+      // Fx and Fy light green
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox + lx, y2: oy, stroke: "#8cc674", "stroke-width": 2.4, "marker-end": `url(#arr-lg-${id})` }));
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox, y2: tipY, stroke: "#8cc674", "stroke-width": 2.4, "marker-end": `url(#arr-lg-${id})` }));
+
+      // Resultant F dark green
+      svg.appendChild(el("line", { x1: ox, y1: oy, x2: ox + lx, y2: tipY, stroke: "#007a22", "stroke-width": 2.8, "marker-end": `url(#arr-g-${id})` }));
+
+      // Angle arc theta from vertical N/S axis
+      const thetaFromVert = Math.atan2(lx, ly);
+      const rad = 24;
+      const vx = 0, vy = isNorth ? -1 : 1;
+      const ux = lx / Math.hypot(lx, ly);
+      const uy = (tipY - oy) / Math.hypot(lx, ly);
+      const sweep = (vx * uy - vy * ux) > 0 ? 1 : 0;
+
+      svg.appendChild(el("path", {
+        d: `M ${ox + vx * rad} ${oy + vy * rad} A ${rad} ${rad} 0 0 ${sweep} ${ox + ux * rad} ${oy + uy * rad}`,
+        fill: "none", stroke: "#111827", "stroke-width": 1.2
+      }));
+
+      const bx = vx + ux, by = vy + uy;
+      const bLen = Math.hypot(bx, by) || 1;
+      svg.appendChild(el("text", {
+        x: ox + (bx / bLen) * (rad + 14),
+        y: oy + (by / bLen) * (rad + 14) + 4,
+        "font-size": 12, "font-style": "italic", "text-anchor": "middle"
+      }, "θ"));
+
+      // Labels
+      svg.appendChild(el("text", { x: ox - 8, y: (oy + tipY) / 2 + 4, "font-size": 11, "font-weight": 600, "text-anchor": "end" }, `Fy = ${fmtNum(fy)} N`));
+      svg.appendChild(el("text", { x: ox + lx / 2, y: isNorth ? oy + 18 : oy - 10, "font-size": 11, "font-weight": 600, "text-anchor": "middle" }, `Fx = ${fmtNum(fx)} N`));
+      svg.appendChild(el("text", { x: ox + lx / 2 - 4, y: (oy + tipY) / 2 - 6, "font-size": 12, "font-style": "italic", "font-weight": 700 }, "F"));
+
+      return svg;
+    }
+
+    // ---------- Rendering & State ----------
+    function computeAnswers(ex) {
+      if (ex.mode === "type1") {
+        const F = Math.hypot(ex.fx, ex.fy);
+        const theta = (Math.atan2(ex.fy, ex.fx) * 180) / Math.PI;
+        return { F, theta };
+      } else {
+        const radA = (ex.alphaA * Math.PI) / 180;
+        const radB = (ex.alphaB * Math.PI) / 180;
+        const fax = ex.fa * Math.cos(radA);
+        const fay = ex.fa * Math.sin(radA);
+        const fbx = ex.fb * Math.cos(radB);
+        const fby = ex.fb * Math.sin(radB);
+        const fx = fax + fbx;
+        const fy = fay + fby;
+        const F = Math.hypot(fx, fy);
+        const theta = (Math.atan2(Math.abs(fx), Math.abs(fy)) * 180) / Math.PI;
+        const ns = fy >= 0 ? "N" : "S";
+        const ew = fx >= 0 ? "E" : "W";
+        return { fax, fay, fbx, fby, fx, fy, F, theta, ns, ew };
+      }
+    }
+
+    function render(ex) {
+      currentEx = ex;
+      currentAlreadyScored = false;
+      const ans = computeAnswers(ex);
+
+      const solCard = document.getElementById("solutionCard");
+      const toggleBtn = document.getElementById("toggleSolBtn");
+      solCard.classList.add("hidden");
+      toggleBtn.textContent = "Show Solution";
+
+      const banner = document.getElementById("overallBanner");
+      banner.className = "overall-banner";
+      banner.textContent = "";
+
+      const probWrap = document.getElementById("problemSvgWrap");
+      const solSvgsWrap = document.getElementById("solutionSvgsWrap");
+      probWrap.innerHTML = "";
+      solSvgsWrap.innerHTML = "";
+
+      if (ex.mode === "type1") {
+        document.getElementById("exTag").textContent = "Type 1 • Perpendicular Forces";
+        document.getElementById("presetWhatIfBtn").classList.add("hidden");
+        document.getElementById("problemText").innerHTML = `
+          ${ex.nameA} and ${ex.nameB} are pulling a ${ex.obj} with forces of
+          <strong>${ex.fx} N</strong> and <strong>${ex.fy} N</strong> respectively in
+          perpendicular directions as shown.<br />
+          What is the resultant force acting on the ${ex.obj}?
+        `;
+
+        document.getElementById("signNote").textContent =
+          "Enter the magnitude (N) and the angle θ measured from the x-direction (horizontal).";
+
+        document.getElementById("inputGrid").innerHTML = `
+          <div class="input-row">
+            <label for="inMag1">Resultant magnitude <i>F</i>:</label>
+            <input type="number" step="any" id="inMag1" placeholder="e.g. 50" />
+            <span class="unit-tag">N</span>
+            <span class="feedback-badge" id="fbMag1"></span>
+          </div>
+          <div class="input-row">
+            <label for="inAng1">Angle <i>θ</i> to <i>x</i>-direction:</label>
+            <input type="number" step="any" id="inAng1" placeholder="e.g. 53.1" />
+            <span class="unit-tag">°</span>
+            <span class="feedback-badge" id="fbAng1"></span>
+          </div>
+        `;
+
+        probWrap.appendChild(buildType1ProblemSvg(ex));
+        solSvgsWrap.appendChild(buildType1SolutionSvg(ex));
+
+        const fRounded = Number.isInteger(ans.F) ? ans.F : ans.F.toFixed(1);
+        const tRounded = ans.theta.toFixed(1);
+
+        document.getElementById("solutionSteps").innerHTML = `
+          <div>Define the <i>x</i> and <i>y</i>-directions as shown.</div>
+          <div>Magnitude of the resultant force:</div>
+          <div class="math-eq">
+            <i>F</i> = &radic;(<i>F</i><sub><i>x</i></sub><sup>2</sup> + <i>F</i><sub><i>y</i></sub><sup>2</sup>)
+            = &radic;(${ex.fx}<sup>2</sup> + ${ex.fy}<sup>2</sup>)
+            ${Number.isInteger(ans.F) ? "=" : "≈"} <strong>${fRounded} N</strong>
+          </div>
+          <div>Direction of the resultant force:</div>
+          <div class="math-eq">
+            tan <i>θ</i> = ${ex.fy} / ${ex.fx} &nbsp;&rArr;&nbsp;
+            <i>θ</i> ≈ <strong>${tRounded}°</strong>
+          </div>
+        `;
+        document.getElementById("solutionFinal").innerHTML = `
+          The resultant force is <strong>${fRounded} N at ${tRounded}° to the <i>x</i>-direction</strong>.
+        `;
+      } else {
+        document.getElementById("exTag").textContent = "Type 2 • Resolving Angled Forces";
+        document.getElementById("presetWhatIfBtn").classList.remove("hidden");
+
+        const dirTextA = ex.alphaA === 0
+          ? "due East"
+          : `at ${Math.abs(ex.alphaA)}° South of East`;
+        const dirTextB = `at ${ex.alphaB}° North of East`;
+
+        document.getElementById("problemText").innerHTML = `
+          Two tugboats <i>A</i> and <i>B</i> pull a ship with forces of
+          <strong>${fmtNum(ex.fa)} N</strong> (${dirTextA}) and
+          <strong>${fmtNum(ex.fb)} N</strong> (${dirTextB}) as shown.<br />
+          Find the resultant force acting on the ship.
+        `;
+
+        document.getElementById("signNote").textContent =
+          "Sign convention: East (+x) is positive, North (+y) is positive, South (−y) is negative. (Round to 3 sig. figs or nearest whole number.)";
+
+        document.getElementById("inputGrid").innerHTML = `
+          <div class="input-row">
+            <label for="inFx">Total <i>x</i>-component <i>F</i><sub><i>x</i></sub>:</label>
+            <input type="number" step="any" id="inFx" placeholder="Optional step" />
+            <span class="unit-tag">N</span>
+            <span class="feedback-badge" id="fbFx"></span>
+          </div>
+          <div class="input-row">
+            <label for="inFy">Total <i>y</i>-component <i>F</i><sub><i>y</i></sub>:</label>
+            <input type="number" step="any" id="inFy" placeholder="Optional step" />
+            <span class="unit-tag">N</span>
+            <span class="feedback-badge" id="fbFy"></span>
+          </div>
+          <div class="input-row">
+            <label for="inMag2">Resultant magnitude <i>F</i>:</label>
+            <input type="number" step="any" id="inMag2" placeholder="e.g. 16400" />
+            <span class="unit-tag">N</span>
+            <span class="feedback-badge" id="fbMag2"></span>
+          </div>
+          <div class="input-row">
+            <label for="inAng2">Compass bearing:</label>
+            <select id="inNs">
+              <option value="N">N</option>
+              <option value="S">S</option>
+            </select>
+            <input type="number" step="any" id="inAng2" placeholder="e.g. 55.0" style="width:95px;" />
+            <span class="unit-tag">°</span>
+            <select id="inEw">
+              <option value="E">E</option>
+              <option value="W">W</option>
+            </select>
+            <span class="feedback-badge" id="fbAng2"></span>
+          </div>
+        `;
+
+        probWrap.appendChild(buildType2ProblemSvg(ex));
+        solSvgsWrap.appendChild(buildType2ResolveSvg(ex));
+        solSvgsWrap.appendChild(buildType2ResultSvg(ans.fx, ans.fy));
+
+        const f3Sig = roundSigFigs(ans.F, 3);
+        const tStr = ans.theta.toFixed(1);
+        const bearing = `${ans.ns}${tStr}°${ans.ew}`;
+
+        const faSteps = ex.alphaA === 0
+          ? `Since <i>F</i><sub><i>A</i></sub> acts along the <i>x</i>-direction:<br />
+             <div class="math-eq"><i>F</i><sub><i>Ax</i></sub> = ${fmtNum(ex.fa)} N &nbsp;&nbsp;and&nbsp;&nbsp; <i>F</i><sub><i>Ay</i></sub> = 0</div>`
+          : `Resolving <i>F</i><sub><i>A</i></sub> (${Math.abs(ex.alphaA)}° South of East):<br />
+             <div class="math-eq"><i>F</i><sub><i>Ax</i></sub> = ${fmtNum(ex.fa)} cos ${Math.abs(ex.alphaA)}° = ${fmtNum(Math.round(ans.fax))} N &nbsp;&nbsp;and&nbsp;&nbsp; <i>F</i><sub><i>Ay</i></sub> = −${fmtNum(ex.fa)} sin ${Math.abs(ex.alphaA)}° = ${fmtNum(Math.round(ans.fay))} N</div>`;
+
+        document.getElementById("solutionSteps").innerHTML = `
+          <div>Define East as +<i>x</i> and North as +<i>y</i>.</div>
+          <div>${faSteps}</div>
+          <div>Resolving <i>F</i><sub><i>B</i></sub> (${ex.alphaB}° North of East):</div>
+          <div class="math-eq">
+            <i>F</i><sub><i>Bx</i></sub> = ${fmtNum(ex.fb)} cos ${ex.alphaB}° = ${fmtNum(Math.round(ans.fbx))} N &nbsp;&nbsp;and&nbsp;&nbsp;
+            <i>F</i><sub><i>By</i></sub> = ${fmtNum(ex.fb)} sin ${ex.alphaB}° = ${fmtNum(Math.round(ans.fby))} N
+          </div>
+          <div>Add up the <i>x</i>-components and <i>y</i>-components:</div>
+          <div class="math-eq">
+            <i>F</i><sub><i>x</i></sub> = ${fmtNum(Math.round(ans.fax))} + ${fmtNum(Math.round(ans.fbx))} = <strong>${fmtNum(Math.round(ans.fx))} N</strong><br />
+            <i>F</i><sub><i>y</i></sub> = ${fmtNum(Math.round(ans.fay))} + ${fmtNum(Math.round(ans.fby))} = <strong>${fmtNum(Math.round(ans.fy))} N</strong>
+          </div>
+          <div>Magnitude of the resultant force:</div>
+          <div class="math-eq">
+            <i>F</i> = &radic;(<i>F</i><sub><i>x</i></sub><sup>2</sup> + <i>F</i><sub><i>y</i></sub><sup>2</sup>)
+            = &radic;(${fmtNum(Math.round(ans.fx))}<sup>2</sup> + ${fmtNum(Math.round(ans.fy))}<sup>2</sup>)
+            = ${fmtNum(Math.round(ans.F))} &approx; <strong>${fmtNum(f3Sig)} N</strong>
+          </div>
+          <div>Direction of the resultant force (angle <i>θ</i> from ${ans.ns === "N" ? "North" : "South"} toward East):</div>
+          <div class="math-eq">
+            tan <i>θ</i> = ${fmtNum(Math.round(Math.abs(ans.fx)))} / ${fmtNum(Math.round(Math.abs(ans.fy)))}
+            &nbsp;&rArr;&nbsp; <i>θ</i> ≈ <strong>${tStr}°</strong>
+          </div>
+        `;
+
+        document.getElementById("solutionFinal").innerHTML = `
+          Therefore, the resultant force is <strong>${fmtNum(f3Sig)} N (${bearing})</strong>.
+        `;
+      }
+    }
+
+    // ---------- Self-Check Logic ----------
+    function setBadge(id, ok, msg) {
+      const b = document.getElementById(id);
+      b.className = `feedback-badge ${ok ? "ok" : "err"}`;
+      b.textContent = msg;
+    }
+
+    function clearBadges() {
+      document.querySelectorAll(".feedback-badge").forEach(b => {
+        b.className = "feedback-badge";
+        b.textContent = "";
+      });
+      const banner = document.getElementById("overallBanner");
+      banner.className = "overall-banner";
+      banner.textContent = "";
+    }
+
+    function checkAnswers() {
+      const ans = computeAnswers(currentEx);
+      const banner = document.getElementById("overallBanner");
+
+      if (currentEx.mode === "type1") {
+        const uMag = cleanInputNumber(document.getElementById("inMag1").value);
+        const uAng = cleanInputNumber(document.getElementById("inAng1").value);
+
+        const magTol = Math.max(0.5, 0.015 * ans.F);
+        const magOk = !isNaN(uMag) && Math.abs(uMag - ans.F) <= magTol;
+        const angOk = !isNaN(uAng) && Math.abs(uAng - ans.theta) <= 0.6;
+
+        if (isNaN(uMag)) setBadge("fbMag1", false, "Enter a value");
+        else if (magOk) setBadge("fbMag1", true, "✓ Correct");
+        else setBadge("fbMag1", false, "✗ Use F = √(Fx² + Fy²)");
+
+        if (isNaN(uAng)) setBadge("fbAng1", false, "Enter an angle");
+        else if (angOk) setBadge("fbAng1", true, "✓ Correct");
+        else if (Math.abs(uAng - (90 - ans.theta)) <= 1.0) {
+          setBadge("fbAng1", false, "✗ Inverted ratio! Use tan θ = Fy / Fx");
+        } else {
+          setBadge("fbAng1", false, "✗ Use tan θ = Fy / Fx");
+        }
+
+        if (magOk && angOk) {
+          banner.className = "overall-banner ok";
+          banner.textContent = "Great job! Both magnitude and direction are correct.";
+          if (!currentAlreadyScored) {
+            solvedCount++;
+            currentAlreadyScored = true;
+            document.getElementById("scorePill").textContent = `Solved: ${solvedCount}`;
+          }
+        } else {
+          banner.className = "overall-banner err";
+          banner.textContent = "Not quite yet — check the highlighted hints above.";
+        }
+      } else {
+        const rawFx = document.getElementById("inFx").value.trim();
+        const rawFy = document.getElementById("inFy").value.trim();
+        const uFx = cleanInputNumber(rawFx);
+        const uFy = cleanInputNumber(rawFy);
+        const uMag = cleanInputNumber(document.getElementById("inMag2").value);
+        const uAng = cleanInputNumber(document.getElementById("inAng2").value);
+        const uNs = document.getElementById("inNs").value;
+        const uEw = document.getElementById("inEw").value;
+
+        let stepError = false;
+
+        // Optional Fx check
+        if (rawFx !== "") {
+          const tolFx = Math.max(25, 0.015 * Math.abs(ans.fx));
+          if (!isNaN(uFx) && Math.abs(uFx - ans.fx) <= tolFx) {
+            setBadge("fbFx", true, "✓ Correct");
+          } else {
+            setBadge("fbFx", false, "✗ Check Fx = FAx + FBx (use cos)");
+            stepError = true;
+          }
+        } else {
+          document.getElementById("fbFx").className = "feedback-badge";
+        }
+
+        // Optional Fy check
+        if (rawFy !== "") {
+          const tolFy = Math.max(25, 0.015 * Math.abs(ans.fy));
+          if (!isNaN(uFy) && Math.abs(uFy - ans.fy) <= tolFy) {
+            setBadge("fbFy", true, "✓ Correct");
+          } else {
+            setBadge("fbFy", false, "✗ Check Fy = FAy + FBy (South is −)");
+            stepError = true;
+          }
+        } else {
+          document.getElementById("fbFy").className = "feedback-badge";
+        }
+
+        // Required Magnitude check (accepts exact or 3-sig-fig rounded)
+        const tolMag = Math.max(30, 0.015 * ans.F);
+        const magOk = !isNaN(uMag) && Math.abs(uMag - ans.F) <= tolMag;
+        if (isNaN(uMag)) setBadge("fbMag2", false, "Enter magnitude");
+        else if (magOk) setBadge("fbMag2", true, "✓ Correct");
+        else setBadge("fbMag2", false, "✗ Use F = √(Fx² + Fy²)");
+
+        // Required Compass Bearing check
+        const dirLettersOk = uNs === ans.ns && uEw === ans.ew;
+        const angOk = !isNaN(uAng) && Math.abs(uAng - ans.theta) <= 0.6;
+        const bearingOk = dirLettersOk && angOk;
+
+        if (isNaN(uAng)) {
+          setBadge("fbAng2", false, "Enter angle");
+        } else if (bearingOk) {
+          setBadge("fbAng2", true, "✓ Correct");
+        } else if (!dirLettersOk && angOk) {
+          setBadge("fbAng2", false, `✗ Check N/S or E/W (Fy is ${ans.fy >= 0 ? "North" : "South"})`);
+        } else if (Math.abs(uAng - (90 - ans.theta)) <= 1.0) {
+          setBadge("fbAng2", false, "✗ Measure from North/South line: tan θ = |Fx| / |Fy|");
+        } else {
+          setBadge("fbAng2", false, "✗ Use tan θ = |Fx| / |Fy|");
+        }
+
+        if (magOk && bearingOk && !stepError) {
+          banner.className = "overall-banner ok";
+          banner.textContent = "Spot on! Your resultant magnitude and compass bearing are correct.";
+          if (!currentAlreadyScored) {
+            solvedCount++;
+            currentAlreadyScored = true;
+            document.getElementById("scorePill").textContent = `Solved: ${solvedCount}`;
+          }
+        } else {
+          banner.className = "overall-banner err";
+          banner.textContent = "Some fields need another look — check the feedback badges above.";
+        }
+      }
+    }
+
+    // ---------- Event Wiring ----------
+    const tab1 = document.getElementById("tabType1");
+    const tab2 = document.getElementById("tabType2");
+
+    tab1.addEventListener("click", () => {
+      currentMode = "type1";
+      tab1.classList.add("active");
+      tab2.classList.remove("active");
+      render(getType1Preset());
+    });
+
+    tab2.addEventListener("click", () => {
+      currentMode = "type2";
+      tab2.classList.add("active");
+      tab1.classList.remove("active");
+      render(getType2MainPreset());
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      render(currentMode === "type1" ? generateRandomType1() : generateRandomType2());
+    });
+
+    document.getElementById("presetMainBtn").addEventListener("click", () => {
+      render(currentMode === "type1" ? getType1Preset() : getType2MainPreset());
+    });
+
+    document.getElementById("presetWhatIfBtn").addEventListener("click", () => {
+      render(getType2WhatIfPreset());
+    });
+
+    document.getElementById("toggleSolBtn").addEventListener("click", () => {
+      const solCard = document.getElementById("solutionCard");
+      const hidden = solCard.classList.toggle("hidden");
+      document.getElementById("toggleSolBtn").textContent = hidden ? "Show Solution" : "Hide Solution";
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", checkAnswers);
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.querySelectorAll("#inputGrid input").forEach(inp => (inp.value = ""));
+      clearBadges();
+    });
+
+    // Initial load: Example 7.7
+    render(getType1Preset());
+  </script>
+</body>
+</html>

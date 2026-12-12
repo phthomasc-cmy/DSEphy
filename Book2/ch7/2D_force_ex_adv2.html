@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Forces &amp; Motion Practice (Ref Q5–Q12)</title>
+<style>
+  :root {
+    --orange: #ea580c;
+    --orange-dark: #c2410c;
+    --orange-light: #fff7ed;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --purple: #7e22ce;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-500: #64748b;
+    --slate-700: #334155;
+    --slate-900: #0f172a;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--slate-100);
+    color: var(--slate-900);
+    line-height: 1.5;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: white;
+    padding: 14px 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; }
+
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .nav-pill {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: white;
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-pill.active {
+    background: white;
+    color: #1d4ed8;
+    border-color: white;
+  }
+
+  .container {
+    max-width: 1240px;
+    margin: 18px auto;
+    padding: 0 16px 40px;
+  }
+
+  /* Student & Status Bar */
+  .student-bar {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .student-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .field-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--slate-700);
+  }
+  .field-inline input, .field-inline select {
+    padding: 6px 10px;
+    border: 1px solid var(--slate-300);
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    background: white;
+  }
+
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.83rem;
+  }
+  .sync-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.77rem;
+    border: 1px solid transparent;
+  }
+  .sync-ok { background: var(--green-bg); color: var(--green); border-color: #86efac; }
+  .sync-pending { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; cursor: pointer; }
+  .sync-local { background: var(--slate-100); color: var(--slate-600); border-color: var(--slate-300); }
+
+  /* Controls */
+  .gen-controls {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-left: 5px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .gen-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+  .btn {
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.14s;
+  }
+  .btn-primary { background: var(--orange); color: white; border-color: var(--orange-dark); }
+  .btn-primary:hover { background: var(--orange-dark); }
+  .btn-blue { background: var(--blue); color: white; border-color: #1d4ed8; }
+  .btn-blue:hover { background: #1d4ed8; }
+  .btn-green { background: var(--green); color: white; border-color: #14532d; }
+  .btn-green:hover { background: #166534; }
+  .btn-outline { background: white; color: var(--slate-700); border-color: var(--slate-300); }
+  .btn-outline:hover { background: var(--slate-50); }
+  .btn-danger { background: white; color: var(--red); border-color: #fecaca; }
+  .btn-danger:hover { background: var(--red-bg); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Exercise Grid */
+  .exercise-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .badge-ref { background: var(--orange-light); color: var(--orange-dark); border: 1px solid #fed7aa; }
+  .badge-var { background: var(--blue-light); color: var(--blue); border: 1px solid #bfdbfe; }
+  .badge-id { background: var(--slate-100); color: var(--slate-700); font-family: monospace; }
+  .timer-pill {
+    background: var(--slate-100);
+    color: var(--slate-700);
+    border: 1px solid var(--slate-300);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .q-prompt {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.96rem;
+    margin-bottom: 14px;
+  }
+
+  .svg-box {
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  svg#qSvg { width: 100%; height: 310px; display: block; }
+  .diagram-caption {
+    padding: 7px 12px;
+    background: var(--slate-50);
+    border-top: 1px solid var(--slate-200);
+    font-size: 0.78rem;
+    color: var(--slate-500);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Answer Inputs & MCQ */
+  .answer-row {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .answer-row label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--slate-700);
+    margin-bottom: 6px;
+  }
+  .input-group { display: flex; align-items: center; gap: 8px; }
+  .input-group input {
+    flex: 1;
+    max-width: 185px;
+    padding: 8px 10px;
+    border: 1px solid var(--slate-300);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .unit-lbl { font-weight: 700; color: var(--slate-700); font-size: 0.9rem; }
+  .part-status { font-size: 0.83rem; font-weight: 700; margin-left: auto; }
+  .status-ok { color: var(--green); }
+  .status-err { color: var(--red); }
+
+  .mcq-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .mcq-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--slate-200);
+    border-radius: 10px;
+    background: var(--slate-50);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.12s;
+  }
+  .mcq-card:hover { border-color: #93c5fd; background: var(--blue-light); }
+  .mcq-card input { margin-top: 3px; accent-color: var(--blue); }
+  .mcq-card.correct-pick { border-color: #22c55e; background: var(--green-bg); }
+  .mcq-card.wrong-pick { border-color: #ef4444; background: var(--red-bg); }
+
+  .hint-box {
+    background: var(--amber-bg);
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .result-banner {
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    display: none;
+  }
+  .result-banner.pass { background: var(--green-bg); border: 1px solid #86efac; color: var(--green); }
+  .result-banner.partial { background: var(--amber-bg); border: 1px solid #fde68a; color: var(--amber); }
+  .result-banner.fail { background: var(--red-bg); border: 1px solid #fecaca; color: var(--red); }
+
+  .worked-sol {
+    margin-top: 12px;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .worked-sol h4 { margin: 0 0 8px; color: var(--blue); font-size: 0.84rem; text-transform: uppercase; }
+  .math-step { font-family: "Cambria Math", "Times New Roman", serif; font-size: 0.98rem; margin: 4px 0; }
+
+  /* Dashboard */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi-card { background: white; border: 1px solid var(--slate-200); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; }
+  .kpi-val { font-size: 1.6rem; font-weight: 800; color: var(--slate-900); margin-top: 4px; }
+  .kpi-sub { font-size: 0.78rem; color: var(--slate-500); margin-top: 2px; }
+
+  .mastery-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .mastery-item { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 10px; padding: 10px 12px; }
+  .mastery-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+  .bar-track { height: 8px; background: var(--slate-200); border-radius: 999px; overflow: hidden; margin-bottom: 4px; }
+  .bar-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.3s ease; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--slate-200); vertical-align: top; }
+  th { background: var(--slate-50); font-weight: 700; color: var(--slate-700); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .pill-sm { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+  .pill-pass { background: var(--green-bg); color: var(--green); }
+  .pill-part { background: var(--amber-bg); color: var(--amber); }
+  .pill-fail { background: var(--red-bg); color: var(--red); }
+
+  @media (max-width: 900px) {
+    .exercise-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>2D Forces &amp; Motion Practice (Questions 5 – 12)</h1>
+      <p>18 Dynamic Variants • Asymmetrical Tensions, Ramps, Curved Tracks &amp; Accelerating Frames (g = 9.81 m s⁻²)</p>
+    </div>
+    <div class="nav-pills">
+      <button class="nav-pill active" id="navExercise" onclick="switchView('exercise')">Exercise Arena</button>
+      <button class="nav-pill" id="navDashboard" onclick="switchView('dashboard')">My Progress (<span id="logCountBadge">0</span>)</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Student Profile & Sync Bar -->
+  <div class="student-bar">
+    <div class="student-inputs">
+      <div class="field-inline">
+        <label for="studentName">Student Name:</label>
+        <input type="text" id="studentName" placeholder="Enter your name" onchange="saveProfile()">
+      </div>
+      <div class="field-inline">
+        <label for="studentId">Class / No.:</label>
+        <input type="text" id="studentId" placeholder="e.g. 4A-12" style="width:110px;" onchange="saveProfile()">
+      </div>
+    </div>
+    <div class="status-strip">
+      <span>Attempts: <strong id="miniAttempts">0</strong></span>
+      <span>Accuracy: <strong id="miniAcc">—</strong></span>
+      <span>Streak: <strong id="miniStreak">0</strong></span>
+      <span class="sync-pill sync-local" id="syncStatusPill" onclick="onSyncPillClick()">Saved Locally</span>
+    </div>
+  </div>
+
+  <!-- VIEW 1: EXERCISE ARENA -->
+  <div id="exerciseView">
+    <div class="gen-controls">
+      <div class="gen-left">
+        <div class="field-inline">
+          <label for="topicFilter">Reference:</label>
+          <select id="topicFilter">
+            <option value="ALL">All Questions (Q5 – Q12 Mixed)</option>
+            <option value="Q5">Q5 — Bee in 3 Forces (Motion Analysis)</option>
+            <option value="Q6">Q6 — Accelerating Suitcase &amp; Friction</option>
+            <option value="Q7">Q7 — Symmetrical Painting Tension</option>
+            <option value="Q8">Q8 — Pulling Heavy Block Up Rough Ramp</option>
+            <option value="Q9">Q9 — Asymmetrical Strings (2 Angles)</option>
+            <option value="Q10">Q10 — Curved Track Acceleration</option>
+            <option value="Q11">Q11 — Bathroom Scale on a Slope</option>
+            <option value="Q12">Q12 — Pendulum / Doll in Accelerating Car</option>
+          </select>
+        </div>
+        <div class="field-inline">
+          <label for="styleFilter">Type:</label>
+          <select id="styleFilter">
+            <option value="ALL">All Types (Calculation + Conceptual)</option>
+            <option value="num">Numerical Calculation</option>
+            <option value="mcq">Conceptual / Multi-Choice</option>
+          </select>
+        </div>
+        <div class="field-inline">
+          <label for="modeSelect">Mode:</label>
+          <select id="modeSelect" onchange="onModeChange()">
+            <option value="Guided">Guided (Hints)</option>
+            <option value="Test">Test (No Hints)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateQuestion()">Generate New Question</button>
+    </div>
+
+    <div class="exercise-grid">
+      <div class="card">
+        <div class="q-meta">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="badge badge-ref" id="qRefBadge"></span>
+            <span class="badge badge-var" id="qVarBadge"></span>
+            <span class="badge badge-id" id="qIdBadge"></span>
+          </div>
+          <span class="timer-pill" id="timerDisplay">00:00</span>
+        </div>
+
+        <div class="q-prompt" id="qPrompt"></div>
+
+        <div class="svg-box">
+          <svg id="qSvg" viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="diagram-caption">
+            <span id="diagramStatus">Setup diagram (submit answer to reveal FBD analysis)</span>
+            <span>g = 9.81 m s⁻²</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:1.02rem;">Your Solution</h3>
+        <div id="answerInputs"></div>
+        <div class="hint-box" id="hintBox"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button class="btn btn-outline" id="hintBtn" onclick="showHint()">Show Strategy Hint</button>
+          <button class="btn btn-blue" id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
+          <button class="btn btn-primary" id="nextBtn" style="display:none;" onclick="generateQuestion()">Next Question →</button>
+        </div>
+
+        <div class="result-banner" id="resultBanner"></div>
+        <div class="worked-sol" id="workedSol"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: PRACTICE DATA & ANALYTICS -->
+  <div id="dashboardView" style="display:none;">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Attempts</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiPoints">0 / 0 marks</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Overall Accuracy</div>
+        <div class="kpi-val" id="kpiAcc">0%</div>
+        <div class="kpi-sub">Across all variants</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Average Time</div>
+        <div class="kpi-val" id="kpiTime">0s</div>
+        <div class="kpi-sub">Per question</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Submission Status</div>
+        <div class="kpi-val" id="kpiSynced">0 / 0</div>
+        <div class="kpi-sub" id="kpiSyncSub">Recorded attempts</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1rem;">Topic Mastery Breakdown (Q5 – Q12)</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-green" id="retrySyncBtn" style="display:none;" onclick="syncAllUnsynced()">Retry Pending Sync</button>
+          <button class="btn btn-blue" onclick="exportCSV()">Export CSV</button>
+          <button class="btn btn-danger" onclick="clearAllRecords()">Clear Local History</button>
+        </div>
+      </div>
+      <div class="mastery-list" id="masteryList"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1rem;">Practice Attempt Log</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="logFilterRef" onchange="renderDashboard()" style="padding:6px 10px; border:1px solid var(--slate-300); border-radius:6px; font-size:0.84rem;">
+            <option value="ALL">All Questions</option>
+            <option value="Q5">Q5</option><option value="Q6">Q6</option>
+            <option value="Q7">Q7</option><option value="Q8">Q8</option>
+            <option value="Q9">Q9</option><option value="Q10">Q10</option>
+            <option value="Q11">Q11</option><option value="Q12">Q12</option>
+          </select>
+          <select id="logFilterStatus" onchange="renderDashboard()" style="padding:6px 10px; border:1px solid var(--slate-300); border-radius:6px; font-size:0.84rem;">
+            <option value="ALL">All Results</option>
+            <option value="PASS">Full Pass</option>
+            <option value="REVIEW">Partial / Incorrect</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Student</th>
+              <th>Variant</th>
+              <th>Parameters</th>
+              <th>Student Ans</th>
+              <th>Correct Ans</th>
+              <th>Time</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// PRESET GOOGLE SHEET ENDPOINT (Paste your Apps Script /exec URL below)
+// =========================================================================
+const PRESET_GOOGLE_SHEET_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+
+const g = 9.81;
+const toRad = d => d * Math.PI / 180;
+const toDeg = r => r * 180 / Math.PI;
+const randPick = arr => arr[Math.floor(Math.random() * arr.length)];
+const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+const STORAGE_RECORDS = 'physics_2d_set2_records_v1';
+const STORAGE_PROFILE = 'physics_2d_set2_profile_v1';
+
+let records = [];
+let currentQ = null;
+let timerInterval = null;
+let elapsedSec = 0;
+
+function isSheetPreset() {
+  return typeof PRESET_GOOGLE_SHEET_URL === 'string' &&
+         PRESET_GOOGLE_SHEET_URL.startsWith('https://') &&
+         !PRESET_GOOGLE_SHEET_URL.includes('YOUR_DEPLOYMENT_ID');
+}
+
+/* ================= 18 QUESTION VARIANTS (REF Q5 - Q12) ================= */
+const VARIANTS = [
+  // ---- Q5: Bee in 3 Forces (2 variants) ----
+  {
+    ref: 'Q5', code: 'Q5A', style: 'mcq', label: 'Three Forces Not Drawn to Scale',
+    gen: () => {
+      const ang = randPick([18, 20, 25, 30]);
+      const obj = randPick(['honey bee', 'hovering bird', 'mini drone']);
+      return {
+        type: 'mcq', drawKind: 'Q5',
+        params: { ang }, paramSummary: `3 forces (θ=${ang}°, not to scale)`,
+        prompt: `A ${obj} experiences three forces as shown (thrust at ${ang}° to the vertical, horizontal air resistance to the right, and weight downward). The forces are <strong>not drawn to scale</strong>. Which of the following could be the motion of the ${obj}?`,
+        hint: `Because the arrows are NOT drawn to scale, the net force could be zero (balanced) OR non-zero (unbalanced). Also remember a stationary object in wind can experience air resistance!`,
+        options: [
+          'At rest',
+          'Moving at a constant speed',
+          'Accelerating',
+          'All of the above'
+        ],
+        correctIdx: 3,
+        steps: [
+          `Because the forces are not drawn to scale:`,
+          `• If horizontal & vertical components balance (F_net = 0), it could be moving at constant speed (to the left) or at rest (e.g. hovering against a breeze).`,
+          `• If the components do not balance (F_net ≠ 0), it will be accelerating.`,
+          `Therefore, all of the above are possible (D).`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q5', code: 'Q5B', style: 'mcq', label: 'Constant Velocity Direction with Air Resistance',
+    gen: () => {
+      const ang = randPick([20, 24, 28]);
+      return {
+        type: 'mcq', drawKind: 'Q5',
+        params: { ang }, paramSummary: `const velocity, air resistance right`,
+        prompt: `The bee in the diagram (thrust up-left at ${ang}° to vertical, air resistance horizontally to the <strong>right</strong>, weight downward) is flying at a <strong>constant velocity</strong> in still air. In which direction is it moving, and what is the air resistance equal to?`,
+        hint: `Air resistance always opposes velocity! If air resistance points to the right, which way is the bee moving? And at constant velocity, horizontal forces balance.`,
+        options: [
+          `Moving to the left; air resistance = T sin ${ang}°.`,
+          `Moving to the right; air resistance = T sin ${ang}°.`,
+          `Moving to the left; air resistance = T cos ${ang}°.`,
+          `Moving upwards; air resistance = weight.`
+        ],
+        correctIdx: 0,
+        steps: [
+          `Air resistance opposes the direction of motion: since it points right, the bee moves to the left.`,
+          `Constant velocity means zero net force: horizontal balance gives air resistance = T sin ${ang}°.`
+        ]
+      };
+    }
+  },
+
+  // ---- Q6: Accelerating Suitcase (3 variants) ----
+  {
+    ref: 'Q6', code: 'Q6A', style: 'num', label: 'Find Friction During Horizontal Acceleration',
+    gen: () => {
+      const obj = randPick(['suitcase', 'heavy toolbox', 'cargo crate']);
+      const m = randInt(12, 30);
+      const theta = randPick([30, 35, 40, 45, 50]);
+      const maxF = Math.floor((0.72 * m * g) / Math.sin(toRad(theta)));
+      const F = randInt(Math.min(70, maxF - 20), Math.min(140, maxF));
+      const maxA = (0.7 * F * Math.cos(toRad(theta))) / m;
+      const a = +(Math.max(0.5, Math.min(2.5, Math.floor(maxA * 2) / 2))).toFixed(1);
+      const f = F * Math.cos(toRad(theta)) - m * a;
+      return {
+        type: 'num', drawKind: 'Q6',
+        params: { m, F, theta, a }, paramSummary: `m=${m}kg, F=${F}N, θ=${theta}°, a=${a} m s⁻²`,
+        prompt: `A man pulls a <strong>${m} kg</strong> ${obj} with a force of <strong>${F} N</strong> at <strong>${theta}°</strong> to the horizontal. The ${obj} accelerates horizontally at <strong>${a} m s⁻²</strong>. Find the friction <em>f</em> acting on the ${obj}.`,
+        hint: `Apply Newton's 2nd Law horizontally: F cos ${theta}° − f = ma.`,
+        parts: [
+          { key: 'f', label: 'Friction f', unit: 'N', ans: f }
+        ],
+        steps: [
+          `Horizontal F_net = ma: F cos ${theta}° − f = ma`,
+          `(${F}) cos ${theta}° − f = (${m})(${a})`,
+          `f = ${(F*Math.cos(toRad(theta))).toFixed(2)} − ${(m*a).toFixed(2)} ≈ ${f.toPrecision(3)} N`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q6', code: 'Q6B', style: 'num', label: 'Find Acceleration a & Normal Reaction R',
+    gen: () => {
+      const m = randInt(15, 28);
+      const theta = randPick([30, 35, 40, 45]);
+      const maxF = Math.floor((0.72 * m * g) / Math.sin(toRad(theta)));
+      const F = randInt(80, Math.min(150, maxF));
+      const Fx = F * Math.cos(toRad(theta));
+      const f = randInt(Math.floor(Fx * 0.25), Math.floor(Fx * 0.65));
+      const a = (Fx - f) / m;
+      const R = m * g - F * Math.sin(toRad(theta));
+      return {
+        type: 'num', drawKind: 'Q6',
+        params: { m, F, theta, f }, paramSummary: `m=${m}kg, F=${F}N, θ=${theta}°, f=${f}N`,
+        prompt: `A <strong>${m} kg</strong> suitcase is pulled across flat ground by a <strong>${F} N</strong> force at <strong>${theta}°</strong> above the horizontal against a friction of <strong>${f} N</strong>. Find its horizontal acceleration <em>a</em> and the normal reaction <em>R</em>.`,
+        hint: `Horizontal: F cos ${theta}° − f = ma. Vertical (balanced): R + F sin ${theta}° = mg.`,
+        parts: [
+          { key: 'a', label: 'Acceleration a', unit: 'm s⁻²', ans: a },
+          { key: 'R', label: 'Normal reaction R', unit: 'N', ans: R }
+        ],
+        steps: [
+          `Horizontal: (${F}) cos ${theta}° − ${f} = (${m}) a ⇒ a = ${(Fx-f).toFixed(2)} / ${m} ≈ ${a.toPrecision(3)} m s⁻²`,
+          `Vertical: R = mg − F sin ${theta}° = ${(m*g).toFixed(2)} − ${(F*Math.sin(toRad(theta))).toFixed(2)} ≈ ${R.toPrecision(3)} N`
+        ]
+      };
+    }
+  },
+
+  // ---- Q7: Symmetrical Painting Tension (3 variants) ----
+  {
+    ref: 'Q7', code: 'Q7A', style: 'num', label: 'Find Angle θ from Tension T',
+    gen: () => {
+      const obj = randPick(['painting', 'framed mirror', 'notice board']);
+      const m = +(randInt(8, 30) * 0.1).toFixed(1);
+      const minT = Math.ceil(m * g * 0.65);
+      const T = randInt(minT, minT + 14);
+      const sinTheta = (m * g) / (2 * T);
+      const theta = toDeg(Math.asin(sinTheta));
+      return {
+        type: 'num', drawKind: 'Q7',
+        params: { m, T, theta }, paramSummary: `m=${m}kg, T=${T}N`,
+        prompt: `A <strong>${obj}</strong> of mass <strong>${m} kg</strong> is hung on a wall by a string. Both ends make the same angle <em>θ</em> with the <strong>horizontal</strong>. Find <em>θ</em> if the tension <em>T</em> in each side of the string is <strong>${T} N</strong>.`,
+        hint: `Since θ is measured from the horizontal, the upward vertical component from each side is T sin θ. So 2 T sin θ = mg.`,
+        parts: [
+          { key: 'theta', label: 'Angle θ to horizontal', unit: '°', ans: theta }
+        ],
+        steps: [
+          `Vertical balance: 2 T sin θ = mg`,
+          `2 (${T}) sin θ = (${m})(${g}) = ${(m*g).toFixed(3)} N`,
+          `sin θ = ${sinTheta.toFixed(4)} ⇒ θ ≈ ${theta.toPrecision(3)}°`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q7', code: 'Q7B', style: 'num', label: 'Find Tension T Given Angle to Horizontal',
+    gen: () => {
+      const m = +(randInt(10, 40) * 0.1).toFixed(1);
+      const theta = randInt(22, 55);
+      const T = (m * g) / (2 * Math.sin(toRad(theta)));
+      return {
+        type: 'num', drawKind: 'Q7',
+        params: { m, theta, T }, paramSummary: `m=${m}kg, θ=${theta}° (horiz)`,
+        prompt: `A <strong>${m} kg</strong> framed painting is hung symmetrically on a wall by a string making an angle of <strong>${theta}°</strong> with the <strong>horizontal</strong> on both sides. Find the tension <em>T</em> in the string.`,
+        hint: `Vertical equilibrium: T sin ${theta}° + T sin ${theta}° = mg.`,
+        parts: [
+          { key: 'T', label: 'Tension T', unit: 'N', ans: T }
+        ],
+        steps: [
+          `Vertical balance: 2 T sin ${theta}° = mg = (${m})(${g}) = ${(m*g).toFixed(3)} N`,
+          `T = ${(m*g).toFixed(3)} / (2 sin ${theta}°) ≈ ${T.toPrecision(3)} N`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q7', code: 'Q7C', style: 'num', label: 'Maximum Safe Mass for Breaking Tension',
+    gen: () => {
+      const Tmax = randInt(12, 40);
+      const theta = randInt(25, 50);
+      const mMax = (2 * Tmax * Math.sin(toRad(theta))) / g;
+      return {
+        type: 'num', drawKind: 'Q7',
+        params: { m: +mMax.toFixed(2), theta, T: Tmax }, paramSummary: `T_max=${Tmax}N, θ=${theta}°`,
+        prompt: `A picture frame string has a breaking tension of <strong>${Tmax} N</strong> and makes an angle of <strong>${theta}°</strong> with the <strong>horizontal</strong> at both ends. What is the maximum mass <em>m</em> of the painting it can safely support?`,
+        hint: `At maximum tension T_max, vertical balance gives mg = 2 T_max sin ${theta}°.`,
+        parts: [
+          { key: 'm', label: 'Maximum mass m', unit: 'kg', ans: mMax }
+        ],
+        steps: [
+          `2 T_max sin ${theta}° = m_max g`,
+          `m_max = 2 (${Tmax}) sin ${theta}° / ${g} ≈ ${mMax.toPrecision(3)} kg`
+        ]
+      };
+    }
+  },
+
+  // ---- Q8: Workers Pulling Block Up Rough Ramp (2 variants) ----
+  {
+    ref: 'Q8', code: 'Q8A', style: 'num', label: 'Normal Reaction & Force to Accelerate Up Ramp',
+    gen: () => {
+      const m = randInt(15, 40) * 100; // 1500..4000 kg
+      const theta = randInt(5, 14);
+      const W = m * g, Wx = W * Math.sin(toRad(theta));
+      const f = randInt(Math.round(Wx * 1.5), Math.round(Wx * 4.5));
+      const Fconst = Math.round((Wx + f) / 100) * 100;
+      const trueFric = Fconst - Wx;
+      const a = +(randPick([0.15, 0.2, 0.25, 0.3, 0.4])).toFixed(2);
+      const R = W * Math.cos(toRad(theta));
+      const Facc = Fconst + m * a;
+      return {
+        type: 'num', drawKind: 'Q8',
+        params: { m, theta, Fconst, a }, paramSummary: `m=${m}kg, θ=${theta}°, F_const=${Fconst}N, a=${a} m s⁻²`,
+        prompt: `Workers pull a <strong>${m} kg</strong> block up a rough ramp inclined at <strong>${theta}°</strong>. A minimum force of <strong>${Fconst} N</strong> (parallel to the ramp) pulls it up at a <strong>constant speed</strong>. Find: (a) the normal reaction <em>R</em>, and (b) the pulling force required to accelerate it at <strong>${a} m s⁻²</strong> up the ramp.`,
+        hint: `(a) R = mg cos ${theta}°. (b) At constant speed, F_const = mg sin ${theta}° + f. To accelerate at a, you need an extra ma: F_acc = F_const + ma!`,
+        parts: [
+          { key: 'R', label: '(a) Normal reaction R', unit: 'N', ans: R },
+          { key: 'Facc', label: '(b) Pulling force F_acc', unit: 'N', ans: Facc }
+        ],
+        steps: [
+          `(a) Perp. to ramp: R = mg cos ${theta}° = (${m})(${g}) cos ${theta}° ≈ ${R.toPrecision(3)} N`,
+          `(b) Constant speed ⇒ mg sin ${theta}° + f = ${Fconst} N (so friction f ≈ ${trueFric.toFixed(0)} N)`,
+          `Accelerating up ramp: F_acc − (mg sin ${theta}° + f) = ma ⇒ F_acc = ${Fconst} + (${m})(${a}) = ${Facc.toPrecision(3)} N`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q8', code: 'Q8B', style: 'num', label: 'Find Friction f & Resulting Acceleration a',
+    gen: () => {
+      const m = randInt(10, 30) * 100;
+      const theta = randInt(6, 15);
+      const W = m * g, Wx = W * Math.sin(toRad(theta));
+      const Fconst = Math.round((Wx + randInt(4000, 12000)) / 100) * 100;
+      const f = Fconst - Wx;
+      const extra = randInt(4, 15) * 100;
+      const Fnew = Fconst + extra;
+      const a = extra / m;
+      return {
+        type: 'num', drawKind: 'Q8',
+        params: { m, theta, Fconst, Fnew }, paramSummary: `m=${m}kg, θ=${theta}°, F_const=${Fconst}N, F_new=${Fnew}N`,
+        prompt: `A <strong>${m} kg</strong> block requires a force of <strong>${Fconst} N</strong> parallel to a <strong>${theta}°</strong> rough ramp to move up at a <strong>constant speed</strong>. (a) Find the friction <em>f</em> acting on the block. (b) If the pulling force is increased to <strong>${Fnew} N</strong>, find its acceleration <em>a</em> up the ramp.`,
+        hint: `At constant speed up the ramp: F_const = mg sin ${theta}° + f. When increased to F_new, net force up the ramp is F_new − F_const = ma.`,
+        parts: [
+          { key: 'f', label: '(a) Friction f', unit: 'N', ans: f },
+          { key: 'a', label: '(b) Acceleration a', unit: 'm s⁻²', ans: a }
+        ],
+        steps: [
+          `(a) Constant speed: f = F_const − mg sin ${theta}° = ${Fconst} − ${Wx.toFixed(1)} ≈ ${f.toPrecision(3)} N`,
+          `(b) Net force = F_new − mg sin ${theta}° − f = ${Fnew} − ${Fconst} = ${extra} N`,
+          `a = ${extra} / ${m} ≈ ${a.toPrecision(3)} m s⁻²`
+        ]
+      };
+    }
+  },
+
+  // ---- Q9: Asymmetrical Strings A & B (2 variants) ----
+  {
+    ref: 'Q9', code: 'Q9A', style: 'num', label: 'Find Tensions T_A & T_B (Two Different Angles)',
+    gen: () => {
+      const obj = randPick(['T-shirt', 'hanging plant', 'stage spotlight']);
+      const m = +(randInt(8, 35) * 0.1).toFixed(1);
+      const pairs = [[45, 30], [50, 35], [55, 25], [60, 30], [40, 25], [53, 37]];
+      const [alpha, beta] = randPick(pairs);
+      const W = m * g;
+      const denom = Math.sin(toRad(alpha)) + Math.cos(toRad(alpha)) * Math.tan(toRad(beta));
+      const TA = W / denom;
+      const TB = TA * (Math.cos(toRad(alpha)) / Math.cos(toRad(beta)));
+      return {
+        type: 'num', drawKind: 'Q9',
+        params: { m, alpha, beta }, paramSummary: `m=${m}kg, A:${alpha}°, B:${beta}° (horiz)`,
+        prompt: `A <strong>${obj}</strong> of mass <strong>${m} kg</strong> is hung at rest by strings <em>A</em> and <em>B</em> attached to a ceiling. String <em>A</em> makes <strong>${alpha}°</strong> to the horizontal while string <em>B</em> makes <strong>${beta}°</strong> to the horizontal. Find the tensions <em>T<sub>A</sub></em> and <em>T<sub>B</sub></em>.`,
+        hint: `Horizontal: T_A cos ${alpha}° = T_B cos ${beta}°. Vertical: T_A sin ${alpha}° + T_B sin ${beta}° = mg. Express T_B in terms of T_A and substitute!`,
+        parts: [
+          { key: 'TA', label: 'Tension in string A (T_A)', unit: 'N', ans: TA },
+          { key: 'TB', label: 'Tension in string B (T_B)', unit: 'N', ans: TB }
+        ],
+        steps: [
+          `Horizontal balance: T_A cos ${alpha}° = T_B cos ${beta}° ⇒ T_B = T_A (cos ${alpha}° / cos ${beta}°)`,
+          `Vertical balance: T_A sin ${alpha}° + T_B sin ${beta}° = mg = ${W.toFixed(3)} N`,
+          `Substituting T_B: T_A (sin ${alpha}° + cos ${alpha}° tan ${beta}°) = ${W.toFixed(3)} ⇒ T_A ≈ ${TA.toPrecision(3)} N`,
+          `T_B = ${TA.toFixed(3)} (cos ${alpha}° / cos ${beta}°) ≈ ${TB.toPrecision(3)} N`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q9', code: 'Q9B', style: 'mcq', label: 'Conceptual: Steeper String & Weight Change',
+    gen: () => {
+      const alpha = randPick([50, 55, 60]);
+      const beta = randPick([25, 30, 35]);
+      return {
+        type: 'mcq', drawKind: 'Q9',
+        params: { m: 1.5, alpha, beta }, paramSummary: `A:${alpha}°, B:${beta}° (weight decreases)`,
+        prompt: `A T-shirt hangs in equilibrium from strings <em>A</em> (${alpha}° to horizontal) and <em>B</em> (${beta}° to horizontal). Which string carries the <strong>larger</strong> tension, and how do both tensions change if the weight of the T-shirt <strong>decreases</strong>?`,
+        hint: `Horizontal balance says T_A cos ${alpha}° = T_B cos ${beta}°. Since ${alpha}° > ${beta}°, cos ${alpha}° < cos ${beta}°!`,
+        options: [
+          'String A has the larger tension; both T_A and T_B decrease when weight decreases.',
+          'String B has the larger tension; both T_A and T_B decrease when weight decreases.',
+          'String A has the larger tension; T_A decreases while T_B increases.',
+          'Both strings have equal tension; both decrease when weight decreases.'
+        ],
+        correctIdx: 0,
+        steps: [
+          `From T_A cos ${alpha}° = T_B cos ${beta}°, since cos ${alpha}° < cos ${beta}°, we must have T_A > T_B (steeper string bears more weight!).`,
+          `Since both T_A and T_B are directly proportional to mg, decreasing the weight decreases both tensions.`
+        ]
+      };
+    }
+  },
+
+  // ---- Q10: Curved Track Acceleration (2 variants) ----
+  {
+    ref: 'Q10', code: 'Q10A', style: 'mcq', label: 'Concave-Up Track (Flattening Slope)',
+    gen: () => ({
+      type: 'mcq', drawKind: 'Q10_flat',
+      params: { mode: 'flatten' }, paramSummary: `Smooth curved track (getting flatter)`,
+      prompt: `A block is released from rest and slides down a smooth (frictionless) curved track that starts steep and gradually becomes horizontal as shown. How do its <strong>acceleration along the track</strong> and its <strong>speed</strong> change as it slides down?`,
+      hint: `At any instant where the track makes angle θ to the horizontal, the acceleration along the track is a = g sin θ.`,
+      options: [
+        'Acceleration along the track decreases (to zero at the bottom), while speed increases.',
+        'Both acceleration along the track and speed decrease.',
+        'Acceleration along the track stays constant at g, while speed increases.',
+        'Acceleration along the track increases, while speed decreases.'
+      ],
+      correctIdx: 0,
+      steps: [
+        `Neglecting friction, the component of acceleration along the track is a = g sin θ.`,
+        `As the block slides down, the slope angle θ decreases toward 0°, so sin θ and acceleration a decrease (reaching 0 on the flat section).`,
+        `Because acceleration is still in the direction of motion, the block continues to speed up!`
+      ]
+    })
+  },
+  {
+    ref: 'Q10', code: 'Q10B', style: 'num', label: 'Tangential Acceleration at Angle θ on Smooth Track',
+    gen: () => {
+      const theta = randInt(18, 58);
+      const a = g * Math.sin(toRad(theta));
+      return {
+        type: 'num', drawKind: 'Q10_flat',
+        params: { theta }, paramSummary: `Smooth curved track, instant θ=${theta}°`,
+        prompt: `A 2.0 kg block slides down a frictionless curved track. At a particular instant, the tangent to the track makes an angle of <strong>${theta}°</strong> with the horizontal. Find the magnitude of the block's acceleration component <strong>along the direction of motion</strong> at that instant.`,
+        hint: `Only weight has a component along the track (normal reaction is perpendicular to the track): mg sin ${theta}° = ma.`,
+        parts: [
+          { key: 'a', label: 'Acceleration along track', unit: 'm s⁻²', ans: a }
+        ],
+        steps: [
+          `Normal reaction is perpendicular to the track, so along the motion: mg sin ${theta}° = ma`,
+          `a = g sin ${theta}° = (${g}) sin ${theta}° ≈ ${a.toPrecision(3)} m s⁻²`
+        ]
+      };
+    }
+  },
+
+  // ---- Q11: Bathroom Scale on a Slope (2 variants) ----
+  {
+    ref: 'Q11', code: 'Q11A', style: 'num', label: 'Estimate Slope Angle θ from Scale Readings',
+    gen: () => {
+      const m0 = randInt(48, 76);
+      const trueTheta = randInt(16, 42);
+      const mSlope = +(m0 * Math.cos(toRad(trueTheta))).toFixed(1);
+      const theta = toDeg(Math.acos(mSlope / m0));
+      return {
+        type: 'num', drawKind: 'Q11',
+        params: { m0, mSlope, theta }, paramSummary: `flat=${m0}kg, slope=${mSlope}kg`,
+        prompt: `A student stands on a bathroom scale on level ground and reads <strong>${m0}.0 kg</strong>. When the scale is placed flat on an inclined ramp and the student stands still on it, the reading drops to <strong>${mSlope} kg</strong>. Estimate the inclination angle <em>θ</em> of the ramp.`,
+        hint: `A bathroom scale measures the normal reaction R! On flat ground, reading ∝ mg. On the slope, reading ∝ R = mg cos θ. So cos θ = (slope reading) / (flat reading).`,
+        parts: [
+          { key: 'theta', label: 'Slope angle θ', unit: '°', ans: theta }
+        ],
+        steps: [
+          `On flat ground: R_0 = mg (gives reading ${m0}.0 kg).`,
+          `On the slope (at rest perp. to ramp): R = mg cos θ (gives reading ${mSlope} kg).`,
+          `cos θ = ${mSlope} / ${m0}.0 = ${(mSlope/m0).toFixed(4)} ⇒ θ ≈ ${theta.toPrecision(3)}°`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q11', code: 'Q11B', style: 'mcq', label: 'Conceptual: How a Bathroom Scale Measures θ',
+    gen: () => ({
+      type: 'mcq', drawKind: 'Q11',
+      params: { m0: 60, mSlope: 52, theta: 30 }, paramSummary: `Scale method on slope`,
+      prompt: `How can a student estimate the inclination angle <em>θ</em> of a ramp using only a bathroom scale?`,
+      hint: `Think about which force a bathroom scale actually measures: weight mg or normal reaction R?`,
+      options: [
+        'Measure readings on flat ground (W₁) and while standing still on the slope (W₂); then cos θ = W₂ / W₁.',
+        'Measure readings on flat ground (W₁) and on the slope (W₂); then sin θ = W₂ / W₁.',
+        'Measure readings on flat ground (W₁) and on the slope (W₂); then tan θ = W₂ / W₁.',
+        'It is impossible because a bathroom scale always reads the same mass everywhere.'
+      ],
+      correctIdx: 0,
+      steps: [
+        `A bathroom scale measures the normal reaction R perpendicular to its surface.`,
+        `On flat ground, R₁ = mg. On a slope of angle θ, R₂ = mg cos θ.`,
+        `Dividing gives R₂ / R₁ = cos θ, so θ = cos⁻¹(W₂ / W₁).`
+      ]
+    })
+  },
+
+  // ---- Q12: Doll/Pendulum in Accelerating Car (3 variants) ----
+  {
+    ref: 'Q12', code: 'Q12A', style: 'num', label: 'Find Swing Angle θ & String Tension T',
+    gen: () => {
+      const obj = randPick(['doll', 'fuzzy dice', 'small pendulum bob']);
+      const m = +(randInt(1, 8) * 0.1).toFixed(1);
+      const a = +(randInt(4, 14) * 0.5).toFixed(1);
+      const theta = toDeg(Math.atan(a / g));
+      const T = m * Math.sqrt(a*a + g*g);
+      return {
+        type: 'num', drawKind: 'Q12',
+        params: { m, a, theta }, paramSummary: `m=${m}kg, a=${a} m s⁻²`,
+        prompt: `A <strong>${obj}</strong> of mass <strong>${m} kg</strong> hangs from the ceiling inside a car. When the car accelerates forward toward the <strong>left</strong> at <strong>${a} m s⁻²</strong>, the ${obj} swings up through an angle <em>θ</em> toward the right (neglect air resistance). Find <em>θ</em> and the tension <em>T</em> in the string.`,
+        hint: `Horizontal: T sin θ = ma. Vertical: T cos θ = mg. Divide to get tan θ = a / g, or use T = √((ma)² + (mg)²).`,
+        parts: [
+          { key: 'theta', label: 'Angle θ', unit: '°', ans: theta },
+          { key: 'T', label: 'String tension T', unit: 'N', ans: T }
+        ],
+        steps: [
+          `Horizontal: T sin θ = ma  … (1)   |   Vertical: T cos θ = mg  … (2)`,
+          `tan θ = a / g = ${a} / ${g} ⇒ θ ≈ ${theta.toPrecision(3)}°`,
+          `T = m √(a² + g²) = (${m}) √(${a}² + ${g}²) ≈ ${T.toPrecision(3)} N`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q12', code: 'Q12B', style: 'num', label: 'Inverse: Find Car Acceleration from Angle θ',
+    gen: () => {
+      const theta = randInt(12, 36);
+      const a = g * Math.tan(toRad(theta));
+      return {
+        type: 'num', drawKind: 'Q12',
+        params: { a, theta }, paramSummary: `θ=${theta}° (swings right)`,
+        prompt: `A doll hangs by a string inside a car. As the car accelerates uniformly from rest, the string makes a steady angle of <strong>${theta}°</strong> to the vertical toward the right (neglect air resistance). Find the magnitude of the car's acceleration <em>a</em>.`,
+        hint: `T sin ${theta}° = ma and T cos ${theta}° = mg ⇒ a = g tan ${theta}°.`,
+        parts: [
+          { key: 'a', label: 'Car acceleration a', unit: 'm s⁻²', ans: a }
+        ],
+        steps: [
+          `Dividing T sin ${theta}° = ma by T cos ${theta}° = mg gives tan ${theta}° = a / g`,
+          `a = g tan ${theta}° = (${g}) tan ${theta}° ≈ ${a.toPrecision(3)} m s⁻²`
+        ]
+      };
+    }
+  },
+  {
+    ref: 'Q12', code: 'Q12C', style: 'mcq', label: 'Conceptual: Motion Direction & Air Resistance',
+    gen: () => ({
+      type: 'mcq', drawKind: 'Q12',
+      params: { a: 3, theta: 17 }, paramSummary: `Swings right; air resistance included`,
+      prompt: `A doll hanging inside a car swings up at angle <em>θ</em> toward the <strong>right</strong> as the car accelerates forward from rest. (1) Which way is the car travelling? (2) If air resistance (acting opposite to the car's motion) is taken into account, how does <em>θ</em> change?`,
+      hint: `Horizontal tension pulls the doll in the direction of acceleration (left). Air resistance opposes motion (points right), so T sin θ must overcome BOTH ma and air resistance!`,
+      options: [
+        'Travelling to the left; θ increases when air resistance is included.',
+        'Travelling to the left; θ decreases when air resistance is included.',
+        'Travelling to the right; θ increases when air resistance is included.',
+        'Travelling to the right; θ decreases when air resistance is included.'
+      ],
+      correctIdx: 0,
+      steps: [
+        `Because the doll swings right, tension pulls up-left ⇒ net force & acceleration point LEFT ⇒ car travels to the left.`,
+        `With air resistance acting to the right (opposing motion): T sin θ − f_air = ma ⇒ T sin θ = ma + f_air.`,
+        `Since T cos θ = mg, tan θ = (ma + f_air)/(mg) > a/g, so θ increases!`
+      ]
+    })
+  }
+];
+
+/* ================= INIT & STORAGE ================= */
+function init() {
+  try {
+    const savedRecs = localStorage.getItem(STORAGE_RECORDS);
+    if (savedRecs) records = JSON.parse(savedRecs);
+    const savedProf = localStorage.getItem(STORAGE_PROFILE);
+    if (savedProf) {
+      const p = JSON.parse(savedProf);
+      document.getElementById('studentName').value = p.name || '';
+      document.getElementById('studentId').value = p.id || '';
+    }
+  } catch (e) {}
+
+  updateSyncStatusUI();
+  updateSessionMini();
+  generateQuestion();
+}
+
+function isSheetPreset() {
+  return typeof PRESET_GOOGLE_SHEET_URL === 'string' &&
+         PRESET_GOOGLE_SHEET_URL.startsWith('https://') &&
+         !PRESET_GOOGLE_SHEET_URL.includes('YOUR_DEPLOYMENT_ID');
+}
+
+function saveProfile() {
+  try {
+    localStorage.setItem(STORAGE_PROFILE, JSON.stringify({
+      name: document.getElementById('studentName').value.trim(),
+      id: document.getElementById('studentId').value.trim()
+    }));
+  } catch (e) {}
+}
+
+function saveRecords() {
+  try { localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records)); } catch (e) {}
+  updateSessionMini();
+  updateSyncStatusUI();
+}
+
+function updateSessionMini() {
+  document.getElementById('logCountBadge').textContent = records.length;
+  document.getElementById('miniAttempts').textContent = records.length;
+  if (!records.length) {
+    document.getElementById('miniAcc').textContent = '—';
+    document.getElementById('miniStreak').textContent = '0';
+    return;
+  }
+  const pts = records.reduce((s, r) => s + r.score, 0);
+  const maxPts = records.reduce((s, r) => s + r.maxScore, 0);
+  document.getElementById('miniAcc').textContent = `${Math.round((pts / maxPts) * 100)}%`;
+
+  let streak = 0;
+  for (let i = records.length - 1; i >= 0; i--) {
+    if (records[i].score === records[i].maxScore) streak++;
+    else break;
+  }
+  document.getElementById('miniStreak').textContent = streak;
+}
+
+function updateSyncStatusUI() {
+  const pill = document.getElementById('syncStatusPill');
+  const retryBtn = document.getElementById('retrySyncBtn');
+  const unsynced = records.filter(r => !r.synced).length;
+
+  if (!isSheetPreset()) {
+    pill.className = 'sync-pill sync-local';
+    pill.textContent = 'Saved Locally';
+    if (retryBtn) retryBtn.style.display = 'none';
+  } else if (unsynced > 0) {
+    pill.className = 'sync-pill sync-pending';
+    pill.textContent = `Pending Sync (${unsynced}) • Click to Retry`;
+    if (retryBtn) retryBtn.style.display = 'inline-block';
+  } else {
+    pill.className = 'sync-pill sync-ok';
+    pill.textContent = 'Cloud Sync: Active ✓';
+    if (retryBtn) retryBtn.style.display = 'none';
+  }
+}
+
+function onSyncPillClick() {
+  if (isSheetPreset() && records.some(r => !r.synced)) syncAllUnsynced();
+}
+
+/* ================= VIEW & GENERATOR ================= */
+function switchView(view) {
+  document.getElementById('exerciseView').style.display = view === 'exercise' ? 'block' : 'none';
+  document.getElementById('dashboardView').style.display = view === 'dashboard' ? 'block' : 'none';
+  document.getElementById('navExercise').classList.toggle('active', view === 'exercise');
+  document.getElementById('navDashboard').classList.toggle('active', view === 'dashboard');
+  if (view === 'dashboard') renderDashboard();
+}
+
+function onModeChange() {
+  if (!currentQ || currentQ.submitted) return;
+  const isTest = document.getElementById('modeSelect').value === 'Test';
+  document.getElementById('hintBtn').style.display = isTest ? 'none' : 'inline-block';
+  if (isTest) document.getElementById('hintBox').style.display = 'none';
+}
+
+function generateQuestion() {
+  const refFilter = document.getElementById('topicFilter').value;
+  const styleFilter = document.getElementById('styleFilter').value;
+
+  let pool = VARIANTS.filter(v => (refFilter === 'ALL' || v.ref === refFilter));
+  if (styleFilter !== 'ALL') {
+    const sub = pool.filter(v => v.style === styleFilter);
+    if (sub.length) pool = sub;
+  }
+  const chosen = randPick(pool);
+  const q = chosen.gen();
+  q.ref = chosen.ref;
+  q.variantCode = chosen.code;
+  q.variantLabel = chosen.label;
+  q.id = `${chosen.code}-${randInt(1000, 9999)}`;
+  q.mode = document.getElementById('modeSelect').value;
+  q.hintUsed = false;
+  q.submitted = false;
+  currentQ = q;
+
+  document.getElementById('qRefBadge').textContent = `Ref: ${q.ref}`;
+  document.getElementById('qVarBadge').textContent = `${q.variantCode} • ${q.variantLabel}`;
+  document.getElementById('qIdBadge').textContent = q.id;
+  document.getElementById('qPrompt').innerHTML = q.prompt;
+  document.getElementById('diagramStatus').textContent = 'Setup diagram (submit answer to reveal FBD analysis)';
+
+  const inputsDiv = document.getElementById('answerInputs');
+  inputsDiv.innerHTML = '';
+
+  if (q.type === 'num') {
+    q.parts.forEach(part => {
+      inputsDiv.innerHTML += `
+        <div class="answer-row">
+          <label for="inp_${part.key}">${part.label}</label>
+          <div class="input-group">
+            <input type="number" step="any" id="inp_${part.key}" placeholder="Enter value (3 sig. fig.)">
+            <span class="unit-lbl">${part.unit}</span>
+            <span class="part-status" id="st_${part.key}"></span>
+          </div>
+        </div>
+      `;
+    });
+  } else {
+    let html = `<div class="mcq-list">`;
+    q.options.forEach((opt, i) => {
+      html += `
+        <label class="mcq-card" id="mcqCard_${i}">
+          <input type="radio" name="mcqAns" value="${i}">
+          <span><strong>${String.fromCharCode(65+i)}.</strong> ${opt}</span>
+        </label>
+      `;
+    });
+    html += `</div>`;
+    inputsDiv.innerHTML = html;
+  }
+
+  document.getElementById('hintBox').style.display = 'none';
+  document.getElementById('hintBtn').style.display = q.mode === 'Test' ? 'none' : 'inline-block';
+  document.getElementById('submitBtn').style.display = 'inline-block';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('resultBanner').style.display = 'none';
+  document.getElementById('workedSol').style.display = 'none';
+
+  startTimer();
+  renderQuestionSVG(false);
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  elapsedSec = 0;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => { elapsedSec++; updateTimerDisplay(); }, 1000);
+}
+function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+function updateTimerDisplay() {
+  document.getElementById('timerDisplay').textContent =
+    `${String(Math.floor(elapsedSec/60)).padStart(2,'0')}:${String(elapsedSec%60).padStart(2,'0')}`;
+}
+
+function showHint() {
+  if (!currentQ || currentQ.submitted) return;
+  currentQ.hintUsed = true;
+  const hb = document.getElementById('hintBox');
+  hb.textContent = 'Strategy Hint: ' + currentQ.hint;
+  hb.style.display = 'block';
+}
+
+async function submitAnswer() {
+  if (!currentQ || currentQ.submitted) return;
+
+  const sName = document.getElementById('studentName').value.trim();
+  if (!sName) {
+    alert('Please enter your Student Name at the top before submitting.');
+    document.getElementById('studentName').focus();
+    return;
+  }
+
+  let score = 0, maxScore = 1, studentAnsStr = '', correctAnsStr = '';
+
+  if (currentQ.type === 'num') {
+    const userAnswers = {};
+    for (const part of currentQ.parts) {
+      const valStr = document.getElementById('inp_' + part.key).value.trim();
+      if (valStr === '') { alert(`Please enter a value for ${part.label}.`); return; }
+      userAnswers[part.key] = parseFloat(valStr);
+    }
+    maxScore = currentQ.parts.length;
+    const uList = [], cList = [];
+    currentQ.parts.forEach(part => {
+      const uVal = userAnswers[part.key], cVal = part.ans;
+      const tol = Math.max(Math.abs(cVal) * 0.025, 0.0005);
+      const ok = Math.abs(uVal - cVal) <= tol;
+      if (ok) score++;
+      const stEl = document.getElementById('st_' + part.key);
+      stEl.className = 'part-status ' + (ok ? 'status-ok' : 'status-err');
+      stEl.textContent = ok ? `✓ (${cVal.toPrecision(3)} ${part.unit})` : `✗ Exp: ${cVal.toPrecision(3)} ${part.unit}`;
+      document.getElementById('inp_' + part.key).disabled = true;
+      uList.push(`${part.key}=${uVal}`);
+      cList.push(`${part.key}=${cVal.toPrecision(3)}`);
+    });
+    studentAnsStr = uList.join(', ');
+    correctAnsStr = cList.join(', ');
+  } else {
+    const sel = document.querySelector('input[name="mcqAns"]:checked');
+    if (!sel) { alert('Please select an option first.'); return; }
+    const pick = parseInt(sel.value);
+    document.querySelectorAll('input[name="mcqAns"]').forEach(r => r.disabled = true);
+    if (pick === currentQ.correctIdx) {
+      score = 1;
+      document.getElementById(`mcqCard_${pick}`).classList.add('correct-pick');
+    } else {
+      document.getElementById(`mcqCard_${pick}`).classList.add('wrong-pick');
+      document.getElementById(`mcqCard_${currentQ.correctIdx}`).classList.add('correct-pick');
+    }
+    studentAnsStr = `Opt ${String.fromCharCode(65+pick)}`;
+    correctAnsStr = `Opt ${String.fromCharCode(65+currentQ.correctIdx)}`;
+  }
+
+  stopTimer();
+  currentQ.submitted = true;
+  currentQ.mode = document.getElementById('modeSelect').value;
+
+  const ws = document.getElementById('workedSol');
+  ws.innerHTML = `<h4>Worked Solution</h4>` + currentQ.steps.map(s => `<div class="math-step">${s}</div>`).join('');
+  ws.style.display = 'block';
+
+  document.getElementById('submitBtn').style.display = 'none';
+  document.getElementById('hintBtn').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'inline-block';
+  document.getElementById('diagramStatus').textContent = 'Full Free-Body Diagram & components revealed';
+  renderQuestionSVG(true);
+
+  const rec = {
+    timestamp: new Date().toISOString(),
+    studentName: sName,
+    studentId: document.getElementById('studentId').value.trim() || '—',
+    questionId: currentQ.id,
+    ref: currentQ.ref,
+    variantCode: currentQ.variantCode,
+    topic: currentQ.variantLabel,
+    mode: currentQ.mode,
+    params: currentQ.paramSummary,
+    studentAns: studentAnsStr,
+    correctAns: correctAnsStr,
+    timeSec: elapsedSec,
+    hintUsed: currentQ.hintUsed,
+    score,
+    maxScore,
+    synced: false
+  };
+
+  records.push(rec);
+  saveRecords();
+
+  const banner = document.getElementById('resultBanner');
+  banner.style.display = 'block';
+  const statusCls = score === maxScore ? 'pass' : (score > 0 ? 'partial' : 'fail');
+  const statusWord = score === maxScore ? '✓ Full Marks' : (score > 0 ? 'Partially Correct' : 'Needs Review');
+  banner.className = 'result-banner ' + statusCls;
+  banner.innerHTML = `<strong>${statusWord} (${score}/${maxScore})</strong> • Time: ${elapsedSec}s • <span id="syncNote">Recorded</span>`;
+
+  if (isSheetPreset()) {
+    document.getElementById('syncNote').textContent = 'Saving...';
+    const ok = await sendToGoogleSheet([rec]);
+    if (ok) {
+      rec.synced = true;
+      saveRecords();
+      document.getElementById('syncNote').textContent = 'Recorded ✓';
+    } else {
+      document.getElementById('syncNote').textContent = 'Saved locally (sync pending)';
+    }
+  }
+}
+
+/* ================= PRESET GOOGLE SHEET SYNC ================= */
+async function sendToGoogleSheet(recordArray) {
+  if (!isSheetPreset()) return false;
+  try {
+    const res = await fetch(PRESET_GOOGLE_SHEET_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ records: recordArray })
+    });
+    const txt = await res.text();
+    const json = JSON.parse(txt);
+    return json.status === 'ok';
+  } catch (err) {
+    return false;
+  }
+}
+
+async function syncAllUnsynced() {
+  if (!isSheetPreset()) return;
+  const pending = records.filter(r => !r.synced);
+  if (!pending.length) return;
+
+  const btn = document.getElementById('retrySyncBtn');
+  if (btn) { btn.disabled = true; btn.textContent = `Syncing (${pending.length})...`; }
+  const ok = await sendToGoogleSheet(pending);
+  if (btn) { btn.disabled = false; btn.textContent = 'Retry Pending Sync'; }
+
+  if (ok) {
+    pending.forEach(r => r.synced = true);
+    saveRecords();
+    renderDashboard();
+  } else {
+    alert('Unable to reach server right now. Your progress remains safely saved on this device.');
+  }
+}
+
+/* ================= SVG DIAGRAM RENDERER ================= */
+function renderQuestionSVG(reveal) {
+  const svg = document.getElementById('qSvg');
+  const q = currentQ, p = q.params, dk = q.drawKind;
+  let defs = `<defs>
+    <marker id="gArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#16a34a"/></marker>
+    <marker id="bArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/></marker>
+    <marker id="pArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#7e22ce"/></marker>
+  </defs>`;
+  const arrow = (x1,y1,x2,y2,c,m,w=2.8) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#${m})"/>`;
+  const txt = (x,y,s,c='#0f172a',a='middle',sz=12.5) => `<text x="${x}" y="${y}" fill="${c}" font-size="${sz}" font-weight="700" text-anchor="${a}" font-family="sans-serif">${s}</text>`;
+  let body = '';
+
+  if (dk === 'Q5') {
+    const cx = 250, cy = 175, rad = toRad(p.ang), L = 115;
+    const tx = -L * Math.sin(rad), ty = -L * Math.cos(rad);
+    body += `<line x1="${cx}" y1="45" x2="${cx}" y2="${cy}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4"/>`;
+    body += `<ellipse cx="${cx}" cy="${cy}" rx="20" ry="11" fill="#fde047" stroke="#b45309" stroke-width="2"/>`;
+    body += `<ellipse cx="${cx+3}" cy="${cy-10}" rx="8" ry="12" fill="#e0f2fe" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>`;
+    body += arrow(cx, cy, cx+tx, cy+ty, '#16a34a', 'gArr');
+    body += txt(cx+tx-8, cy+ty, 'thrust T', '#15803d', 'end');
+    body += arrow(cx, cy, cx+110, cy, '#16a34a', 'gArr');
+    body += txt(cx+116, cy+4, 'air resistance', '#15803d', 'start');
+    body += arrow(cx, cy, cx, cy+100, '#16a34a', 'gArr');
+    body += txt(cx+10, cy+98, 'weight', '#15803d', 'start');
+    body += `<path d="M ${cx} ${cy-45} A 45 45 0 0 0 ${cx-45*Math.sin(rad)} ${cy-45*Math.cos(rad)}" fill="none" stroke="#475569" stroke-width="1.4"/>`;
+    body += txt(cx-24, cy-52, `${p.ang}°`, '#334155', 'end', 11.5);
+    body += txt(20, 26, 'Forces NOT drawn to scale', '#dc2626', 'start', 12);
+    if (reveal) {
+      body += arrow(cx, cy, cx+tx, cy, '#2563eb', 'bArr', 2);
+      body += arrow(cx, cy, cx, cy+ty, '#2563eb', 'bArr', 2);
+      body += txt(cx+tx/2, cy+16, `T sin ${p.ang}°`, '#2563eb', 'middle', 11);
+      body += txt(cx+8, cy+ty, `T cos ${p.ang}°`, '#2563eb', 'start', 11);
+    }
+  }
+
+  else if (dk === 'Q6') {
+    const cx = 230, cy = 185, rad = toRad(p.theta), L = 100;
+    const fx = L * Math.cos(rad), fy = L * Math.sin(rad);
+    body += `<line x1="45" y1="230" x2="475" y2="230" stroke="#64748b" stroke-width="2.5"/>`;
+    body += `<rect x="${cx-48}" y="${cy-25}" width="96" height="68" rx="12" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>`;
+    body += txt(cx, cy+12, `${p.m} kg`, '#0f172a', 'middle', 13);
+    const px = cx + 44, py = cy - 22;
+    body += `<line x1="${px}" y1="${py}" x2="${px+95}" y2="${py}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4"/>`;
+    body += arrow(px, py, px+fx, py-fy, '#16a34a', 'gArr');
+    body += txt(px+fx+6, py-fy, `${p.F} N`, '#15803d', 'start');
+    body += `<path d="M ${px+34} ${py} A 34 34 0 0 0 ${px+34*Math.cos(rad)} ${py-34*Math.sin(rad)}" fill="none" stroke="#475569" stroke-width="1.4"/>`;
+    body += txt(px+40, py-14, `${p.theta}°`, '#334155', 'start', 11.5);
+    if (p.a) {
+      body += arrow(cx-25, cy-44, cx+35, cy-44, '#7e22ce', 'pArr');
+      body += txt(cx+5, cy-54, `a = ${p.a} m s⁻²`, '#7e22ce', 'middle', 12);
+    }
+    if (reveal) {
+      body += arrow(cx, cy+10, cx-90, cy+10, '#16a34a', 'gArr');
+      body += txt(cx-95, cy+14, 'f', '#15803d', 'end');
+      body += arrow(cx, cy, cx, cy-95, '#16a34a', 'gArr');
+      body += txt(cx-8, cy-92, 'R', '#15803d', 'end');
+      body += arrow(cx, cy+10, cx, cy+105, '#16a34a', 'gArr');
+      body += txt(cx+8, cy+102, 'mg', '#15803d', 'start');
+      body += arrow(px, py, px+fx, py, '#2563eb', 'bArr', 2);
+      body += txt(px+fx/2+10, py+15, `F cos ${p.theta}°`, '#2563eb', 'middle', 11);
+    }
+  }
+
+  else if (dk === 'Q7') {
+    const cx = 260, hookY = 48, frameTop = 120;
+    const rad = toRad(p.theta || 35);
+    const halfW = (frameTop - hookY) / Math.tan(rad);
+    const xL = Math.max(100, cx - halfW), xR = Math.min(420, cx + halfW);
+    // String & hook
+    body += `<line x1="${xL}" y1="${frameTop}" x2="${cx}" y2="${hookY}" stroke="#b45309" stroke-width="3"/>`;
+    body += `<line x1="${xR}" y1="${frameTop}" x2="${cx}" y2="${hookY}" stroke="#b45309" stroke-width="3"/>`;
+    body += `<circle cx="${cx}" cy="${hookY}" r="5" fill="#475569"/>`;
+    // Frame
+    body += `<rect x="${xL}" y="${frameTop}" width="${xR-xL}" height="125" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="8"/>`;
+    body += `<rect x="${xL+8}" y="${frameTop+8}" width="${xR-xL-16}" height="109" fill="#e0f2fe"/>`;
+    body += txt(cx, frameTop+65, `${p.m} kg`, '#0f172a', 'middle', 13);
+    // Angle arcs at frame corners
+    body += `<path d="M ${xL+32} ${frameTop} A 32 32 0 0 0 ${xL+32*Math.cos(rad)} ${frameTop-32*Math.sin(rad)}" fill="none" stroke="#334155" stroke-width="1.5"/>`;
+    body += `<path d="M ${xR-32} ${frameTop} A 32 32 0 0 1 ${xR-32*Math.cos(rad)} ${frameTop-32*Math.sin(rad)}" fill="none" stroke="#334155" stroke-width="1.5"/>`;
+    body += txt(xL+44, frameTop-8, `${p.theta?p.theta.toFixed?p.theta.toFixed(0):p.theta:'θ'}°`, '#334155', 'start', 11.5);
+    body += txt(xR-44, frameTop-8, `${p.theta?p.theta.toFixed?p.theta.toFixed(0):p.theta:'θ'}°`, '#334155', 'end', 11.5);
+
+    if (reveal) {
+      const len = 65;
+      body += arrow(xL, frameTop, xL+len*Math.cos(rad), frameTop-len*Math.sin(rad), '#16a34a', 'gArr');
+      body += arrow(xR, frameTop, xR-len*Math.cos(rad), frameTop-len*Math.sin(rad), '#16a34a', 'gArr');
+      body += txt(xL+len*Math.cos(rad)-8, frameTop-len*Math.sin(rad)-6, 'T', '#15803d', 'end');
+      body += txt(xR-len*Math.cos(rad)+8, frameTop-len*Math.sin(rad)-6, 'T', '#15803d', 'start');
+      body += arrow(cx, frameTop+75, cx, frameTop+160, '#16a34a', 'gArr');
+      body += txt(cx+10, frameTop+158, 'mg', '#15803d', 'start');
+    }
+  }
+
+  else if (dk === 'Q8') {
+    const rad = toRad(p.theta), cx = 210, cy = 195;
+    const ux = Math.cos(rad), uy = -Math.sin(rad); // UP ramp
+    const nx = -Math.sin(rad), ny = -Math.cos(rad); // outward normal
+    const bx = cx - 18*nx, by = cy - 18*ny;
+    const xL = bx - 160*ux, yL = by - 160*uy, xR = bx + 250*ux, yR = by + 250*uy;
+
+    body += `<polygon points="${xL},${yL} ${xR},${yR} ${xR},${yL}" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>`;
+    body += `<path d="M ${xL+55} ${yL} A 55 55 0 0 0 ${xL+55*ux} ${yL+55*uy}" fill="none" stroke="#334155" stroke-width="1.5"/>`;
+    body += txt(xL+72, yL-6, `${p.theta}°`, '#334155', 'start', 12);
+
+    body += `<g transform="translate(${cx},${cy}) rotate(${-p.theta})">
+      <rect x="-34" y="-18" width="68" height="36" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+      <text x="0" y="5" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">${p.m} kg</text>
+    </g>`;
+    body += arrow(cx+30*ux, cy+30*uy, cx+145*ux, cy+145*uy, '#16a34a', 'gArr');
+    body += txt(cx+150*ux, cy+150*uy-6, 'pulling force F', '#15803d', 'start', 12);
+
+    if (reveal) {
+      body += arrow(cx, cy, cx+85*nx, cy+85*ny, '#16a34a', 'gArr');
+      body += txt(cx+88*nx, cy+88*ny-6, 'R', '#15803d', 'end');
+      body += arrow(cx, cy, cx-75*ux, cy-75*uy, '#16a34a', 'gArr');
+      body += txt(cx-80*ux, cy-80*uy+14, 'f', '#15803d', 'end');
+      body += arrow(cx, cy, cx, cy+100, '#16a34a', 'gArr');
+      body += txt(cx+8, cy+98, 'mg', '#15803d', 'start');
+      body += arrow(cx, cy, cx-55*ux, cy-55*uy+10, '#2563eb', 'bArr', 2);
+      body += txt(cx-58*ux, cy-58*uy+28, 'mg sin θ', '#2563eb', 'end', 11);
+    }
+  }
+
+  else if (dk === 'Q9') {
+    const cx = 250, cy = 155, ceilY = 50;
+    const radA = toRad(p.alpha), radB = toRad(p.beta);
+    const xA = cx - (cy - ceilY) / Math.tan(radA);
+    const xB = cx + (cy - ceilY) / Math.tan(radB);
+
+    body += `<rect x="60" y="${ceilY-10}" width="400" height="10" fill="#94a3b8"/>`;
+    body += `<line x1="120" y1="${cy}" x2="380" y2="${cy}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4"/>`;
+    body += `<line x1="${cx}" y1="${cy}" x2="${xA}" y2="${ceilY}" stroke="#b45309" stroke-width="3"/>`;
+    body += `<line x1="${cx}" y1="${cy}" x2="${xB}" y2="${ceilY}" stroke="#b45309" stroke-width="3"/>`;
+    body += txt((cx+xA)/2 - 14, (cy+ceilY)/2, 'A', '#b45309', 'end', 13);
+    body += txt((cx+xB)/2 + 14, (cy+ceilY)/2, 'B', '#b45309', 'start', 13);
+
+    body += `<path d="M ${cx-36} ${cy} A 36 36 0 0 1 ${cx-36*Math.cos(radA)} ${cy-36*Math.sin(radA)}" fill="none" stroke="#334155" stroke-width="1.4"/>`;
+    body += `<path d="M ${cx+36} ${cy} A 36 36 0 0 0 ${cx+36*Math.cos(radB)} ${cy-36*Math.sin(radB)}" fill="none" stroke="#334155" stroke-width="1.4"/>`;
+    body += txt(cx-44, cy-10, `${p.alpha}°`, '#334155', 'end', 11.5);
+    body += txt(cx+44, cy-10, `${p.beta}°`, '#334155', 'start', 11.5);
+
+    // Load / T-shirt icon
+    body += `<path d="M ${cx-24} ${cy+20} L ${cx+24} ${cy+20} L ${cx+38} ${cy+42} L ${cx+26} ${cy+50} L ${cx+22} ${cy+40} L ${cx+22} ${cy+92} L ${cx-22} ${cy+92} L ${cx-22} ${cy+40} L ${cx-26} ${cy+50} L ${cx-38} ${cy+42} Z" fill="#fdba74" stroke="#c2410c" stroke-width="2"/>`;
+    body += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+20}" stroke="#475569" stroke-width="2"/>`;
+    body += txt(cx, cy+64, `${p.m} kg`, '#0f172a', 'middle', 11.5);
+
+    if (reveal) {
+      const L = 75;
+      body += arrow(cx, cy, cx-L*Math.cos(radA), cy-L*Math.sin(radA), '#16a34a', 'gArr');
+      body += arrow(cx, cy, cx+L*Math.cos(radB), cy-L*Math.sin(radB), '#16a34a', 'gArr');
+      body += txt(cx-L*Math.cos(radA)-6, cy-L*Math.sin(radA)-4, 'T_A', '#15803d', 'end');
+      body += txt(cx+L*Math.cos(radB)+6, cy-L*Math.sin(radB)-4, 'T_B', '#15803d', 'start');
+      body += arrow(cx, cy+92, cx, cy+140, '#16a34a', 'gArr');
+      body += txt(cx+10, cy+136, 'mg', '#15803d', 'start');
+    }
+  }
+
+  else if (dk === 'Q10_flat') {
+    body += `<path d="M 90 65 Q 190 245 430 245 L 90 245 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>`;
+    body += `<g transform="translate(152,148) rotate(48)"><rect x="-18" y="-22" width="36" height="22" rx="3" fill="#ea580c" stroke="#9a3412" stroke-width="2"/></g>`;
+    body += txt(20, 26, 'Smooth curved track (neglect friction)', '#2563eb', 'start', 12);
+    if (p.theta) txt(200, 145, `instant θ = ${p.theta}°`, '#334155', 'start', 12);
+    if (reveal) {
+      body += arrow(158, 138, 198, 182, '#7e22ce', 'pArr');
+      body += txt(204, 184, 'a = g sin θ (decreases as track flattens)', '#7e22ce', 'start', 11.5);
+    }
+  }
+
+  else if (dk === 'Q11') {
+    const rad = toRad(p.theta || 28), cx = 255, cy = 165;
+    const ux = Math.cos(rad), uy = Math.sin(rad), nx = Math.sin(rad), ny = -Math.cos(rad);
+    const bx = cx - 18*nx, by = cy - 18*ny;
+    const xL = bx - 175*ux, yL = by - 175*uy, xR = bx + 175*ux, yR = by + 175*uy;
+    body += `<polygon points="${xL},${yL} ${xR},${yR} ${xL},${yR}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>`;
+    body += `<path d="M ${xR-48} ${yR} A 48 48 0 0 0 ${xR-48*ux} ${yR-48*uy}" fill="none" stroke="#475569" stroke-width="1.4"/>`;
+    body += txt(xR-58, yR-8, 'θ', '#334155', 'end', 12);
+    // Bathroom scale + block on slope
+    body += `<g transform="translate(${cx},${cy}) rotate(${p.theta||28})">
+      <rect x="-26" y="-2" width="52" height="12" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-18" y="-34" width="36" height="32" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+    </g>`;
+    body += txt(20, 26, `Scale flat: ${p.m0} kg  |  On slope: ${p.mSlope} kg`, '#2563eb', 'start', 12);
+    if (reveal) {
+      body += arrow(cx, cy, cx+90*nx, cy+90*ny, '#16a34a', 'gArr');
+      body += txt(cx+94*nx+6, cy+94*ny, 'R = mg cos θ (scale reading)', '#15803d', 'start', 11.5);
+      body += arrow(cx, cy, cx, cy+105, '#16a34a', 'gArr');
+      body += txt(cx+8, cy+102, 'mg', '#15803d', 'start', 12);
+    }
+  }
+
+  else if (dk === 'Q12') {
+    const cx = 230, cy = 50, L = 165, rad = toRad(p.theta || 18);
+    const bx = cx + L * Math.sin(rad), by = cy + L * Math.cos(rad);
+    body += `<rect x="60" y="${cy-10}" width="400" height="10" fill="#94a3b8"/>`;
+    body += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+185}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+    body += `<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="#ea580c" stroke-width="3"/>`;
+    body += `<circle cx="${bx}" cy="${by}" r="14" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/>`;
+    body += `<path d="M ${cx} ${cy+60} A 60 60 0 0 0 ${cx+60*Math.sin(rad)} ${cy+60*Math.cos(rad)}" fill="none" stroke="#334155" stroke-width="1.5"/>`;
+    body += txt(cx+32, cy+76, p.theta && !String(q.variantCode).endsWith('A') && !String(q.variantCode).endsWith('C') ? `${p.theta}°` : 'θ', '#334155', 'start', 12);
+
+    if (reveal) {
+      body += arrow(bx, by, bx-65*Math.sin(rad), by-65*Math.cos(rad), '#16a34a', 'gArr');
+      body += txt(bx-65*Math.sin(rad)-8, by-65*Math.cos(rad), 'T', '#15803d', 'end');
+      body += arrow(bx, by, bx, by+72, '#16a34a', 'gArr');
+      body += txt(bx+10, by+68, 'mg', '#15803d', 'start');
+      body += arrow(bx, by, bx-65*Math.sin(rad), by, '#2563eb', 'bArr', 2);
+      body += txt(bx-68*Math.sin(rad), by+15, 'T sin θ = ma (left)', '#2563eb', 'end', 11);
+      body += arrow(170, 95, 100, 95, '#7e22ce', 'pArr');
+      body += txt(135, 84, 'car accel a (left)', '#7e22ce', 'middle', 11.5);
+    }
+  }
+
+  svg.innerHTML = defs + body;
+}
+
+/* ================= DASHBOARD & EXPORT ================= */
+function renderDashboard() {
+  const total = records.length;
+  const pts = records.reduce((s, r) => s + r.score, 0);
+  const maxPts = records.reduce((s, r) => s + r.maxScore, 0);
+  const acc = maxPts ? Math.round((pts / maxPts) * 100) : 0;
+  const avgTime = total ? Math.round(records.reduce((s, r) => s + r.timeSec, 0) / total) : 0;
+  const syncedCnt = records.filter(r => r.synced).length;
+
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiPoints').textContent = `${pts} / ${maxPts} marks`;
+  document.getElementById('kpiAcc').textContent = `${acc}%`;
+  document.getElementById('kpiTime').textContent = `${avgTime}s`;
+  document.getElementById('kpiSynced').textContent = isSheetPreset() ? `${syncedCnt} / ${total}` : `${total} Local`;
+  document.getElementById('kpiSyncSub').textContent = isSheetPreset() ? 'Synced with teacher record' : 'Saved on this browser';
+
+  const refs = [
+    ['Q5', 'Q5: Bee (3 Forces)'], ['Q6', 'Q6: Suitcase Accel'],
+    ['Q7', 'Q7: Painting Tension'], ['Q8', 'Q8: Workers on Ramp'],
+    ['Q9', 'Q9: Strings A & B'], ['Q10', 'Q10: Curved Track'],
+    ['Q11', 'Q11: Bathroom Scale'], ['Q12', 'Q12: Doll in Car']
+  ];
+  const masteryDiv = document.getElementById('masteryList');
+  masteryDiv.innerHTML = '';
+  refs.forEach(([ref, title]) => {
+    const sub = records.filter(r => r.ref === ref);
+    const sPts = sub.reduce((s, r) => s + r.score, 0);
+    const sMax = sub.reduce((s, r) => s + r.maxScore, 0);
+    const pct = sMax ? Math.round((sPts / sMax) * 100) : 0;
+    masteryDiv.innerHTML += `
+      <div class="mastery-item">
+        <div class="mastery-top"><span>${title}</span><span>${sMax ? pct + '%' : '—'}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:0.75rem; color:var(--slate-500);">${sub.length} attempt(s)</div>
+      </div>
+    `;
+  });
+
+  const fRef = document.getElementById('logFilterRef').value;
+  const fSt = document.getElementById('logFilterStatus').value;
+  const filtered = records.slice().reverse().filter(r => {
+    if (fRef !== 'ALL' && r.ref !== fRef) return false;
+    if (fSt === 'PASS' && r.score !== r.maxScore) return false;
+    if (fSt === 'REVIEW' && r.score === r.maxScore) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('logTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--slate-500); padding:20px;">No practice records yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(r => {
+    const cls = r.score === r.maxScore ? 'pill-pass' : (r.score > 0 ? 'pill-part' : 'pill-fail');
+    return `
+      <tr>
+        <td style="white-space:nowrap;">${new Date(r.timestamp).toLocaleString()}</td>
+        <td>${esc(r.studentName)}<br><span style="color:var(--slate-500); font-size:0.74rem;">${esc(r.studentId)}</span></td>
+        <td><strong>${esc(r.variantCode)}</strong><br><span style="color:var(--slate-500); font-size:0.73rem;">${esc(r.topic)}</span></td>
+        <td>${esc(r.params)}</td>
+        <td>${esc(r.studentAns)}</td>
+        <td>${esc(r.correctAns)}</td>
+        <td>${r.timeSec}s</td>
+        <td><span class="pill-sm ${cls}">${r.score}/${r.maxScore}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function esc(str) { return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function exportCSV() {
+  if (!records.length) { alert('No records to export yet.'); return; }
+  const headers = ['Timestamp','StudentName','StudentID','QuestionID','Reference','Variant','Topic','Mode','Parameters','StudentAnswer','CorrectAnswer','TimeSeconds','HintUsed','Score','MaxScore'];
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [headers.join(',')];
+  records.forEach(r => lines.push([
+    r.timestamp, r.studentName, r.studentId, r.questionId, r.ref, r.variantCode,
+    r.topic, r.mode, r.params, r.studentAns, r.correctAns, r.timeSec, r.hintUsed, r.score, r.maxScore
+  ].map(q).join(',')));
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '2d_forces_q5_q12_practice.csv';
+  a.click();
+}
+
+function clearAllRecords() {
+  if (!records.length) return;
+  if (confirm('Clear your local practice history from this browser?')) {
+    records = [];
+    saveRecords();
+    renderDashboard();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

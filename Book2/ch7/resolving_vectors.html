@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resolving a Force into Components</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --accent: #006e1f;
+      --accent-soft: #e8f5ec;
+      --formula-bg: #fef7d0;
+      --formula-border: #f3e299;
+      --btn: #1d4ed8;
+      --btn-hover: #1e40af;
+      --border: #e5e7eb;
+      --fig-title: #9a6715;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--btn);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .exercise-layout {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .exercise-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .given-box {
+      padding: 12px 16px;
+      margin: 12px 0;
+      background: #f9fafb;
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 1.02rem;
+    }
+
+    .figures-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 16px 0 24px;
+    }
+
+    .figure-box {
+      text-align: center;
+    }
+
+    .figure-caption {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .figure-caption strong {
+      color: var(--fig-title);
+      margin-right: 6px;
+    }
+
+    /* Vector arrow styling in HTML text */
+    .vec {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+      font-weight: 600;
+      margin-right: 1px;
+    }
+
+    .vec::after {
+      content: "→";
+      position: absolute;
+      top: -0.58em;
+      left: -1px;
+      right: -1px;
+      text-align: center;
+      font-style: normal;
+      font-size: 0.7em;
+      line-height: 1;
+    }
+
+    .formula-banner {
+      max-width: 440px;
+      margin: 18px auto;
+      padding: 12px 20px;
+      background: var(--formula-bg);
+      border: 1px solid var(--formula-border);
+      border-radius: 6px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .math-block {
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 16px 20px;
+      line-height: 2;
+      font-size: 1.05rem;
+    }
+
+    .math-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    @media (max-width: 560px) {
+      .math-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
+
+    .final-answer {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: var(--accent-soft);
+      border: 1px solid #b7dfc3;
+      border-radius: 8px;
+      font-size: 1.08rem;
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-left: 3px solid #b91c1c;
+      padding-left: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    svg text {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Resolving a Force into Components</h1>
+      <div class="controls">
+        <button class="btn-primary" id="newBtn">Generate Random Exercise</button>
+        <button class="btn-secondary" id="toggleBtn">Show Solution</button>
+      </div>
+    </header>
+
+    <!-- Exercise Card -->
+    <section class="card">
+      <h2>Exercise</h2>
+      <div class="exercise-layout">
+        <div>
+          <p>
+            A force <span class="vec">F</span> is drawn to scale on a grid where
+            <strong>1 major square = 1 N</strong> (each minor square = 0.2 N):
+          </p>
+          <div class="given-box" id="givenBox"></div>
+          <p><strong>Tasks:</strong></p>
+          <ol>
+            <li>
+              <strong>Graphical method:</strong> Complete the dashed rectangle on the grid to find the
+              horizontal component (<i>F</i><sub><i>x</i></sub>) and vertical component (<i>F</i><sub><i>y</i></sub>)
+              of <span class="vec">F</span>.
+            </li>
+            <li>
+              <strong>Algebraic method:</strong> Calculate <i>F</i><sub><i>x</i></sub> and <i>F</i><sub><i>y</i></sub>
+              using <i>F</i><sub><i>x</i></sub> = <i>F</i> cos <i>θ</i> and
+              <i>F</i><sub><i>y</i></sub> = <i>F</i> sin <i>θ</i>.
+            </li>
+          </ol>
+        </div>
+        <div class="figure-box">
+          <div id="problemSvgWrap"></div>
+          <div class="figure-caption"><strong>Given force</strong> (to scale)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solution Card -->
+    <section class="card hidden" id="solutionCard">
+      <h2>Worked Solution</h2>
+
+      <div class="figures-row">
+        <div class="figure-box">
+          <div id="fig715Wrap"></div>
+          <div class="figure-caption"><strong>Fig. 7.15</strong> Resolving a force graphically</div>
+        </div>
+        <div class="figure-box">
+          <div id="fig716Wrap"></div>
+          <div class="figure-caption"><strong>Fig. 7.16</strong> Resolving a force algebraically</div>
+        </div>
+      </div>
+
+      <p style="line-height: 1.9;">
+        The magnitudes of the component forces can be found graphically by drawing the force to scale
+        (<strong>Fig. 7.15</strong>), or precisely using the algebraic method (<strong>Fig. 7.16</strong>).
+        The components of a force <span class="vec">F</span> can be expressed in terms of its magnitude
+        <i>F</i> and the angle <i>θ</i> it makes with the <i>x</i>-axis:
+      </p>
+
+      <div class="formula-banner">
+        <i>F</i><sub><i>x</i></sub> = <i>F</i> cos <i>θ</i> &nbsp;&nbsp;and&nbsp;&nbsp;
+        <i>F</i><sub><i>y</i></sub> = <i>F</i> sin <i>θ</i>
+      </div>
+
+      <div class="math-block" id="mathBlock"></div>
+      <div class="final-answer" id="finalAnswer"></div>
+
+      <div class="note">
+        Notice that each minor grid division equals 0.2 N, so you can verify your algebraic answers by counting squares on the grid.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const UNIT_PX = 45; // 1 major square (1 N) = 45px -> 1 minor square = 9px
+    const SUBDIVS = 5;
+    let uidCounter = 0;
+    let currentExercise = null;
+
+    function getDefaultExercise() {
+      // Textbook example: F = 5 N, theta = 36.9° -> Fx ≈ 4.00 N, Fy ≈ 3.00 N
+      return { F: 5, theta: 36.9 };
+    }
+
+    function generateRandomExercise() {
+      const magnitudes = [4, 5, 6, 7];
+      const angles = [20, 25, 30, 35, 36.9, 40, 45, 50, 53.1, 55, 60, 65, 70];
+
+      for (let i = 0; i < 100; i++) {
+        const F = magnitudes[Math.floor(Math.random() * magnitudes.length)];
+        const theta = angles[Math.floor(Math.random() * angles.length)];
+        if (currentExercise && F === currentExercise.F && theta === currentExercise.theta) {
+          continue;
+        }
+        return { F, theta };
+      }
+      return getDefaultExercise();
+    }
+
+    function formatExactOrApprox(val) {
+      if (Math.abs(val - Math.round(val)) < 1e-9) {
+        return { prefix: "=", text: String(Math.round(val)) };
+      }
+      if (Math.abs(val * 10 - Math.round(val * 10)) < 1e-9) {
+        return { prefix: "=", text: (Math.round(val * 10) / 10).toFixed(1) };
+      }
+      return { prefix: "≈", text: val.toFixed(2) };
+    }
+
+    function lineEl(x1, y1, x2, y2, stroke = null, width = null) {
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", x1);
+      l.setAttribute("y1", y1);
+      l.setAttribute("x2", x2);
+      l.setAttribute("y2", y2);
+      if (stroke) l.setAttribute("stroke", stroke);
+      if (width) l.setAttribute("stroke-width", width);
+      return l;
+    }
+
+    function textEl(x, y, content, size = 13, fill = "#111827", anchor = "middle") {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", x);
+      t.setAttribute("y", y);
+      t.setAttribute("font-size", size);
+      t.setAttribute("fill", fill);
+      t.setAttribute("text-anchor", anchor);
+      t.textContent = content;
+      return t;
+    }
+
+    function haloText(x, y, content, size = 13, anchor = "middle") {
+      const t = textEl(x, y, content, size, "#111827", anchor);
+      t.setAttribute("font-weight", "600");
+      t.setAttribute("paint-order", "stroke");
+      t.setAttribute("stroke", "rgba(255,255,255,0.92)");
+      t.setAttribute("stroke-width", "4");
+      t.setAttribute("stroke-linejoin", "round");
+      return t;
+    }
+
+    function createRichLabel(svg, x, y, parts, anchor = "middle", size = 13) {
+      const ns = "http://www.w3.org/2000/svg";
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", x);
+      t.setAttribute("y", y);
+      t.setAttribute("font-size", size);
+      t.setAttribute("fill", "#111827");
+      t.setAttribute("text-anchor", anchor);
+
+      parts.forEach(p => {
+        const span = document.createElementNS(ns, "tspan");
+        span.textContent = p.text;
+        if (p.italic) span.setAttribute("font-style", "italic");
+        if (p.sub) {
+          span.setAttribute("dy", "3");
+          span.setAttribute("font-size", size * 0.78);
+        } else if (p.resetDy) {
+          span.setAttribute("dy", "-3");
+        }
+        t.appendChild(span);
+      });
+
+      svg.appendChild(t);
+    }
+
+    function addMarkers(svg, id) {
+      const ns = "http://www.w3.org/2000/svg";
+      const defs = document.createElementNS(ns, "defs");
+      defs.innerHTML = `
+        <marker id="arrow-light-${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#8cc674" />
+        </marker>
+        <marker id="arrow-dark-${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#006e1f" />
+        </marker>
+        <marker id="arrow-scale-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#111827" />
+        </marker>
+      `;
+      svg.appendChild(defs);
+    }
+
+    function buildGridSvg(F, thetaDeg, showComponents) {
+      const id = ++uidCounter;
+      const thetaRad = (thetaDeg * Math.PI) / 180;
+      const fx = F * Math.cos(thetaRad);
+      const fy = F * Math.sin(thetaRad);
+
+      const cols = Math.max(5, Math.ceil(fx) + 1);
+      const rows = Math.max(4, Math.ceil(fy) + 1);
+
+      const padLeft = 56;
+      const padRight = 42;
+      const padTop = 34;
+      const padBottom = 34;
+
+      const gridW = cols * UNIT_PX;
+      const gridH = rows * UNIT_PX;
+      const svgW = padLeft + gridW + padRight;
+      const svgH = padTop + gridH + padBottom;
+
+      const ox = padLeft;
+      const oy = padTop + gridH;
+      const toX = x => ox + x * UNIT_PX;
+      const toY = y => oy - y * UNIT_PX;
+
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", svgW);
+      svg.setAttribute("height", svgH);
+      svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+      svg.style.maxWidth = "100%";
+      svg.style.height = "auto";
+      svg.style.display = "block";
+
+      addMarkers(svg, id);
+
+      const bg = document.createElementNS(ns, "rect");
+      bg.setAttribute("x", padLeft);
+      bg.setAttribute("y", padTop);
+      bg.setAttribute("width", gridW);
+      bg.setAttribute("height", gridH);
+      bg.setAttribute("fill", "#ffffff");
+      svg.appendChild(bg);
+
+      // Minor grid
+      const minorGroup = document.createElementNS(ns, "g");
+      minorGroup.setAttribute("stroke", "#d7eef9");
+      minorGroup.setAttribute("stroke-width", "1");
+      const step = UNIT_PX / SUBDIVS;
+      for (let i = 0; i <= cols * SUBDIVS; i++) {
+        if (i % SUBDIVS === 0) continue;
+        const x = padLeft + i * step;
+        minorGroup.appendChild(lineEl(x, padTop, x, padTop + gridH));
+      }
+      for (let j = 0; j <= rows * SUBDIVS; j++) {
+        if (j % SUBDIVS === 0) continue;
+        const y = padTop + j * step;
+        minorGroup.appendChild(lineEl(padLeft, y, padLeft + gridW, y));
+      }
+      svg.appendChild(minorGroup);
+
+      // Major grid
+      const majorGroup = document.createElementNS(ns, "g");
+      majorGroup.setAttribute("stroke", "#8fd3f4");
+      majorGroup.setAttribute("stroke-width", "1.4");
+      for (let i = 0; i <= cols; i++) {
+        const x = padLeft + i * UNIT_PX;
+        majorGroup.appendChild(lineEl(x, padTop, x, padTop + gridH));
+      }
+      for (let j = 0; j <= rows; j++) {
+        const y = padTop + j * UNIT_PX;
+        majorGroup.appendChild(lineEl(padLeft, y, padLeft + gridW, y));
+      }
+      svg.appendChild(majorGroup);
+
+      // Top-right 1 N scale markers (matching Fig. 7.15)
+      const rx = padLeft + gridW;
+      const ty = padTop;
+      svg.appendChild(lineEl(rx - UNIT_PX, ty - 14, rx - UNIT_PX, ty, "#111827", 1));
+      svg.appendChild(lineEl(rx, ty - 14, rx, ty, "#111827", 1));
+      const hScale = lineEl(rx - UNIT_PX + 2, ty - 8, rx - 2, ty - 8, "#111827", 1.2);
+      hScale.setAttribute("marker-start", `url(#arrow-scale-${id})`);
+      hScale.setAttribute("marker-end", `url(#arrow-scale-${id})`);
+      svg.appendChild(hScale);
+      svg.appendChild(textEl(rx - UNIT_PX / 2, ty - 18, "1 N", 12, "#111827", "middle"));
+
+      svg.appendChild(lineEl(rx, ty, rx + 14, ty, "#111827", 1));
+      svg.appendChild(lineEl(rx, ty + UNIT_PX, rx + 14, ty + UNIT_PX, "#111827", 1));
+      const vScale = lineEl(rx + 8, ty + 2, rx + 8, ty + UNIT_PX - 2, "#111827", 1.2);
+      vScale.setAttribute("marker-start", `url(#arrow-scale-${id})`);
+      vScale.setAttribute("marker-end", `url(#arrow-scale-${id})`);
+      svg.appendChild(vScale);
+      svg.appendChild(textEl(rx + 26, ty + UNIT_PX / 2 + 4, "1 N", 12, "#111827", "middle"));
+
+      const tipX = toX(fx);
+      const tipY = toY(fy);
+
+      if (showComponents) {
+        // Dashed projection lines
+        const dashH = lineEl(ox, tipY, tipX, tipY, "#111827", 1.3);
+        dashH.setAttribute("stroke-dasharray", "5,4");
+        svg.appendChild(dashH);
+
+        const dashV = lineEl(tipX, oy, tipX, tipY, "#111827", 1.3);
+        dashV.setAttribute("stroke-dasharray", "5,4");
+        svg.appendChild(dashV);
+      } else {
+        // Angle arc on problem diagram
+        const rad = thetaDeg <= 30 ? 46 : 34;
+        const arcEndX = ox + rad * Math.cos(thetaRad);
+        const arcEndY = oy - rad * Math.sin(thetaRad);
+        const arc = document.createElementNS(ns, "path");
+        arc.setAttribute("d", `M ${ox + rad} ${oy} A ${rad} ${rad} 0 0 0 ${arcEndX} ${arcEndY}`);
+        arc.setAttribute("fill", "none");
+        arc.setAttribute("stroke", "#111827");
+        arc.setAttribute("stroke-width", "1.3");
+        svg.appendChild(arc);
+
+        const lx = ox + (rad + 18) * Math.cos(thetaRad / 2);
+        const ly = oy - (rad + 18) * Math.sin(thetaRad / 2) + 4;
+        svg.appendChild(haloText(lx, ly, `${thetaDeg}°`, 12));
+      }
+
+      // Main force F (light green)
+      const mainVec = lineEl(ox, oy, tipX, tipY, "#8cc674", 2.8);
+      mainVec.setAttribute("marker-end", `url(#arrow-light-${id})`);
+      svg.appendChild(mainVec);
+
+      // Label F along midpoint (above-left of the vector)
+      const lenPx = Math.hypot(tipX - ox, tipY - oy) || 1;
+      const nx = (tipY - oy) / lenPx; // points up-left
+      const ny = -(tipX - ox) / lenPx;
+      const mx = (ox + tipX) / 2 + nx * 16;
+      const my = (oy + tipY) / 2 + ny * 16 + 4;
+      svg.appendChild(haloText(mx, my, `${F} N`, 13));
+
+      if (showComponents) {
+        // Dark green Fx
+        const fxLine = lineEl(ox, oy, tipX, oy, "#006e1f", 2.8);
+        fxLine.setAttribute("marker-end", `url(#arrow-dark-${id})`);
+        svg.appendChild(fxLine);
+
+        // Dark green Fy
+        const fyLine = lineEl(ox, oy, ox, tipY, "#006e1f", 2.8);
+        fyLine.setAttribute("marker-end", `url(#arrow-dark-${id})`);
+        svg.appendChild(fyLine);
+
+        const fxFmt = formatExactOrApprox(fx);
+        const fyFmt = formatExactOrApprox(fy);
+        svg.appendChild(haloText((ox + tipX) / 2, oy + 20, `${fxFmt.text} N`, 13));
+        svg.appendChild(haloText(ox - 10, (oy + tipY) / 2 + 4, `${fyFmt.text} N`, 13, "end"));
+      }
+
+      return svg;
+    }
+
+    function buildAlgebraicSvg(thetaDeg) {
+      const id = ++uidCounter;
+      const thetaRad = (thetaDeg * Math.PI) / 180;
+
+      // Normalized visual size for crisp Fig. 7.16 diagram
+      const diagLen = 210;
+      const w = Math.max(95, diagLen * Math.cos(thetaRad));
+      const h = Math.max(85, diagLen * Math.sin(thetaRad));
+
+      const padLeft = 92;
+      const padRight = 22;
+      const padTop = 58;
+      const padBottom = 36;
+
+      const svgW = padLeft + w + padRight;
+      const svgH = padTop + h + padBottom;
+      const ox = padLeft;
+      const oy = padTop + h;
+      const tipX = ox + w;
+      const tipY = oy - h;
+
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", svgW);
+      svg.setAttribute("height", svgH);
+      svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+      svg.style.maxWidth = "100%";
+      svg.style.height = "auto";
+      svg.style.display = "block";
+
+      addMarkers(svg, id);
+
+      // Small x-y coordinate indicator at top-left (matching Fig. 7.16)
+      const ax = ox;
+      const ay = tipY - 22;
+      const yAxis = lineEl(ax, ay, ax, ay - 24, "#111827", 1.1);
+      yAxis.setAttribute("marker-end", `url(#arrow-scale-${id})`);
+      svg.appendChild(yAxis);
+
+      const xAxis = lineEl(ax, ay, ax + 24, ay, "#111827", 1.1);
+      xAxis.setAttribute("marker-end", `url(#arrow-scale-${id})`);
+      svg.appendChild(xAxis);
+
+      // Right angle square
+      const sq = document.createElementNS(ns, "polyline");
+      sq.setAttribute("points", `${ax},${ay - 7} ${ax + 7},${ay - 7} ${ax + 7},${ay}`);
+      sq.setAttribute("fill", "none");
+      sq.setAttribute("stroke", "#111827");
+      sq.setAttribute("stroke-width", "1");
+      svg.appendChild(sq);
+
+      const yLbl = textEl(ax, ay - 28, "y", 12, "#111827", "middle");
+      yLbl.setAttribute("font-style", "italic");
+      svg.appendChild(yLbl);
+
+      const xLbl = textEl(ax + 31, ay + 4, "x", 12, "#111827", "middle");
+      xLbl.setAttribute("font-style", "italic");
+      svg.appendChild(xLbl);
+
+      // Dashed rectangle lines
+      const dashH = lineEl(ox, tipY, tipX, tipY, "#111827", 1.3);
+      dashH.setAttribute("stroke-dasharray", "5,4");
+      svg.appendChild(dashH);
+
+      const dashV = lineEl(tipX, oy, tipX, tipY, "#111827", 1.3);
+      dashV.setAttribute("stroke-dasharray", "5,4");
+      svg.appendChild(dashV);
+
+      // Angle arc theta
+      const rad = thetaDeg <= 30 ? 44 : 32;
+      const arcEndX = ox + rad * Math.cos(thetaRad);
+      const arcEndY = oy - rad * Math.sin(thetaRad);
+      const arc = document.createElementNS(ns, "path");
+      arc.setAttribute("d", `M ${ox + rad} ${oy} A ${rad} ${rad} 0 0 0 ${arcEndX} ${arcEndY}`);
+      arc.setAttribute("fill", "none");
+      arc.setAttribute("stroke", "#111827");
+      arc.setAttribute("stroke-width", "1.3");
+      svg.appendChild(arc);
+
+      const lx = ox + (rad + 14) * Math.cos(thetaRad / 2);
+      const ly = oy - (rad + 14) * Math.sin(thetaRad / 2) + 4;
+      svg.appendChild(textEl(lx, ly, "θ", 13, "#111827", "middle"));
+
+      // Main force F (light green)
+      const mainVec = lineEl(ox, oy, tipX, tipY, "#8cc674", 2.8);
+      mainVec.setAttribute("marker-end", `url(#arrow-light-${id})`);
+      svg.appendChild(mainVec);
+
+      const lenPx = Math.hypot(w, h) || 1;
+      const fMidX = (ox + tipX) / 2 + (-h / lenPx) * 14;
+      const fMidY = (oy + tipY) / 2 + (-w / lenPx) * 14 + 4;
+      const fLbl = textEl(fMidX, fMidY, "F", 13, "#111827", "middle");
+      fLbl.setAttribute("font-style", "italic");
+      svg.appendChild(fLbl);
+
+      // Dark green Fx and Fy
+      const fxLine = lineEl(ox, oy, tipX, oy, "#006e1f", 2.8);
+      fxLine.setAttribute("marker-end", `url(#arrow-dark-${id})`);
+      svg.appendChild(fxLine);
+
+      const fyLine = lineEl(ox, oy, ox, tipY, "#006e1f", 2.8);
+      fyLine.setAttribute("marker-end", `url(#arrow-dark-${id})`);
+      svg.appendChild(fyLine);
+
+      // Labels Fx = F cos θ and Fy = F sin θ
+      createRichLabel(svg, (ox + tipX) / 2, oy + 22, [
+        { text: "F", italic: true },
+        { text: "x", italic: true, sub: true },
+        { text: " = ", resetDy: true },
+        { text: "F", italic: true },
+        { text: " cos θ" }
+      ], "middle", 13);
+
+      createRichLabel(svg, ox - 10, (oy + tipY) / 2 + 4, [
+        { text: "F", italic: true },
+        { text: "y", italic: true, sub: true },
+        { text: " = ", resetDy: true },
+        { text: "F", italic: true },
+        { text: " sin θ" }
+      ], "end", 13);
+
+      return svg;
+    }
+
+    function renderExercise(ex) {
+      currentExercise = ex;
+      const { F, theta } = ex;
+      const thetaRad = (theta * Math.PI) / 180;
+      const fx = F * Math.cos(thetaRad);
+      const fy = F * Math.sin(thetaRad);
+      const fxFmt = formatExactOrApprox(fx);
+      const fyFmt = formatExactOrApprox(fy);
+
+      document.getElementById("givenBox").innerHTML = `
+        Magnitude: <strong><i>F</i> = ${F} N</strong><br />
+        Direction: <strong><i>θ</i> = ${theta}°</strong> above the positive <i>x</i>-axis
+      `;
+
+      // Problem diagram
+      const probWrap = document.getElementById("problemSvgWrap");
+      probWrap.innerHTML = "";
+      probWrap.appendChild(buildGridSvg(F, theta, false));
+
+      // Fig. 7.15 & Fig. 7.16
+      const fig715Wrap = document.getElementById("fig715Wrap");
+      fig715Wrap.innerHTML = "";
+      fig715Wrap.appendChild(buildGridSvg(F, theta, true));
+
+      const fig716Wrap = document.getElementById("fig716Wrap");
+      fig716Wrap.innerHTML = "";
+      fig716Wrap.appendChild(buildAlgebraicSvg(theta));
+
+      // Algebraic working
+      document.getElementById("mathBlock").innerHTML = `
+        <div class="math-row">
+          <div><strong>Horizontal component:</strong></div>
+          <div>
+            <i>F</i><sub><i>x</i></sub> = <i>F</i> cos <i>θ</i>
+            = ${F} cos ${theta}°
+            ${fxFmt.prefix} <strong>${fxFmt.text} N</strong>
+          </div>
+        </div>
+        <div class="math-row">
+          <div><strong>Vertical component:</strong></div>
+          <div>
+            <i>F</i><sub><i>y</i></sub> = <i>F</i> sin <i>θ</i>
+            = ${F} sin ${theta}°
+            ${fyFmt.prefix} <strong>${fyFmt.text} N</strong>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("finalAnswer").innerHTML = `
+        Therefore, the horizontal component is <strong>${fxFmt.text} N</strong> (along the +<i>x</i>-axis)
+        and the vertical component is <strong>${fyFmt.text} N</strong> (along the +<i>y</i>-axis).
+      `;
+    }
+
+    const solutionCard = document.getElementById("solutionCard");
+    const toggleBtn = document.getElementById("toggleBtn");
+
+    toggleBtn.addEventListener("click", () => {
+      const hidden = solutionCard.classList.toggle("hidden");
+      toggleBtn.textContent = hidden ? "Show Solution" : "Hide Solution";
+    });
+
+    document.getElementById("newBtn").addEventListener("click", () => {
+      renderExercise(generateRandomExercise());
+      solutionCard.classList.add("hidden");
+      toggleBtn.textContent = "Show Solution";
+    });
+
+    renderExercise(getDefaultExercise());
+  </script>
+</body>
+</html>
