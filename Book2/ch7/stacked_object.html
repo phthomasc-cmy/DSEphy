@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stacked Objects & Friction — Interactive Physics Lab</title>
+  <style>
+    :root {
+      --primary: #d9534f;
+      --accent: #2b7bba;
+      --green: #1f9d55;
+      --purple: #8e44ad;
+      --orange: #e67e22;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --muted: #6c7a89;
+      --border: #dfe6e9;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+    header {
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      color: #fff; padding: 1.1rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    header p { margin: 0.2rem 0 0; font-size: 0.88rem; color: #cfd8dc; }
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      border: none; padding: 0.55rem 1.05rem; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+      background: rgba(255,255,255,0.14); color: #fff;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.25); }
+    .tab-btn.active { background: #fff; color: #2c3e50; }
+
+    main { max-width: 1140px; margin: 1.4rem auto; padding: 0 1rem 3rem; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border-radius: 12px; padding: 1.3rem;
+      border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      margin-bottom: 1.2rem;
+    }
+    h2 { margin-top: 0; font-size: 1.22rem; color: var(--primary); }
+    h3 { margin-top: 0.5rem; font-size: 1.05rem; color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.2rem; }
+    .pill-group { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .pill {
+      padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--accent);
+      background: #fff; color: var(--accent); cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .pill.active, .pill:hover { background: var(--accent); color: #fff; }
+
+    .callout {
+      background: #eef6fc; border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem; border-radius: 0 8px 8px 0; margin: 0.8rem 0;
+    }
+    .callout.warn { background: #fef5ec; border-left-color: var(--orange); }
+    .callout.success { background: #eefaf3; border-left-color: var(--green); }
+
+    .fbd-box {
+      background: #fafbfc; border: 1px dashed #cbd5e1; border-radius: 10px;
+      padding: 0.85rem; text-align: center;
+    }
+    canvas {
+      width: 100%; max-width: 100%; background: #ffffff;
+      border: 1px solid var(--border); border-radius: 10px; display: block;
+    }
+    .controls { display: flex; flex-direction: column; gap: 0.8rem; }
+    .control-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.8rem; align-items: center;
+      font-size: 0.9rem;
+    }
+    .control-row input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+    .val-badge {
+      background: #edf2f7; padding: 0.15rem 0.55rem; border-radius: 6px;
+      font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.85rem;
+    }
+    .btn {
+      border: none; padding: 0.52rem 0.95rem; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.88rem; transition: 0.15s;
+      background: var(--accent); color: #fff;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.secondary { background: #64748b; }
+    .btn.danger { background: var(--primary); }
+    .btn.green { background: var(--green); }
+    .btn.purple { background: var(--purple); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.7rem; margin-top: 0.9rem;
+    }
+    .metric {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.6rem 0.75rem; text-align: center;
+    }
+    .metric .label { font-size: 0.78rem; color: var(--muted); }
+    .metric .num { font-size: 1.04rem; font-weight: 700; margin-top: 0.15rem; font-variant-numeric: tabular-nums; }
+
+    .quiz-input-row {
+      display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.6rem 0;
+    }
+    input[type="number"], select {
+      padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .feedback { margin-top: 0.9rem; padding: 0.9rem 1rem; border-radius: 8px; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #eafaf1; border: 1px solid #a9dfbf; color: #196f3d; }
+    .feedback.bad { background: #fdedec; border: 1px solid #f5b7b1; color: #922b21; }
+
+    .score-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      background: #f8fafc; padding: 0.7rem 1rem; border-radius: 8px; border: 1px solid var(--border);
+      margin-bottom: 1rem; font-weight: 600;
+    }
+    .formula {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      background: #f8fafc; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Stacked Objects &amp; Relative Friction Lab</h1>
+    <p>Interactive Notes • Live Physics Simulation • Random Exercise Generator</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('notes', this)">1. Interactive Notes</button>
+    <button class="tab-btn" onclick="switchTab('sim', this)">2. Physics Simulation</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">3. Random Exercise</button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: INTERACTIVE NOTES ==================== -->
+  <section id="notes" class="panel active">
+    <div class="card">
+      <h2>Concept 1: Why Does the Top Box Move? (Newton's 3rd Law)</h2>
+      <p>
+        When a worker pushes a trolley carrying boxes, the worker pushes <strong>only the trolley</strong>—not the boxes directly.
+        So what force accelerates the boxes forward?
+      </p>
+      <div class="callout">
+        <strong>Key Idea:</strong> As the trolley moves right, the boxes exert friction <strong>to the left</strong> on the trolley to oppose sliding.
+        By <strong>Newton's Third Law</strong>, the trolley exerts an equal and opposite friction <strong>to the right</strong> on the boxes.
+        <em>It is this friction that moves the boxes!</em>
+      </div>
+
+      <h3>Interactive Free-Body Diagram Inspector (Example 7.4)</h3>
+      <p>
+        Box <em>A</em> (<span class="formula">1 kg</span>) sits on Box <em>B</em> (<span class="formula">1 kg</span>) on a rough table.
+        A force of <span class="formula">4 N</span> pushes <em>B</em> right, and both move together at <span class="formula">1 m s⁻²</span>.
+        Click each view below to inspect the forces:
+      </p>
+      <div class="pill-group" id="fbd-pills">
+        <button class="pill active" onclick="setFBD('A', this)">Box A Only</button>
+        <button class="pill" onclick="setFBD('B', this)">Box B Only</button>
+        <button class="pill" onclick="setFBD('SYS', this)">System (A + B)</button>
+      </div>
+      <div class="grid-2">
+        <div class="fbd-box">
+          <svg id="fbd-svg" viewBox="0 0 420 225" width="100%" style="max-width:420px;"></svg>
+        </div>
+        <div id="fbd-explain" class="callout success" style="margin:0;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Concept 2: Friction &amp; Relative Sliding Motion (Conveyor Belt)</h2>
+      <p>
+        Friction always opposes <strong>relative sliding motion</strong> (or the <em>tendency</em> of relative sliding) between contacting surfaces—it does <em>not</em> always oppose the object's motion!
+      </p>
+      <div class="pill-group" id="belt-pills">
+        <button class="pill active" onclick="setBeltNote('a', this)">Fig. a: Block Dropped on Moving Belt</button>
+        <button class="pill" onclick="setBeltNote('b', this)">Fig. b: Same Constant Velocity</button>
+        <button class="pill" onclick="setBeltNote('c', this)">Fig. c: Belt Accelerates</button>
+      </div>
+      <div class="grid-2">
+        <div class="fbd-box">
+          <svg id="belt-svg" viewBox="0 0 420 195" width="100%" style="max-width:420px;"></svg>
+        </div>
+        <div id="belt-explain" class="callout" style="margin:0;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: SIMULATION ==================== -->
+  <section id="sim" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.8rem;">
+        <h2 style="margin:0;">Live Physics Simulator</h2>
+        <div class="pill-group" style="margin:0;">
+          <button class="pill active" id="mode-stack-btn" onclick="setSimMode('stack')">Stacked Boxes (A on B)</button>
+          <button class="pill" id="mode-belt-btn" onclick="setSimMode('belt')">Conveyor Belt</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: 1.65fr 1fr;">
+        <div>
+          <canvas id="simCanvas" width="700" height="350"></canvas>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.8rem; align-items:center;">
+            <button class="btn green" id="playBtn" onclick="toggleSim()">Pause</button>
+            <button class="btn secondary" onclick="resetSim()">Reset</button>
+
+            <span id="stack-presets" style="display:inline-flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <button class="btn" onclick="applyStackPreset(1)">Preset: Example 7.4</button>
+              <button class="btn danger" onclick="applyStackPreset(2)">Preset: Top Box Slips!</button>
+            </span>
+
+            <span id="belt-presets" style="display:none; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn" onclick="applyBeltPreset('a')">Fig. a: Drop Block (v=0)</button>
+              <button class="btn purple" onclick="applyBeltPreset('b')">Fig. b: Same Speed (f=0)</button>
+              <button class="btn danger" onclick="applyBeltPreset('c')">Fig. c: Belt Accelerates</button>
+            </span>
+          </div>
+
+          <div class="metrics" id="sim-metrics"></div>
+        </div>
+
+        <div class="card" style="margin:0; background:#fafbfc;">
+          <h3 style="margin-top:0;">Parameters</h3>
+          <div id="stack-controls" class="controls">
+            <div class="control-row">
+              <span>Mass of Box A (m<sub>A</sub>)</span>
+              <span class="val-badge" id="val-mA">1.0 kg</span>
+              <input type="range" id="in-mA" min="0.5" max="5" step="0.5" value="1" oninput="updateSimParams()">
+            </div>
+            <div class="control-row">
+              <span>Mass of Box B (m<sub>B</sub>)</span>
+              <span class="val-badge" id="val-mB">1.0 kg</span>
+              <input type="range" id="in-mB" min="0.5" max="5" step="0.5" value="1" oninput="updateSimParams()">
+            </div>
+            <div class="control-row">
+              <span>Applied Force on B (F)</span>
+              <span class="val-badge" id="val-F">4.0 N</span>
+              <input type="range" id="in-F" min="0" max="30" step="0.5" value="4" oninput="updateSimParams()">
+            </div>
+            <div class="control-row">
+              <span>Table Friction (f'<sub>max</sub>)</span>
+              <span class="val-badge" id="val-ftable">2.0 N</span>
+              <input type="range" id="in-ftable" min="0" max="15" step="0.5" value="2" oninput="updateSimParams()">
+            </div>
+            <div class="control-row">
+              <span>Max Friction A↔B (f<sub>AB,max</sub>)</span>
+              <span class="val-badge" id="val-fabmax">3.0 N</span>
+              <input type="range" id="in-fabmax" min="0.5" max="15" step="0.5" value="3" oninput="updateSimParams()">
+            </div>
+          </div>
+
+          <div id="belt-controls" class="controls" style="display:none;">
+            <div class="control-row">
+              <span>Block Mass (m)</span>
+              <span class="val-badge" id="val-bm">2.0 kg</span>
+              <input type="range" id="in-bm" min="0.5" max="5" step="0.5" value="2" oninput="updateSimParams()">
+            </div>
+            <div class="control-row">
+              <span>Belt Speed (v<sub>belt</sub>)</span>
+              <span class="val-badge" id="val-vb">4.0 m/s</span>
+              <input type="range" id="in-vb" min="0" max="7" step="0.5" value="4" oninput="updateSimParams()">
+            </div>
+            <div class="control-row">
+              <span>Belt Acceleration (a<sub>belt</sub>)</span>
+              <span class="val-badge" id="val-ab">0.0 m/s²</span>
+              <input type="range" id="in-ab" min="-3" max="4" step="0.5" value="0" oninput="updateSimParams()">
+            </div>
+            <div class="control-row">
+              <span>Max Friction (f<sub>max</sub>)</span>
+              <span class="val-badge" id="val-bfmax">5.0 N</span>
+              <input type="range" id="in-bfmax" min="1" max="15" step="0.5" value="5" oninput="updateSimParams()">
+            </div>
+            <div class="callout" style="font-size:0.84rem; margin-top:0.4rem;">
+              <strong>Tip:</strong> Watch the block move past the <strong>background distance posts (0m, 2m, 4m...)</strong>.
+              When the block and belt move together at the same steady speed, friction drops to <strong>0 N</strong>!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: RANDOM EXERCISE ==================== -->
+  <section id="quiz" class="panel">
+    <div class="card">
+      <div class="score-bar">
+        <span>Practice Exercises (Randomized Numbers &amp; Scenarios)</span>
+        <span>Score: <span id="score-val">0</span> / <span id="total-val">0</span></span>
+      </div>
+
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <button class="pill active" onclick="setQuizFilter('all', this)">All Types</button>
+        <button class="pill" onclick="setQuizFilter('stack', this)">Stacked Boxes</button>
+        <button class="pill" onclick="setQuizFilter('belt', this)">Conveyor Belt</button>
+        <button class="btn" onclick="generateQuestion()" style="margin-left:auto;">New Random Question ↻</button>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: 1.3fr 1fr; align-items:start;">
+        <div>
+          <div id="q-text" style="font-size:1.02rem; margin-bottom:1rem;"></div>
+          <div id="q-inputs"></div>
+          <div style="margin-top:1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button class="btn green" id="checkBtn" onclick="checkAnswer()">Check Answer</button>
+            <button class="btn secondary" onclick="toggleHint()">Show Hint</button>
+          </div>
+          <div id="q-hint" class="callout warn" style="display:none;"></div>
+          <div id="q-feedback" class="feedback"></div>
+        </div>
+
+        <div class="fbd-box">
+          <svg id="quiz-svg" viewBox="0 0 400 210" width="100%" style="max-width:400px;"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ================= TAB SWITCHING ================= */
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ================= SVG HELPERS ================= */
+function arrowSVG(x1, y1, x2, y2, color, label, lx, ly) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const ang = Math.atan2(dy, dx);
+  const head = 8;
+  const p1x = x2 - head * Math.cos(ang - Math.PI / 6);
+  const p1y = y2 - head * Math.sin(ang - Math.PI / 6);
+  const p2x = x2 - head * Math.cos(ang + Math.PI / 6);
+  const p2y = y2 - head * Math.sin(ang + Math.PI / 6);
+  return `
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="3" />
+    <polygon points="${x2},${y2} ${p1x},${p1y} ${p2x},${p2y}" fill="${color}" />
+    <text x="${lx}" y="${ly}" fill="${color}" font-size="13" font-weight="bold" text-anchor="middle">${label}</text>
+  `;
+}
+
+/* ================= INTERACTIVE NOTES: FBD ================= */
+function setFBD(mode, btn) {
+  if (btn) {
+    document.querySelectorAll('#fbd-pills .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const svg = document.getElementById('fbd-svg');
+  const exp = document.getElementById('fbd-explain');
+
+  if (mode === 'A') {
+    svg.innerHTML = `
+      ${arrowSVG(165, 36, 255, 36, '#8e44ad', 'a = 1 m s⁻²', 210, 22)}
+      <rect x="160" y="68" width="100" height="70" fill="#a9dfbf" stroke="#27ae60" stroke-width="2" rx="4"/>
+      <text x="210" y="108" font-size="18" font-weight="bold" text-anchor="middle" fill="#1e8449">A (1 kg)</text>
+      ${arrowSVG(210, 140, 310, 140, '#1f9d55', 'f = 1 N (on A by B)', 260, 164)}
+    `;
+    exp.innerHTML = `
+      <strong>Consider Box A alone:</strong><br>
+      The only horizontal force acting on <em>A</em> is the friction <em>f</em> exerted by <em>B</em>.<br><br>
+      By <span class="formula">F<sub>net</sub> = m<sub>A</sub> a</span>:<br>
+      <span class="formula">f = (1)(1) = 1 N</span> (to the right).
+    `;
+  } else if (mode === 'B') {
+    svg.innerHTML = `
+      ${arrowSVG(160, 28, 260, 28, '#8e44ad', 'a = 1 m s⁻²', 210, 16)}
+      <rect x="145" y="72" width="130" height="82" fill="#aed6f1" stroke="#2e86c1" stroke-width="2" rx="4"/>
+      <text x="210" y="118" font-size="18" font-weight="bold" text-anchor="middle" fill="#1b4f72">B (1 kg)</text>
+      ${arrowSVG(45, 113, 145, 113, '#1f9d55', 'F = 4 N', 85, 100)}
+      ${arrowSVG(210, 72, 120, 72, '#e67e22', 'f = 1 N (from A)', 165, 58)}
+      ${arrowSVG(210, 154, 110, 154, '#d9534f', "f' = 2 N (from table)", 160, 178)}
+    `;
+    exp.innerHTML = `
+      <strong>Consider Box B alone:</strong><br>
+      <em>B</em> feels <strong>4 N</strong> right, reaction friction <strong>f = 1 N</strong> left (from <em>A</em>), and table friction <strong>f'</strong> left.<br><br>
+      By <span class="formula">F<sub>net</sub> = m<sub>B</sub> a</span>:<br>
+      <span class="formula">4 − 1 − f' = (1)(1)</span> &rArr; <span class="formula">f' = 2 N</span> (to the left).
+    `;
+  } else {
+    svg.innerHTML = `
+      ${arrowSVG(160, 22, 260, 22, '#8e44ad', 'a = 1 m s⁻²', 210, 12)}
+      <rect x="135" y="42" width="150" height="145" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4" rx="6"/>
+      <rect x="165" y="52" width="90" height="55" fill="#a9dfbf" stroke="#27ae60" stroke-width="2" rx="3"/>
+      <text x="210" y="85" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e8449">A (1 kg)</text>
+      <rect x="145" y="107" width="130" height="70" fill="#aed6f1" stroke="#2e86c1" stroke-width="2" rx="3"/>
+      <text x="210" y="148" font-size="15" font-weight="bold" text-anchor="middle" fill="#1b4f72">B (1 kg)</text>
+      ${arrowSVG(45, 142, 145, 142, '#1f9d55', 'F = 4 N', 85, 130)}
+      ${arrowSVG(210, 177, 110, 177, '#d9534f', "f' = 2 N (table)", 160, 202)}
+    `;
+    exp.innerHTML = `
+      <strong>Alternative — System (A + B):</strong><br>
+      Internal friction <em>f</em> between <em>A</em> and <em>B</em> cancels out as an action–reaction pair!<br><br>
+      By <span class="formula">F<sub>net</sub> = (m<sub>A</sub> + m<sub>B</sub>) a</span>:<br>
+      <span class="formula">4 − f' = (1 + 1)(1)</span> &rArr; <span class="formula">f' = 2 N</span> (to the left).
+    `;
+  }
+}
+
+/* ================= INTERACTIVE NOTES: BELT ================= */
+function setBeltNote(fig, btn) {
+  if (btn) {
+    document.querySelectorAll('#belt-pills .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const svg = document.getElementById('belt-svg');
+  const exp = document.getElementById('belt-explain');
+
+  const beltBase = `
+    <rect x="35" y="128" width="350" height="26" rx="13" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+    <circle cx="75" cy="141" r="9" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+    <circle cx="210" cy="141" r="9" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+    <circle cx="345" cy="141" r="9" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+    <rect x="160" y="72" width="80" height="56" fill="#a0522d" stroke="#5d2e0d" stroke-width="2" rx="3"/>
+  `;
+
+  if (fig === 'a') {
+    svg.innerHTML = beltBase + `
+      <text x="200" y="56" font-size="13" font-weight="bold" text-anchor="middle" fill="#2c3e50">initially at rest (v = 0)</text>
+      ${arrowSVG(35, 110, 105, 110, '#8b4513', 'belt moving', 70, 98)}
+      ${arrowSVG(200, 128, 305, 128, '#1f9d55', 'friction (right)', 295, 114)}
+    `;
+    exp.innerHTML = `
+      <strong>Fig. a — Block released on a moving belt:</strong><br>
+      Initially, the block is stationary while the belt moves right. The block slides <em>left</em> relative to the belt.<br><br>
+      Friction acts <strong>to the right</strong> to oppose relative sliding, so the block <strong>speeds up</strong>!
+    `;
+  } else if (fig === 'b') {
+    svg.innerHTML = beltBase + `
+      ${arrowSVG(165, 50, 240, 50, '#8b4513', 'same constant v', 202, 36)}
+      ${arrowSVG(35, 110, 105, 110, '#8b4513', 'belt v', 70, 98)}
+      <rect x="248" y="88" width="150" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+      <text x="323" y="107" font-size="14" font-weight="bold" fill="#475569" text-anchor="middle">no friction (f = 0 N)</text>
+    `;
+    exp.innerHTML = `
+      <strong>Fig. b — Same constant velocity:</strong><br>
+      Once the block reaches the same velocity as the belt, there is <strong>no relative sliding motion</strong> and no tendency to slide.<br><br>
+      Therefore, <strong>no friction arises (f = 0 N)</strong>!
+    `;
+  } else {
+    svg.innerHTML = beltBase + `
+      ${arrowSVG(160, 50, 245, 50, '#8e44ad', 'common acceleration a', 202, 36)}
+      ${arrowSVG(200, 128, 305, 128, '#1f9d55', 'static friction', 295, 114)}
+    `;
+    exp.innerHTML = `
+      <strong>Fig. c — Belt accelerates forward:</strong><br>
+      If the belt speeds up, the block <em>tends</em> to lag behind (slide left relative to the belt).<br><br>
+      Static friction arises <strong>to the right</strong> to oppose this tendency, accelerating the block at the <strong>same rate</strong> as the belt (<span class="formula">f = m a</span>).
+    `;
+  }
+}
+
+/* ================= SIMULATION ================= */
+const sim = {
+  mode: 'stack',
+  running: true,
+  lastTime: null,
+  // Stack state
+  mA: 1, mB: 1, F: 4, ftableMax: 2, fabMax: 3,
+  xA: 165, xB: 165, vA: 0, vB: 0, aA: 0, aB: 0,
+  fAB: 0, fTable: 0, slipping: false,
+  // Belt state
+  bm: 2, vBeltTarget: 4, aBelt: 0, bfMax: 5,
+  vBelt: 4, xBlock: 120, vBlock: 4, aBlock: 0, fBelt: 0, beltSlipping: false,
+  beltPhase: 0, wheelAngle: 0
+};
+
+function setSimMode(mode) {
+  sim.mode = mode;
+  document.getElementById('mode-stack-btn').classList.toggle('active', mode === 'stack');
+  document.getElementById('mode-belt-btn').classList.toggle('active', mode === 'belt');
+  document.getElementById('stack-controls').style.display = mode === 'stack' ? 'flex' : 'none';
+  document.getElementById('belt-controls').style.display = mode === 'belt' ? 'flex' : 'none';
+  document.getElementById('stack-presets').style.display = mode === 'stack' ? 'inline-flex' : 'none';
+  document.getElementById('belt-presets').style.display = mode === 'belt' ? 'inline-flex' : 'none';
+  resetSim();
+}
+
+function updateSimParams() {
+  sim.mA = parseFloat(document.getElementById('in-mA').value);
+  sim.mB = parseFloat(document.getElementById('in-mB').value);
+  sim.F = parseFloat(document.getElementById('in-F').value);
+  sim.ftableMax = parseFloat(document.getElementById('in-ftable').value);
+  sim.fabMax = parseFloat(document.getElementById('in-fabmax').value);
+
+  document.getElementById('val-mA').textContent = sim.mA.toFixed(1) + ' kg';
+  document.getElementById('val-mB').textContent = sim.mB.toFixed(1) + ' kg';
+  document.getElementById('val-F').textContent = sim.F.toFixed(1) + ' N';
+  document.getElementById('val-ftable').textContent = sim.ftableMax.toFixed(1) + ' N';
+  document.getElementById('val-fabmax').textContent = sim.fabMax.toFixed(1) + ' N';
+
+  sim.bm = parseFloat(document.getElementById('in-bm').value);
+  sim.vBeltTarget = parseFloat(document.getElementById('in-vb').value);
+  sim.aBelt = parseFloat(document.getElementById('in-ab').value);
+  sim.bfMax = parseFloat(document.getElementById('in-bfmax').value);
+
+  document.getElementById('val-bm').textContent = sim.bm.toFixed(1) + ' kg';
+  document.getElementById('val-vb').textContent = sim.vBeltTarget.toFixed(1) + ' m/s';
+  document.getElementById('val-ab').textContent = sim.aBelt.toFixed(1) + ' m/s²';
+  document.getElementById('val-bfmax').textContent = sim.bfMax.toFixed(1) + ' N';
+}
+
+function applyStackPreset(p) {
+  if (p === 1) {
+    document.getElementById('in-mA').value = 1;
+    document.getElementById('in-mB').value = 1;
+    document.getElementById('in-F').value = 4;
+    document.getElementById('in-ftable').value = 2;
+    document.getElementById('in-fabmax').value = 3;
+  } else {
+    document.getElementById('in-mA').value = 1;
+    document.getElementById('in-mB').value = 1;
+    document.getElementById('in-F').value = 14;
+    document.getElementById('in-ftable').value = 2;
+    document.getElementById('in-fabmax').value = 2;
+  }
+  updateSimParams();
+  resetSim();
+}
+
+function applyBeltPreset(fig) {
+  if (fig === 'a') {
+    document.getElementById('in-bm').value = 2;
+    document.getElementById('in-vb').value = 4.5;
+    document.getElementById('in-ab').value = 0;
+    document.getElementById('in-bfmax').value = 4;
+    updateSimParams();
+    sim.vBelt = 4.5; sim.vBlock = 0; sim.xBlock = 90;
+  } else if (fig === 'b') {
+    document.getElementById('in-bm').value = 2;
+    document.getElementById('in-vb').value = 3.5;
+    document.getElementById('in-ab').value = 0;
+    document.getElementById('in-bfmax').value = 5;
+    updateSimParams();
+    sim.vBelt = 3.5; sim.vBlock = 3.5; sim.xBlock = 100;
+  } else {
+    document.getElementById('in-bm').value = 2;
+    document.getElementById('in-vb').value = 1.0;
+    document.getElementById('in-ab').value = 1.5;
+    document.getElementById('in-bfmax').value = 5;
+    updateSimParams();
+    sim.vBelt = 1.0; sim.vBlock = 1.0; sim.xBlock = 100;
+  }
+}
+
+function toggleSim() {
+  sim.running = !sim.running;
+  document.getElementById('playBtn').textContent = sim.running ? 'Pause' : 'Play';
+}
+
+function resetSim() {
+  sim.xA = 165; sim.xB = 165; sim.vA = 0; sim.vB = 0;
+  sim.xBlock = 100;
+  sim.vBelt = sim.vBeltTarget;
+  sim.vBlock = sim.vBeltTarget;
+}
+
+function stepPhysics(dt) {
+  if (sim.mode === 'stack') {
+    const pxPerM = 35;
+    if (sim.vB <= 0.001 && sim.F <= sim.ftableMax) {
+      sim.aA = 0; sim.aB = 0; sim.vA = 0; sim.vB = 0;
+      sim.fTable = sim.F; sim.fAB = 0; sim.slipping = false;
+    } else {
+      sim.fTable = sim.ftableMax;
+      const aCommon = (sim.F - sim.fTable) / (sim.mA + sim.mB);
+      const fReq = sim.mA * Math.max(0, aCommon);
+      const relV = sim.vB - sim.vA;
+
+      if (Math.abs(relV) < 0.03 && fReq <= sim.fabMax) {
+        sim.slipping = false;
+        sim.aA = aCommon; sim.aB = aCommon;
+        sim.fAB = Math.max(0, fReq);
+        sim.vA = Math.max(0, sim.vA + sim.aA * dt);
+        sim.vB = sim.vA;
+      } else {
+        sim.slipping = true;
+        sim.fAB = sim.fabMax;
+        sim.aA = sim.fAB / sim.mA;
+        sim.aB = (sim.F - sim.fAB - sim.fTable) / sim.mB;
+        sim.vA = Math.max(0, sim.vA + sim.aA * dt);
+        sim.vB = Math.max(0, sim.vB + sim.aB * dt);
+      }
+      sim.xA += sim.vA * pxPerM * dt;
+      sim.xB += sim.vB * pxPerM * dt;
+
+      if (sim.xB > 620) {
+        const diff = sim.xA - sim.xB;
+        sim.xB = 165;
+        sim.xA = 165 + diff;
+      }
+      if (sim.xB - sim.xA > 140) {
+        sim.xA = sim.xB; sim.vA = 0; sim.vB = 0;
+      }
+    }
+  } else {
+    const pxPerM = 38;
+    if (Math.abs(sim.aBelt) > 0.01) {
+      sim.vBelt = Math.max(0, Math.min(7, sim.vBelt + sim.aBelt * dt));
+    } else {
+      sim.vBelt = sim.vBeltTarget;
+    }
+
+    const effectiveBeltAccel = (sim.vBelt >= 7 && sim.aBelt > 0) || (sim.vBelt <= 0 && sim.aBelt < 0) ? 0 : sim.aBelt;
+    const diffV = sim.vBelt - sim.vBlock;
+
+    if (Math.abs(diffV) > 0.06) {
+      sim.beltSlipping = true;
+      const dir = diffV > 0 ? 1 : -1;
+      sim.fBelt = dir * sim.bfMax;
+      sim.aBlock = sim.fBelt / sim.bm;
+      const nextV = sim.vBlock + sim.aBlock * dt;
+      if ((diffV > 0 && nextV >= sim.vBelt) || (diffV < 0 && nextV <= sim.vBelt)) {
+        sim.vBlock = sim.vBelt;
+      } else {
+        sim.vBlock = nextV;
+      }
+    } else {
+      sim.vBlock = sim.vBelt;
+      const fReq = sim.bm * effectiveBeltAccel;
+      if (Math.abs(fReq) <= sim.bfMax) {
+        sim.beltSlipping = false;
+        sim.fBelt = fReq;
+        sim.aBlock = effectiveBeltAccel;
+      } else {
+        sim.beltSlipping = true;
+        sim.fBelt = Math.sign(effectiveBeltAccel) * sim.bfMax;
+        sim.aBlock = sim.fBelt / sim.bm;
+        sim.vBlock += sim.aBlock * dt;
+      }
+    }
+
+    sim.beltPhase = (sim.beltPhase + sim.vBelt * pxPerM * dt) % 40;
+    sim.wheelAngle += (sim.vBelt * pxPerM * dt) / 14;
+    sim.xBlock += sim.vBlock * pxPerM * dt;
+
+    if (sim.xBlock > 600) {
+      sim.xBlock = 65;
+      if (sim.aBelt > 0 && sim.vBelt >= 6.9) {
+        sim.vBelt = 1.0; sim.vBlock = 1.0;
+      }
+    }
+    if (sim.xBlock < 50) sim.xBlock = 580;
+  }
+}
+
+function drawPillLabel(ctx, text, cx, cy, color) {
+  ctx.save();
+  ctx.font = 'bold 12px Segoe UI, sans-serif';
+  const w = ctx.measureText(text).width + 14;
+  const h = 20;
+  const safeCx = Math.max(w / 2 + 6, Math.min(ctx.canvas.width - w / 2 - 6, cx));
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(safeCx - w / 2, cy - h / 2, w, h, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, safeCx, cy + 0.5);
+  ctx.restore();
+}
+
+function drawCleanArrow(ctx, x1, y1, x2, y2, color, label, labelX, labelY) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  ctx.save();
+  // Subtle white halo so arrows lying directly on a box boundary remain crisp
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 5.5;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 9 * Math.cos(ang - Math.PI / 6), y2 - 9 * Math.sin(ang - Math.PI / 6));
+  ctx.lineTo(x2 - 9 * Math.cos(ang + Math.PI / 6), y2 - 9 * Math.sin(ang + Math.PI / 6));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  if (label) drawPillLabel(ctx, label, labelX, labelY, color);
+}
+
+function renderSim() {
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (sim.mode === 'stack') {
+    const tableY = 290;
+    // Table
+    ctx.fillStyle = '#e5dcd5';
+    ctx.fillRect(0, tableY, canvas.width, 60);
+    ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, tableY); ctx.lineTo(canvas.width, tableY); ctx.stroke();
+
+    // Box B (directly on table)
+    const bW = 180, bH = 88;
+    const bY = tableY - bH; // 202
+    ctx.fillStyle = '#aed6f1'; ctx.strokeStyle = '#2e86c1'; ctx.lineWidth = 2.5;
+    ctx.fillRect(sim.xB, bY, bW, bH);
+    ctx.strokeRect(sim.xB, bY, bW, bH);
+    ctx.fillStyle = '#1b4f72'; ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`Box B (${sim.mB} kg)`, sim.xB + bW / 2, bY + 58);
+
+    // Box A (directly on Box B — zero air gap!)
+    const aW = 120, aH = 64;
+    const aX = sim.xA + (bW - aW) / 2;
+    const aY = bY - aH; // 138
+    ctx.fillStyle = '#a9dfbf'; ctx.strokeStyle = '#27ae60'; ctx.lineWidth = 2.5;
+    ctx.fillRect(aX, aY, aW, aH);
+    ctx.strokeRect(aX, aY, aW, aH);
+    ctx.fillStyle = '#1e8449'; ctx.font = 'bold 16px Segoe UI, sans-serif';
+    ctx.fillText(`Box A (${sim.mA} kg)`, aX + aW / 2, aY + 30);
+
+    const lenScale = 4.2;
+
+    // 1. Push Force F (green) -> Lower-left of Box B (arrow at bY + 64, label at bY + 44)
+    if (sim.F > 0.05) {
+      const len = Math.min(90, Math.max(42, sim.F * lenScale));
+      drawCleanArrow(
+        ctx,
+        sim.xB - len, bY + 64,
+        sim.xB, bY + 64,
+        '#1f9d55',
+        `Push F = ${sim.F.toFixed(1)} N`,
+        sim.xB - Math.max(58, len / 2 + 8), bY + 44
+      );
+    }
+
+    // 2. Action-Reaction Friction right ON the touching boundary (y = bY)
+    if (sim.fAB > 0.05) {
+      const len = Math.min(68, Math.max(42, sim.fAB * lenScale));
+
+      // 2a. Friction ON A by B (teal, right-pointing) along bottom edge of Box A (bY - 3)
+      const aStartX = aX + aW / 2 - 5;
+      const aTipX = aStartX + len;
+      drawCleanArrow(
+        ctx,
+        aStartX, bY - 3,
+        aTipX, bY - 3,
+        '#0d9488',
+        `on A: f = ${sim.fAB.toFixed(1)} N`,
+        Math.max(aX + aW + 54, aTipX + 54), bY - 12
+      );
+
+      // 2b. Friction ON B by A (orange, left-pointing) along top edge of Box B (bY + 4)
+      // Label sits in top-left lane (bY + 8), 16px above green Push F label (bY + 44)!
+      const bStartX = aX + aW / 2 + 5;
+      const bTipX = bStartX - len;
+      drawCleanArrow(
+        ctx,
+        bStartX, bY + 4,
+        bTipX, bY + 4,
+        '#d97706',
+        `on B: f = ${sim.fAB.toFixed(1)} N`,
+        Math.min(sim.xB - 54, bTipX - 54), bY + 8
+      );
+    }
+
+    // 3. Table Friction f' (red) right ON the bottom boundary of Box B (tableY)
+    if (sim.fTable > 0.05) {
+      const len = Math.min(90, Math.max(42, sim.fTable * lenScale));
+      drawCleanArrow(
+        ctx,
+        sim.xB + bW / 2 + 10, tableY,
+        sim.xB + bW / 2 + 10 - len, tableY,
+        '#d9534f',
+        `Table f' = ${sim.fTable.toFixed(1)} N`,
+        sim.xB + bW / 2 - 15, tableY + 24
+      );
+    }
+
+    // Status Banner
+    ctx.fillStyle = sim.slipping ? '#c0392b' : (sim.aB > 0 ? '#1e8449' : '#475569');
+    ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'left';
+    const statusText = sim.slipping
+      ? 'SLIPPING! Required friction exceeds max f_AB — Box A lags behind Box B.'
+      : (sim.aB > 0 ? 'Moving TOGETHER without slipping (a_A = a_B).' : 'Stationary (Applied F ≤ Table Friction).');
+    ctx.fillText(statusText, 18, 26);
+
+    document.getElementById('sim-metrics').innerHTML = `
+      <div class="metric"><div class="label">a<sub>A</sub></div><div class="num" style="color:var(--green)">${sim.aA.toFixed(2)} m/s²</div></div>
+      <div class="metric"><div class="label">a<sub>B</sub></div><div class="num" style="color:var(--accent)">${sim.aB.toFixed(2)} m/s²</div></div>
+      <div class="metric"><div class="label">Friction A↔B (f)</div><div class="num">${sim.fAB.toFixed(2)} N</div></div>
+      <div class="metric"><div class="label">Table Friction (f')</div><div class="num">${sim.fTable.toFixed(2)} N</div></div>
+    `;
+  } else {
+    // Background stationary reference markers
+    ctx.save();
+    ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+    ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+    for (let i = 0; i <= 7; i++) {
+      const px = 70 + i * 80;
+      ctx.beginPath(); ctx.moveTo(px, 65); ctx.lineTo(px, 235); ctx.stroke();
+      ctx.fillText(`${i * 2} m`, px, 60);
+    }
+    ctx.restore();
+
+    const beltY = 235;
+    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(45, beltY, 610, 44, 22); ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+    for (let x = 68 + sim.beltPhase; x < 632; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, beltY); ctx.lineTo(x, beltY + 10); ctx.stroke();
+    }
+
+    for (let cx of [75, 212, 350, 487, 625]) {
+      ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(cx, beltY + 22, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, beltY + 22);
+      ctx.lineTo(cx + 12 * Math.cos(sim.wheelAngle), beltY + 22 + 12 * Math.sin(sim.wheelAngle));
+      ctx.stroke();
+    }
+
+    const w = 88, h = 62, y = beltY - h;
+    ctx.fillStyle = '#a0522d'; ctx.strokeStyle = '#5d2e0d'; ctx.lineWidth = 2.5;
+    ctx.fillRect(sim.xBlock, y, w, h); ctx.strokeRect(sim.xBlock, y, w, h);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`${sim.bm} kg`, sim.xBlock + w / 2, y + 36);
+
+    if (sim.vBlock > 0.05) {
+      const vLen = Math.min(90, Math.max(32, sim.vBlock * 14));
+      drawCleanArrow(ctx, sim.xBlock + w / 2 - 15, y - 22, sim.xBlock + w / 2 - 15 + vLen, y - 22, '#8b4513', `v_block = ${sim.vBlock.toFixed(1)} m/s`, sim.xBlock + w / 2 + 15, y - 44);
+    } else {
+      drawPillLabel(ctx, 'v_block = 0.0 m/s (at rest!)', sim.xBlock + w / 2, y - 22, '#8b4513');
+    }
+
+    drawCleanArrow(ctx, 290, beltY + 66, 290 + Math.max(35, sim.vBelt * 15), beltY + 66, '#334155', `Belt speed = ${sim.vBelt.toFixed(1)} m/s`, 350, beltY + 90);
+
+    if (Math.abs(sim.fBelt) > 0.05) {
+      const fLen = Math.sign(sim.fBelt) * Math.min(85, Math.max(40, Math.abs(sim.fBelt) * 8));
+      drawCleanArrow(ctx, sim.xBlock + w / 2, beltY, sim.xBlock + w / 2 + fLen, beltY, '#1f9d55', `f = ${sim.fBelt.toFixed(1)} N`, sim.xBlock + w / 2 + fLen + (fLen > 0 ? 48 : -48), beltY - 14);
+    } else {
+      drawPillLabel(ctx, 'f = 0 N (No friction!)', sim.xBlock + w / 2, beltY + 22, '#1f9d55');
+    }
+
+    ctx.fillStyle = '#1e293b'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'left';
+    const bStat = Math.abs(sim.vBlock - sim.vBelt) > 0.08
+      ? 'Fig. a: Block is slower than belt → Slides relative to belt → Friction speeds block up!'
+      : (Math.abs(sim.fBelt) < 0.05 ? 'Fig. b: Block & belt move at SAME constant speed → No relative sliding → Friction = 0 N!'
+      : (sim.beltSlipping ? 'Belt accelerating too fast → Block slips!' : 'Fig. c: Belt accelerates → Static friction accelerates block at same rate!'));
+    ctx.fillText(bStat, 18, 26);
+
+    document.getElementById('sim-metrics').innerHTML = `
+      <div class="metric"><div class="label">Belt Speed</div><div class="num">${sim.vBelt.toFixed(2)} m/s</div></div>
+      <div class="metric"><div class="label">Block Speed</div><div class="num">${sim.vBlock.toFixed(2)} m/s</div></div>
+      <div class="metric"><div class="label">Block Accel</div><div class="num" style="color:var(--purple)">${sim.aBlock.toFixed(2)} m/s²</div></div>
+      <div class="metric"><div class="label">Friction on Block</div><div class="num" style="color:var(--green)">${sim.fBelt.toFixed(2)} N</div></div>
+    `;
+  }
+}
+
+function loop(ts) {
+  if (!sim.lastTime) sim.lastTime = ts;
+  const dt = Math.min(0.05, (ts - sim.lastTime) / 1000);
+  sim.lastTime = ts;
+  if (sim.running) stepPhysics(dt);
+  renderSim();
+  requestAnimationFrame(loop);
+}
+
+/* ================= RANDOM EXERCISE GENERATOR ================= */
+let quizFilter = 'all';
+let currentQ = null;
+let score = 0, total = 0, answered = false;
+
+function setQuizFilter(f, btn) {
+  quizFilter = f;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  generateQuestion();
+}
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generateQuestion() {
+  answered = false;
+  document.getElementById('q-hint').style.display = 'none';
+  document.getElementById('q-feedback').className = 'feedback';
+  document.getElementById('checkBtn').disabled = false;
+
+  const types = quizFilter === 'stack' ? [0, 1] : (quizFilter === 'belt' ? [2, 3] : [0, 1, 2, 3]);
+  const t = pick(types);
+  const svg = document.getElementById('quiz-svg');
+
+  if (t === 0) {
+    const mA = randInt(1, 4), mB = randInt(1, 5), a = randInt(1, 3), fTable = randInt(1, 6);
+    const F = (mA + mB) * a + fTable, fAB = mA * a;
+    const dir = pick(['right', 'left']), opp = dir === 'right' ? 'left' : 'right';
+
+    currentQ = {
+      type: 'num2', ans1: fAB, dir1: dir, ans2: fTable, dir2: opp,
+      hint: `First apply F_net = m_A × a to Box A alone to get f. Then apply F_net = (m_A + m_B) × a to the whole system to get f'.`,
+      sol: `<b>(a)</b> For Box A: f = m<sub>A</sub>a = (${mA})(${a}) = <b>${fAB} N (to the ${dir})</b>.<br>
+            <b>(b)</b> For System (A + B): F − f' = (m<sub>A</sub> + m<sub>B</sub>)a &rArr; ${F} − f' = (${mA} + ${mB})(${a}) &rArr; f' = <b>${fTable} N (to the ${opp})</b>.`
+    };
+    document.getElementById('q-text').innerHTML = `
+      Box <em>A</em> (mass <strong>${mA} kg</strong>) is placed on top of Box <em>B</em> (mass <strong>${mB} kg</strong>) on a rough table.
+      When a horizontal force of <strong>${F} N</strong> is applied to <em>B</em> to the <strong>${dir}</strong>,
+      both boxes move together at an acceleration of <strong>${a} m s⁻²</strong> to the <strong>${dir}</strong>.<br><br>
+      (a) Find the friction exerted on <em>A</em> by <em>B</em>.<br>
+      (b) Find the friction exerted on <em>B</em> by the table.
+    `;
+    document.getElementById('q-inputs').innerHTML = `
+      <div class="quiz-input-row">
+        <span>(a) Friction on A by B:</span>
+        <input type="number" id="ans1" step="0.1" placeholder="N" style="width:90px"> N
+        <select id="dir1"><option value="right">to the right</option><option value="left">to the left</option></select>
+      </div>
+      <div class="quiz-input-row">
+        <span>(b) Friction on B by table:</span>
+        <input type="number" id="ans2" step="0.1" placeholder="N" style="width:90px"> N
+        <select id="dir2"><option value="right">to the right</option><option value="left">to the left</option></select>
+      </div>
+    `;
+    svg.innerHTML = `
+      <rect x="20" y="160" width="360" height="12" fill="#d7ccc8"/>
+      <rect x="150" y="105" width="100" height="55" fill="#aed6f1" stroke="#2e86c1" stroke-width="2"/>
+      <text x="200" y="138" font-size="14" font-weight="bold" text-anchor="middle">B (${mB} kg)</text>
+      <rect x="165" y="60" width="70" height="45" fill="#a9dfbf" stroke="#27ae60" stroke-width="2"/>
+      <text x="200" y="88" font-size="14" font-weight="bold" text-anchor="middle">A (${mA} kg)</text>
+      ${dir === 'right'
+        ? arrowSVG(55, 132, 150, 132, '#1f9d55', `${F} N`, 95, 120) + arrowSVG(160, 32, 240, 32, '#8e44ad', `${a} m s⁻²`, 200, 20)
+        : arrowSVG(345, 132, 250, 132, '#1f9d55', `${F} N`, 305, 120) + arrowSVG(240, 32, 160, 32, '#8e44ad', `${a} m s⁻²`, 200, 20)
+      }
+    `;
+  } else if (t === 1) {
+    const mA = randInt(1, 4), mB = randInt(1, 4), a = randInt(1, 4), fTable = randInt(2, 8);
+    const F = (mA + mB) * a + fTable, fAB = mA * a;
+
+    currentQ = {
+      type: 'num2_noDir', ans1: a, ans2: fAB,
+      hint: `Treat (A + B) as one system first: a = (F − f_table) / (m_A + m_B). Then find f = m_A × a.`,
+      sol: `<b>(a)</b> System method: a = (F − f') / (m<sub>A</sub> + m<sub>B</sub>) = (${F} − ${fTable}) / (${mA} + ${mB}) = <b>${a} m s⁻²</b>.<br>
+            <b>(b)</b> For Box A: f = m<sub>A</sub>a = (${mA})(${a}) = <b>${fAB} N</b> (to the right).`
+    };
+    document.getElementById('q-text').innerHTML = `
+      Box <em>A</em> (<strong>${mA} kg</strong>) rests on Box <em>B</em> (<strong>${mB} kg</strong>).
+      A force of <strong>${F} N</strong> pushes <em>B</em> to the right, and the table exerts a constant friction of <strong>${fTable} N</strong> to the left on <em>B</em>.
+      The boxes move together without slipping.<br><br>
+      (a) Find the common acceleration of the boxes.<br>
+      (b) Find the magnitude of friction acting on <em>A</em> by <em>B</em>.
+    `;
+    document.getElementById('q-inputs').innerHTML = `
+      <div class="quiz-input-row">
+        <span>(a) Common acceleration:</span>
+        <input type="number" id="ans1" step="0.1" style="width:90px"> m s⁻²
+      </div>
+      <div class="quiz-input-row">
+        <span>(b) Friction on A by B:</span>
+        <input type="number" id="ans2" step="0.1" style="width:90px"> N
+      </div>
+    `;
+    svg.innerHTML = `
+      <rect x="20" y="160" width="360" height="12" fill="#d7ccc8"/>
+      <rect x="150" y="105" width="100" height="55" fill="#aed6f1" stroke="#2e86c1" stroke-width="2"/>
+      <text x="200" y="138" font-size="14" font-weight="bold" text-anchor="middle">B (${mB} kg)</text>
+      <rect x="165" y="60" width="70" height="45" fill="#a9dfbf" stroke="#27ae60" stroke-width="2"/>
+      <text x="200" y="88" font-size="14" font-weight="bold" text-anchor="middle">A (${mA} kg)</text>
+      ${arrowSVG(55, 132, 150, 132, '#1f9d55', `${F} N`, 95, 120)}
+      ${arrowSVG(200, 160, 120, 160, '#d9534f', `${fTable} N`, 155, 188)}
+    `;
+  } else if (t === 2) {
+    const m = randInt(2, 6), a = randInt(1, 4), f = m * a, dir = pick(['right', 'left']);
+    currentQ = {
+      type: 'num1_dir', ans1: f, dir1: dir,
+      hint: `Since the block moves with the belt without slipping, it shares the same acceleration a. Only friction provides this net force!`,
+      sol: `The block tends to lag behind, so static friction acts in the direction of acceleration (to the <b>${dir}</b>).<br>
+            Magnitude: f = ma = (${m})(${a}) = <b>${f} N (to the ${dir})</b>.`
+    };
+    document.getElementById('q-text').innerHTML = `
+      A block of mass <strong>${m} kg</strong> is moving on a conveyor belt. The belt accelerates to the <strong>${dir}</strong> at <strong>${a} m s⁻²</strong>,
+      and the block moves together with the belt without slipping.<br><br>
+      Find the friction acting on the block by the belt.
+    `;
+    document.getElementById('q-inputs').innerHTML = `
+      <div class="quiz-input-row">
+        <span>Friction on block:</span>
+        <input type="number" id="ans1" step="0.1" style="width:90px"> N
+        <select id="dir1"><option value="right">to the right</option><option value="left">to the left</option></select>
+      </div>
+    `;
+    svg.innerHTML = `
+      <rect x="45" y="135" width="310" height="24" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+      <rect x="165" y="80" width="70" height="55" fill="#a0522d" stroke="#5d2e0d" stroke-width="2"/>
+      <text x="200" y="112" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">${m} kg</text>
+      ${dir === 'right'
+        ? arrowSVG(155, 48, 245, 48, '#8e44ad', `a = ${a} m s⁻²`, 200, 34)
+        : arrowSVG(245, 48, 155, 48, '#8e44ad', `a = ${a} m s⁻²`, 200, 34)}
+    `;
+  } else {
+    const isFigB = Math.random() < 0.5;
+    const m = randInt(2, 5), v = randInt(2, 6);
+    if (isFigB) {
+      currentQ = {
+        type: 'num1_only', ans1: 0,
+        hint: `Check whether there is any relative sliding motion or tendency to slide when velocity is constant!`,
+        sol: `Since the block and the belt move at the <b>same constant velocity</b> (${v} m s⁻¹), there is no relative sliding motion and no tendency to slide. Thus, friction = <b>0 N</b>.`
+      };
+      document.getElementById('q-text').innerHTML = `
+        A <strong>${m} kg</strong> block and a rough conveyor belt are both moving to the right at a <strong>constant speed of ${v} m s⁻¹</strong>.<br><br>
+        What is the magnitude of the friction acting on the block?
+      `;
+      document.getElementById('q-inputs').innerHTML = `
+        <div class="quiz-input-row">
+          <span>Friction magnitude:</span>
+          <input type="number" id="ans1" step="0.1" style="width:90px"> N
+        </div>
+      `;
+      svg.innerHTML = `
+        <rect x="45" y="135" width="310" height="24" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <rect x="165" y="80" width="70" height="55" fill="#a0522d" stroke="#5d2e0d" stroke-width="2"/>
+        ${arrowSVG(160, 52, 240, 52, '#8b4513', `v = ${v} m/s`, 200, 38)}
+        ${arrowSVG(55, 118, 130, 118, '#8b4513', `belt v = ${v} m/s`, 92, 105)}
+      `;
+    } else {
+      const f = randInt(4, 12), a = +(f / m).toFixed(2), dir = pick(['right', 'left']);
+      currentQ = {
+        type: 'num1_dir', ans1: a, dir1: dir,
+        hint: `The stationary block slides opposite to the belt's motion relative to the belt. Friction opposes this relative sliding! Use a = f / m.`,
+        sol: `The belt moves ${dir}, so the stationary block slides ${dir === 'right' ? 'left' : 'right'} relative to the belt.
+              Friction therefore pushes the block to the <b>${dir}</b> to speed it up.<br>
+              Acceleration: a = f / m = ${f} / ${m} = <b>${a} m s⁻² (to the ${dir})</b>.`
+      };
+      document.getElementById('q-text').innerHTML = `
+        A stationary <strong>${m} kg</strong> block is gently placed onto a conveyor belt moving at a constant speed of <strong>${v} m s⁻¹ to the ${dir}</strong>.
+        The kinetic friction between the block and the belt is <strong>${f} N</strong>.<br><br>
+        Find the initial acceleration of the block.
+      `;
+      document.getElementById('q-inputs').innerHTML = `
+        <div class="quiz-input-row">
+          <span>Initial acceleration:</span>
+          <input type="number" id="ans1" step="0.01" style="width:90px"> m s⁻²
+          <select id="dir1"><option value="right">to the right</option><option value="left">to the left</option></select>
+        </div>
+      `;
+      svg.innerHTML = `
+        <rect x="45" y="135" width="310" height="24" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <rect x="165" y="80" width="70" height="55" fill="#a0522d" stroke="#5d2e0d" stroke-width="2"/>
+        <text x="200" y="68" font-size="13" font-weight="bold" text-anchor="middle">initially at rest</text>
+        ${dir === 'right'
+          ? arrowSVG(55, 118, 130, 118, '#8b4513', `belt ${v} m/s`, 92, 105)
+          : arrowSVG(345, 118, 270, 118, '#8b4513', `belt ${v} m/s`, 308, 105)}
+      `;
+    }
+  }
+}
+
+function toggleHint() {
+  const h = document.getElementById('q-hint');
+  h.textContent = currentQ.hint;
+  h.style.display = h.style.display === 'none' ? 'block' : 'none';
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const fb = document.getElementById('q-feedback');
+  let correct = false;
+  const close = (a, b) => Math.abs(a - b) <= 0.06;
+
+  if (currentQ.type === 'num2') {
+    const v1 = parseFloat(document.getElementById('ans1').value);
+    const d1 = document.getElementById('dir1').value;
+    const v2 = parseFloat(document.getElementById('ans2').value);
+    const d2 = document.getElementById('dir2').value;
+    correct = close(v1, currentQ.ans1) && d1 === currentQ.dir1 && close(v2, currentQ.ans2) && d2 === currentQ.dir2;
+  } else if (currentQ.type === 'num2_noDir') {
+    const v1 = parseFloat(document.getElementById('ans1').value);
+    const v2 = parseFloat(document.getElementById('ans2').value);
+    correct = close(v1, currentQ.ans1) && close(v2, currentQ.ans2);
+  } else if (currentQ.type === 'num1_dir') {
+    const v1 = parseFloat(document.getElementById('ans1').value);
+    const d1 = document.getElementById('dir1').value;
+    correct = close(v1, currentQ.ans1) && d1 === currentQ.dir1;
+  } else if (currentQ.type === 'num1_only') {
+    const v1 = parseFloat(document.getElementById('ans1').value);
+    correct = close(v1, currentQ.ans1);
+  }
+
+  answered = true;
+  total++;
+  if (correct) score++;
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('total-val').textContent = total;
+  document.getElementById('checkBtn').disabled = true;
+
+  fb.className = 'feedback show ' + (correct ? 'ok' : 'bad');
+  fb.innerHTML = `<strong>${correct ? 'Correct! Well done.' : 'Not quite!'}</strong><br>${currentQ.sol}`;
+}
+
+/* ================= INIT ================= */
+setFBD('A');
+setBeltNote('a');
+updateSimParams();
+generateQuestion();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
