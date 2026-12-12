@@ -5,200 +5,545 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mr. Chan Physics Lab</title>
     <style>
-        /* --- General Page Styles --- */
+        :root {
+            --bg-main: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-card: #162235;
+            --bg-card-hover: #1f324d;
+            --border-subtle: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+
+            /* Badge colors */
+            --badge-sim-bg: rgba(56, 189, 248, 0.15);
+            --badge-sim-text: #7dd3fc;
+            --badge-lab-bg: rgba(52, 211, 153, 0.15);
+            --badge-lab-text: #6ee7b7;
+            --badge-practice-bg: rgba(251, 191, 36, 0.15);
+            --badge-practice-text: #fcd34d;
+            --badge-helper-bg: rgba(167, 139, 250, 0.15);
+            --badge-helper-text: #c4b5fd;
+            --badge-exam-bg: rgba(244, 63, 94, 0.16);
+            --badge-exam-text: #fda4af;
+            --badge-game-bg: rgba(249, 115, 22, 0.16);
+            --badge-game-text: #fdba74;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a2e; /* Dark Blue Background */
-            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.08), transparent 35%);
+            color: var(--text-primary);
             margin: 0;
             padding: 20px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            line-height: 1.45;
         }
 
         .main-wrapper {
-            max-width: 1000px;
+            max-width: 1080px;
             margin: 0 auto;
             width: 100%;
             flex: 1;
         }
 
-        /* --- Header Styles --- */
+        /* --- Header --- */
         header {
             text-align: center;
-            padding: 30px 20px;
-            margin-bottom: 25px;
-            background: linear-gradient(90deg, #ff00cc, #333399); /* Colorful Gradient */
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            padding: 28px 20px;
+            margin-bottom: 22px;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.08), transparent);
+            pointer-events: none;
         }
 
         h1 {
-            font-size: 2.5em;
+            font-size: 2.2rem;
             margin: 0;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
 
         p.subtitle {
-            font-size: 1.1em;
-            opacity: 0.9;
-            margin: 5px 0 0 0;
+            font-size: 1rem;
+            opacity: 0.92;
+            margin: 6px 0 0 0;
         }
 
-        /* --- Navigation Tabs --- */
+        /* --- Search & Filter Toolbar --- */
+        .toolbar {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--text-secondary);
+            pointer-events: none;
+            display: flex;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 13px 75px 13px 42px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #searchInput::placeholder {
+            color: var(--text-muted);
+        }
+
+        #searchInput:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-shortcut {
+            position: absolute;
+            right: 12px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 2px 7px;
+            border-radius: 6px;
+            pointer-events: none;
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 12px;
+            background: var(--border-subtle);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .clear-search-btn:hover {
+            background: #475569;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-right: 4px;
+            font-weight: 600;
+        }
+
+        .filter-chip {
+            background-color: var(--bg-main);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-chip:hover {
+            color: var(--text-primary);
+            border-color: #64748b;
+        }
+
+        .filter-chip.active {
+            background-color: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+
+        /* --- Recently Viewed Bar --- */
+        .recent-bar {
+            display: none;
+            background-color: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+        }
+
+        .recent-bar.visible {
+            display: block;
+        }
+
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .recent-clear {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-decoration: underline;
+        }
+
+        .recent-clear:hover {
+            color: var(--text-primary);
+        }
+
+        .recent-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .recent-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .recent-pill:hover {
+            border-color: var(--accent);
+            background-color: var(--bg-card-hover);
+        }
+
+        /* --- Book Tabs Navigation --- */
         .tabs-nav {
             display: flex;
             gap: 8px;
             overflow-x: auto;
-            padding: 5px 5px 15px 5px;
-            margin-bottom: 20px;
+            padding: 4px 2px 12px 2px;
+            margin-bottom: 14px;
             scrollbar-width: thin;
-            scrollbar-color: #e94560 #16213e;
+            scrollbar-color: #475569 transparent;
         }
 
         .tabs-nav::-webkit-scrollbar {
             height: 6px;
         }
 
-        .tabs-nav::-webkit-scrollbar-track {
-            background: #16213e;
-            border-radius: 10px;
-        }
-
         .tabs-nav::-webkit-scrollbar-thumb {
-            background: #e94560;
+            background: #475569;
             border-radius: 10px;
         }
 
         .tab-btn {
-            background-color: #16213e;
-            color: #a0a0c0;
-            border: 1px solid #2a2a4e;
-            padding: 12px 20px;
-            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 16px;
+            border-radius: 12px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 0.95em;
+            font-size: 0.92rem;
             white-space: nowrap;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
             outline: none;
         }
 
         .tab-btn:hover {
-            color: #ffffff;
-            background-color: #0f3460;
-            transform: translateY(-2px);
+            color: var(--text-primary);
+            background-color: #273549;
+            transform: translateY(-1px);
         }
 
         .tab-btn.active {
             color: #ffffff;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
 
-        /* Specific Color Accents for Active Tabs */
-        .tab-btn[data-target="ch-math"].active { background: linear-gradient(45deg, #00c6ff, #0072ff); border-color: transparent; }
-        .tab-btn[data-target="ch1"].active { background: linear-gradient(45deg, #ff416c, #ff4b2b); border-color: transparent; }
-        .tab-btn[data-target="ch2"].active { background: linear-gradient(45deg, #f7971e, #ffd200); border-color: transparent; color: #1a1a2e; }
-        .tab-btn[data-target="ch3"].active { background: linear-gradient(45deg, #56ab2f, #a8e063); border-color: transparent; color: #1a1a2e; }
-        .tab-btn[data-target="ch4"].active { background: linear-gradient(45deg, #11998e, #38ef7d); border-color: transparent; color: #1a1a2e; }
-        .tab-btn[data-target="ch5"].active { background: linear-gradient(45deg, #00b09b, #96c93d); border-color: transparent; color: #1a1a2e; }
-        .tab-btn[data-target="ch6"].active { background: linear-gradient(45deg, #2193b0, #6dd5ed); border-color: transparent; color: #1a1a2e; }
-        .tab-btn[data-target="ch7"].active { background: linear-gradient(45deg, #3a1c71, #d76d77); border-color: transparent; }
-        .tab-btn[data-target="ch8"].active { background: linear-gradient(45deg, #8e2de2, #4a00e0); border-color: transparent; }
-        .tab-btn[data-target="ch9"].active { background: linear-gradient(45deg, #ec008c, #fc6767); border-color: transparent; }
+        .tab-btn.is-empty {
+            opacity: 0.55;
+        }
 
-        /* --- Tab Content Container --- */
-        .tab-content {
+        .tab-count {
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 10px;
+            background-color: rgba(15, 23, 42, 0.45);
+            color: inherit;
+        }
+
+        /* Active Tab Accents */
+        .tab-btn[data-target="ch-math"].active { background: linear-gradient(135deg, #0284c7, #2563eb); }
+        .tab-btn[data-target="ch1"].active { background: linear-gradient(135deg, #e11d48, #f97316); }
+        .tab-btn[data-target="ch2"].active { background: linear-gradient(135deg, #d97706, #eab308); color: #0f172a; }
+        .tab-btn[data-target="ch3"].active { background: linear-gradient(135deg, #16a34a, #65a30d); }
+        .tab-btn[data-target="ch4"].active,
+        .tab-btn[data-target="ch5"].active,
+        .tab-btn[data-target="ch6"].active,
+        .tab-btn[data-target="ch7"].active,
+        .tab-btn[data-target="ch9"].active { background: linear-gradient(135deg, #475569, #334155); }
+        .tab-btn[data-target="ch8"].active { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+
+        .tab-btn[data-target="ch2"].active .tab-count {
+            background-color: rgba(15, 23, 42, 0.18);
+        }
+
+        /* --- Content Container --- */
+        .tab-content, .search-results-panel {
             display: none;
-            background-color: #16213e;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            border: 1px solid #2a2a4e;
-            animation: fadeIn 0.4s ease-in-out;
+            background-color: var(--bg-surface);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border-subtle);
+            animation: fadeIn 0.25s ease-out;
         }
 
-        .tab-content.active {
+        .tab-content.active, .search-results-panel.active {
             display: block;
         }
 
-        .section-title {
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 1.6em;
-            border-bottom: 2px solid #2a2a4e;
-            padding-bottom: 10px;
+        .book-header {
             display: flex;
-            align-items: center;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
             gap: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 14px;
+            margin-bottom: 22px;
         }
 
-        /* --- Link Cards Grid inside Content --- */
+        .section-title {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .book-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- Topic Groups inside a Book --- */
+        .topic-group {
+            margin-bottom: 28px;
+        }
+
+        .topic-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .topic-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin: 0 0 14px 0;
+        }
+
+        .topic-heading::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            border-radius: 4px;
+            background-color: var(--accent);
+            display: inline-block;
+        }
+
+        /* --- Resource Cards Grid --- */
         .links-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
         }
 
         .sim-link {
             display: flex;
-            align-items: center;
-            justify-content: center;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
             text-decoration: none;
-            color: #fff;
-            background-color: #0f3460;
-            padding: 16px;
-            min-height: 50px;
-            text-align: center;
-            border-radius: 10px;
-            transition: all 0.2s ease;
-            border: 1px solid #1f4068;
-            font-weight: 500;
+            color: var(--text-primary);
+            background-color: var(--bg-card);
+            padding: 15px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
         .sim-link:hover {
-            background-color: #e94560;
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
-            border-color: #e94560;
-            font-weight: bold;
+            background-color: var(--bg-card-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
         }
 
-        /* Grayed out style for empty links */
-        .sim-link[href="#"] {
-            opacity: 0.5;
-            cursor: default;
-        }
-        .sim-link[href="#"]:hover {
-            background-color: #0f3460;
-            transform: none;
-            box-shadow: none;
-            border-color: #1f4068;
-            font-weight: 500;
+        .sim-link.hidden-by-filter {
+            display: none;
         }
 
-        /* Animations */
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .badge-sim { background: var(--badge-sim-bg); color: var(--badge-sim-text); }
+        .badge-lab { background: var(--badge-lab-bg); color: var(--badge-lab-text); }
+        .badge-practice { background: var(--badge-practice-bg); color: var(--badge-practice-text); }
+        .badge-helper { background: var(--badge-helper-bg); color: var(--badge-helper-text); }
+        .badge-exam { background: var(--badge-exam-bg); color: var(--badge-exam-text); }
+        .badge-game { background: var(--badge-game-bg); color: var(--badge-game-text); }
+
+        .book-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        .card-arrow {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: transform 0.18s ease, color 0.18s ease;
+        }
+
+        .sim-link:hover .card-arrow {
+            transform: translateX(3px);
+            color: var(--accent);
+        }
+
+        /* --- Empty / Coming Soon States --- */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            background-color: rgba(15, 23, 42, 0.45);
+            border: 1px dashed var(--border-subtle);
+            border-radius: 14px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px 0;
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            margin: 0 0 14px 0;
+            font-size: 0.95rem;
+        }
+
+        .reset-btn {
+            background-color: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            opacity: 0.9;
+        }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         /* --- Footer --- */
         footer {
             text-align: center;
-            margin-top: 40px;
-            padding: 20px 0;
-            color: #666;
-            font-size: 0.9em;
+            margin-top: 32px;
+            padding: 16px 0;
+            color: var(--text-muted);
+            font-size: 0.88rem;
         }
 
-        @media (max-width: 600px) {
-            h1 { font-size: 1.8em; }
-            .tab-content { padding: 20px; }
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            h1 { font-size: 1.65rem; }
+            .tab-content, .search-results-panel { padding: 18px; }
             .links-grid { grid-template-columns: 1fr; }
+            .search-shortcut { display: none; }
         }
     </style>
 </head>
@@ -207,213 +552,786 @@
     <div class="main-wrapper">
         <header>
             <h1>Mr. Chan Physics Lab</h1>
-            <p class="subtitle">Interactive Simulations & Experiments</p>
+            <p class="subtitle">Interactive Simulations, Experiments, Practices &amp; Solutions</p>
         </header>
 
+        <!-- Search & Filter Toolbar -->
+        <section class="toolbar" aria-label="Search and filter resources">
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search any topic across all books (e.g. Newton, heat, graph, Ex.5, UT1)..."
+                    autocomplete="off"
+                    aria-label="Search physics resources"
+                >
+                <span class="search-shortcut" id="searchShortcut">/</span>
+                <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="Clear search">&times;</button>
+            </div>
+
+            <div class="filter-row" role="group" aria-label="Filter by resource type">
+                <span class="filter-label">Show:</span>
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="sim">Simulations &amp; Labs</button>
+                <button type="button" class="filter-chip" data-filter="practice">Practice &amp; Quizzes</button>
+                <button type="button" class="filter-chip" data-filter="helper">Workbook &amp; Exam Solutions</button>
+            </div>
+        </section>
+
+        <!-- Recently Viewed Strip (auto-hidden until a student opens a link) -->
+        <section class="recent-bar" id="recentBar" aria-label="Recently opened">
+            <div class="recent-header">
+                <span>Recently Opened</span>
+                <button type="button" class="recent-clear" id="clearRecentBtn">Clear history</button>
+            </div>
+            <div class="recent-list" id="recentList"></div>
+        </section>
+
         <!-- Navigation Tabs -->
-        <div class="tabs-nav">
-            <button class="tab-btn active" data-target="ch-math">Basic Maths</button>
-            <button class="tab-btn" data-target="ch1">Book 1</button>
-            <button class="tab-btn" data-target="ch2">Book 2</button>
-            <button class="tab-btn" data-target="ch3">Book 3</button>
-            <button class="tab-btn" data-target="ch4">Book 4</button>
-            <button class="tab-btn" data-target="ch5">Book 5</button>
-            <button class="tab-btn" data-target="ch6">Book 6</button>
-            <button class="tab-btn" data-target="ch7">Book 7</button>
-            <button class="tab-btn" data-target="ch8">Book 8</button>
-            <button class="tab-btn" data-target="ch9">Book 9</button>
-        </div>
+        <nav class="tabs-nav" id="tabsNav" aria-label="Books">
+            <button type="button" class="tab-btn active" data-target="ch-math">Basic Maths <span class="tab-count"></span></button>
+            <button type="button" class="tab-btn" data-target="ch1">Book 1 <span class="tab-count"></span></button>
+            <button type="button" class="tab-btn" data-target="ch2">Book 2 <span class="tab-count"></span></button>
+            <button type="button" class="tab-btn" data-target="ch3">Book 3 <span class="tab-count"></span></button>
+            <button type="button" class="tab-btn is-empty" data-target="ch4">Book 4 <span class="tab-count">Soon</span></button>
+            <button type="button" class="tab-btn is-empty" data-target="ch5">Book 5 <span class="tab-count">Soon</span></button>
+            <button type="button" class="tab-btn is-empty" data-target="ch6">Book 6 <span class="tab-count">Soon</span></button>
+            <button type="button" class="tab-btn is-empty" data-target="ch7">Book 7 <span class="tab-count">Soon</span></button>
+            <button type="button" class="tab-btn" data-target="ch8">Book 8 <span class="tab-count"></span></button>
+            <button type="button" class="tab-btn is-empty" data-target="ch9">Book 9 <span class="tab-count">Soon</span></button>
+        </nav>
+
+        <!-- Global Search Results View -->
+        <section id="searchResultsPanel" class="search-results-panel" aria-live="polite">
+            <div class="book-header">
+                <h2 class="section-title" id="searchResultsTitle">Search Results</h2>
+                <span class="book-subtitle" id="searchResultsCount"></span>
+            </div>
+            <div id="searchResultsGrid" class="links-grid"></div>
+            <div id="searchEmptyState" class="empty-state" style="display: none;">
+                <h3>No matching resources found</h3>
+                <p>Try a shorter keyword like <strong>heat</strong>, <strong>velocity</strong>, <strong>force</strong>, or <strong>quiz</strong>.</p>
+                <button type="button" class="reset-btn" id="resetFromSearch">Clear Search &amp; Filters</button>
+            </div>
+        </section>
 
         <!-- Tab 0: Basic Maths -->
-        <div id="ch-math" class="tab-content active">
-            <h2 class="section-title">Basic Mathematics for Physics</h2>
-            <div class="links-grid">
-                <a href="Basic%20Mathematics/Scientific_notation_01.html" class="sim-link">Scientific Notation Ex.1</a>
-                <a href="Basic%20Mathematics/Scientific_notation_02.html" class="sim-link">Scientific Notation Ex.2</a>
-                <a href="Basic%20Mathematics/SI_Prefixes_01.html" class="sim-link">SI Prefixes & Sig. Figures Practice 1</a>
-                <a href="Basic%20Mathematics/SI_Prefixes_02.html" class="sim-link">SI Prefixes & Sig. Figures Practice 2</a>
-                <a href="Basic%20Mathematics/Similar_triangle_01.html" class="sim-link">Similar Triangle Practice 1</a>
-                <a href="Basic%20Mathematics/Similar_triangle_02.html" class="sim-link">Similar Triangle Practice 2</a>
-                <a href="Basic%20Mathematics/significant_figures.html" class="sim-link">Significant Figures Practice 1</a>
+        <section id="ch-math" class="tab-content active" data-book-name="Basic Maths">
+            <div class="book-header">
+                <h2 class="section-title">Basic Mathematics for Physics</h2>
+                <span class="book-subtitle">Essential skills for calculations &amp; measurements</span>
             </div>
-        </div>
+
+            <div class="topic-group">
+                <h3 class="topic-heading">Numbers, Units &amp; Geometry Practice</h3>
+                <div class="links-grid">
+                    <a href="Basic%20Mathematics/Scientific_notation_01.html" class="sim-link" data-type="practice" data-keywords="standard form powers of 10">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Scientific Notation Ex.1</div>
+                    </a>
+                    <a href="Basic%20Mathematics/Scientific_notation_02.html" class="sim-link" data-type="practice" data-keywords="standard form powers of 10">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Scientific Notation Ex.2</div>
+                    </a>
+                    <a href="Basic%20Mathematics/SI_Prefixes_01.html" class="sim-link" data-type="practice" data-keywords="kilo milli micro mega nano conversion">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">SI Prefixes &amp; Sig. Figures Practice 1</div>
+                    </a>
+                    <a href="Basic%20Mathematics/SI_Prefixes_02.html" class="sim-link" data-type="practice" data-keywords="kilo milli micro mega nano conversion">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">SI Prefixes &amp; Sig. Figures Practice 2</div>
+                    </a>
+                    <a href="Basic%20Mathematics/significant_figures.html" class="sim-link" data-type="practice" data-keywords="sig fig rounding accuracy">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Significant Figures Practice 1</div>
+                    </a>
+                    <a href="Basic%20Mathematics/Similar_triangle_01.html" class="sim-link" data-type="practice" data-keywords="geometry ratio">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Similar Triangle Practice 1</div>
+                    </a>
+                    <a href="Basic%20Mathematics/Similar_triangle_02.html" class="sim-link" data-type="practice" data-keywords="geometry ratio">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Similar Triangle Practice 2</div>
+                    </a>
+                </div>
+            </div>
+        </section>
 
         <!-- Tab 1: Book 1 -->
-        <div id="ch1" class="tab-content">
-            <h2 class="section-title">Book 1</h2>
-            <div class="links-grid">
-                <a href="Book1/Calibrating_thermometer.html" class="sim-link">Calibrating Thermometer</a>
-                <a href="Book1/Convection_wind.html" class="sim-link">Sea Breeze & Land Breeze</a>
-                <a href="Book1/Thermal_Conduction_Simulation.html" class="sim-link">Microscopic View of Thermal Conduction</a>
-                <a href="Book1/Heat_Conduction_Rates_compare.html" class="sim-link">Heat Transfer in Solids, Liquids and Gases</a>
-                <a href="Book1/Rate_of_heat_transfer_in_conductor_and_insulator.html" class="sim-link">Compare Rate of Heat Transfer in Conudctors and Insulators</a>
-                <a href="Book1/Pizza_in_oven.html" class="sim-link">Pizza as Net Emitters & Net Absorbers</a>
-                <a href="Book1/Thermal_Emission_&_Cooling_Simulation.html" class="sim-link">Radiation in Dull Surface and Shinny Surface</a>
-                <a href="Book1/Graphs%20of%20Power%20(P)%20%26%20Energy%20(E).html" class="sim-link">Graphs of Power (P) & Energy (E)</a>
-                <a href="Book1/Heat%20Capacity%20%26%20Specific%20Heat%20Capacity.html" class="sim-link">Heat Capacity & Specific Heat Capacity (1)</a>
-                <a href="Book1/Ch2_2_Checkpoint_Q3.html" class="sim-link">2.2 Checkpoint 2 Q3: Heat Capacity of Soup</a>
-                <a href="Book1/Heat_capacity_and_Specific_heat_capacity.html" class="sim-link">Heat Capacity & Specific Heat Capacity (2)</a>
-                <a href="Book1/Experiment2_1_water_c.html" class="sim-link">Experiment 2.1: Specific Heat Capacity of Water</a>
-                <a href="Book1/Experiment2_2_aluminium_c.html" class="sim-link">Experiment: Specific Heat Capacity of Aluminium</a>
-                <a href="Book1/forward_and_backward_analysis.html" class="sim-link">Backward & Forward Error Analysis in Heat Experiments</a>
-                <a href="Book1/Heating_and_Cooling_Curve.html" class="sim-link">Heating and Cooling curve</a>
-                <a href="Book1/Mixture_Calculation.html" class="sim-link">Mixture: Calculation</a>
-                <a href="Book1/WB_Book_1_EX4_HELPER.html" class="sim-link">Workbook 1 Ex.4 Helper</a>
-                <a href="Book1/Structured_Writing.html" class="sim-link">How to write structured answer (1)</a>
-                <a href="Book1/WB_Book_1_EX5_HELPER.html" class="sim-link">Workbook 1 Ex.5 Helper</a>
-                <a href="Book1/WB_Book_1_EX6_HELPER.html" class="sim-link">Workbook 1 Ex.6 Helper</a>
-                <a href="Book1/S4_Quiz_CH3.html" class="sim-link">Self-Quiz Ch.3</a>
-                <a href="Book1/WB_Book_1_EX7_HELPER.html" class="sim-link">Workbook 1 Ex.7 Helper</a>
-                <a href="Book1/WB_Book_1_EX8_HELPER.html" class="sim-link">Workbook 1 Ex.8 Helper</a>
-                <a href="Book1/Quiz5explain.html" class="sim-link">Quiz 5 Detail solution</a>
-                <a href="Exam/2627_ut1_mc_sol.html" class="sim-link">26-27 UT1 MC Solution</a>
-                <a href="Exam/2627_ut1_lq_sol.html" class="sim-link">26-27 UT1 LQ Solution</a>
+        <section id="ch1" class="tab-content" data-book-name="Book 1">
+            <div class="book-header">
+                <h2 class="section-title">Book 1: Heat &amp; Gases</h2>
+                <span class="book-subtitle">Temperature, Heat Transfer, Specific Heat Capacity &amp; Change of State</span>
             </div>
-        </div>
+
+            <div class="topic-group">
+                <h3 class="topic-heading">Temperature &amp; Heat Transfer (Conduction, Convection, Radiation)</h3>
+                <div class="links-grid">
+                    <a href="Book1/Calibrating_thermometer.html" class="sim-link" data-type="sim" data-keywords="ch1 temperature fixed points ice steam">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Calibrating Thermometer</div>
+                    </a>
+                    <a href="Book1/Convection_wind.html" class="sim-link" data-type="sim" data-keywords="heat transfer convection air current">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Sea Breeze &amp; Land Breeze</div>
+                    </a>
+                    <a href="Book1/Thermal_Conduction_Simulation.html" class="sim-link" data-type="sim" data-keywords="particles vibration electrons heat transfer">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Microscopic View of Thermal Conduction</div>
+                    </a>
+                    <a href="Book1/Heat_Conduction_Rates_compare.html" class="sim-link" data-type="sim" data-keywords="conduction states of matter">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Heat Transfer in Solids, Liquids &amp; Gases</div>
+                    </a>
+                    <a href="Book1/Rate_of_heat_transfer_in_conductor_and_insulator.html" class="sim-link" data-type="sim" data-keywords="conduction metal wood thermal">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Compare Rate of Heat Transfer: Conductors vs Insulators</div>
+                    </a>
+                    <a href="Book1/Pizza_in_oven.html" class="sim-link" data-type="sim" data-keywords="radiation emission absorption">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Pizza as Net Emitters &amp; Net Absorbers</div>
+                    </a>
+                    <a href="Book1/Thermal_Emission_&_Cooling_Simulation.html" class="sim-link" data-type="sim" data-keywords="radiation black silver dull shiny cooling">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Radiation in Dull &amp; Shiny Surfaces</div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="topic-group">
+                <h3 class="topic-heading">Heat Capacity, Experiments &amp; Change of State</h3>
+                <div class="links-grid">
+                    <a href="Book1/Graphs%20of%20Power%20(P)%20%26%20Energy%20(E).html" class="sim-link" data-type="sim" data-keywords="pt watt joule heater">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Graphs of Power (P) &amp; Energy (E)</div>
+                    </a>
+                    <a href="Book1/Heat%20Capacity%20%26%20Specific%20Heat%20Capacity.html" class="sim-link" data-type="sim" data-keywords="ch2 mc delta t thermal">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Heat Capacity &amp; Specific Heat Capacity (1)</div>
+                    </a>
+                    <a href="Book1/Heat_capacity_and_Specific_heat_capacity.html" class="sim-link" data-type="sim" data-keywords="ch2 mc delta t thermal">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Heat Capacity &amp; Specific Heat Capacity (2)</div>
+                    </a>
+                    <a href="Book1/Ch2_2_Checkpoint_Q3.html" class="sim-link" data-type="practice" data-keywords="ch2.2 question exercise">
+                        <div class="card-top"><span class="badge badge-practice">Checkpoint</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">2.2 Checkpoint 2 Q3: Heat Capacity of Soup</div>
+                    </a>
+                    <a href="Book1/Experiment2_1_water_c.html" class="sim-link" data-type="sim" data-keywords="exp lab practical immersion heater joulemeter">
+                        <div class="card-top"><span class="badge badge-lab">Experiment</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Experiment 2.1: Specific Heat Capacity of Water</div>
+                    </a>
+                    <a href="Book1/Experiment2_2_aluminium_c.html" class="sim-link" data-type="sim" data-keywords="exp lab practical metal block">
+                        <div class="card-top"><span class="badge badge-lab">Experiment</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Experiment: Specific Heat Capacity of Aluminium</div>
+                    </a>
+                    <a href="Book1/forward_and_backward_analysis.html" class="sim-link" data-type="sim" data-keywords="heat loss error percentage overestimation underestimation">
+                        <div class="card-top"><span class="badge badge-lab">Analysis</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Backward &amp; Forward Error Analysis in Heat Experiments</div>
+                    </a>
+                    <a href="Book1/Heating_and_Cooling_Curve.html" class="sim-link" data-type="sim" data-keywords="latent heat melting boiling freezing plateau">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Heating and Cooling Curve</div>
+                    </a>
+                    <a href="Book1/Mixture_Calculation.html" class="sim-link" data-type="practice" data-keywords="thermal equilibrium energy conservation ice water">
+                        <div class="card-top"><span class="badge badge-practice">Calculation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Mixture: Calculation</div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="topic-group">
+                <h3 class="topic-heading">Workbook Helpers, Quizzes &amp; Exam Solutions</h3>
+                <div class="links-grid">
+                    <a href="Book1/Structured_Writing.html" class="sim-link" data-type="helper" data-keywords="long question explanation technique">
+                        <div class="card-top"><span class="badge badge-helper">Writing Guide</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">How to Write Structured Answers (1)</div>
+                    </a>
+                    <a href="Book1/WB_Book_1_EX4_HELPER.html" class="sim-link" data-type="helper" data-keywords="workbook exercise 4">
+                        <div class="card-top"><span class="badge badge-helper">WB Helper</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Workbook 1 Ex.4 Helper</div>
+                    </a>
+                    <a href="Book1/WB_Book_1_EX5_HELPER.html" class="sim-link" data-type="helper" data-keywords="workbook exercise 5">
+                        <div class="card-top"><span class="badge badge-helper">WB Helper</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Workbook 1 Ex.5 Helper</div>
+                    </a>
+                    <a href="Book1/WB_Book_1_EX6_HELPER.html" class="sim-link" data-type="helper" data-keywords="workbook exercise 6">
+                        <div class="card-top"><span class="badge badge-helper">WB Helper</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Workbook 1 Ex.6 Helper</div>
+                    </a>
+                    <a href="Book1/WB_Book_1_EX7_HELPER.html" class="sim-link" data-type="helper" data-keywords="workbook exercise 7">
+                        <div class="card-top"><span class="badge badge-helper">WB Helper</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Workbook 1 Ex.7 Helper</div>
+                    </a>
+                    <a href="Book1/WB_Book_1_EX8_HELPER.html" class="sim-link" data-type="helper" data-keywords="workbook exercise 8">
+                        <div class="card-top"><span class="badge badge-helper">WB Helper</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Workbook 1 Ex.8 Helper</div>
+                    </a>
+                    <a href="Book1/S4_Quiz_CH3.html" class="sim-link" data-type="practice" data-keywords="chapter 3 test revision">
+                        <div class="card-top"><span class="badge badge-practice">Quiz</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Self-Quiz Ch.3</div>
+                    </a>
+                    <a href="Book1/Quiz5explain.html" class="sim-link" data-type="helper" data-keywords="answer explanation">
+                        <div class="card-top"><span class="badge badge-exam">Solution</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Quiz 5 Detailed Solution</div>
+                    </a>
+                    <a href="Exam/2627_ut1_mc_sol.html" class="sim-link" data-type="helper" data-keywords="uniform test multiple choice past paper">
+                        <div class="card-top"><span class="badge badge-exam">Exam Sol.</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">26-27 UT1 MC Solution</div>
+                    </a>
+                    <a href="Exam/2627_ut1_lq_sol.html" class="sim-link" data-type="helper" data-keywords="uniform test long question past paper">
+                        <div class="card-top"><span class="badge badge-exam">Exam Sol.</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">26-27 UT1 LQ Solution</div>
+                    </a>
+                </div>
+            </div>
+        </section>
 
         <!-- Tab 2: Book 2 -->
-        <div id="ch2" class="tab-content">
-            <h2 class="section-title">Book 2</h2>
-            <div class="links-grid">
-                <a href="Book2/Displacement_along_a_straight_line.html" class="sim-link">Ch.5 Displacement along a straight line</a>
-                <a href="Book2/Vector_Addition_Tip_to_Tail_Method.html" class="sim-link">Ch.5 Vector addition (Tip to Tail Method)</a>
-                <a href="Book2/2D_average_velocity.html" class="sim-link">Ch.5 Average velocity in 2D</a>
-                <a href="Book2/4x4_average_velocity.html" class="sim-link">Ch.5 Average velocity in 2D (Advance)</a>
-                <a href="Book2/vanda1.html" class="sim-link">Ch.5 Relation between velocity and acceleration (Basic)</a>
-                <a href="Book2/vanda2.html" class="sim-link">Ch.5 Relation between velocity and acceleration (Advance)</a>
-                <a href="Book2/s-t_graph.html" class="sim-link">Ch.5 s-t graph</a>
-                <a href="Book2/v-t_graph.html" class="sim-link">Ch.5 v-t graph</a>
-                <a href="Book2/Eqs_UAM.html" class="sim-link">Self Practice: Equations of uniformly accelerated motion</a>
-                <a href="Book2/motion_graph_ex.html" class="sim-link">Self Practice: Motion Graph</a>
-                <a href="Book2/Motion_under_gravity.html" class="sim-link">Motion under gravity</a>
-                <a href="Book2/force_quiz1.html" class="sim-link">Force Basic (Quiz)</a>
-                <a href="Book2/newton2nd_practice.html" class="sim-link">Self Practice: Apply F=ma</a>
-                <a href="Book2/newton1st.html" class="sim-link">Newton's 1st Law of Motion</a>
-                <a href="Book2/pull_cloth.html" class="sim-link">拉枱布小遊戲</a>
-                <a href="Book2/hit_coin.html" class="sim-link">掃硬幣</a>
-                <a href="Book2/apparent_weight.html" class="sim-link">Apparent weight</a>
-                <a href="Book2/limiting_friction.html" class="sim-link">Limiting friction</a>
-                <a href="Book2/ch7/objects_attached.html" class="sim-link">attached objects</a>
-                <a href="Book2/ch7/objects_connected_by_string.html" class="sim-link">objects connected with string</a>
-                <a href="Book2/ch7/pulley_type1.html" class="sim-link">Objects connected through pulley</a>
-                <a href="Projectile_motion" class="sim-link">Projectile Motion</a>
-                <a href="balance_beam.html" class="sim-link">Balance Beam</a>
-                <a href="hanging_cloth.html" class="sim-link">Hanging Cloth</a>
-                <a href="collision.html" class="sim-link">Collision</a>                
+        <section id="ch2" class="tab-content" data-book-name="Book 2">
+            <div class="book-header">
+                <h2 class="section-title">Book 2: Force &amp; Motion</h2>
+                <span class="book-subtitle">Kinematics, Motion Graphs, Newton's Laws, Connected Bodies &amp; Momentum</span>
             </div>
-        </div>
+
+            <div class="topic-group">
+                <h3 class="topic-heading">Ch. 5: Kinematics &amp; Motion Graphs</h3>
+                <div class="links-grid">
+                    <a href="Book2/Displacement_along_a_straight_line.html" class="sim-link" data-type="sim" data-keywords="distance 1d motion position">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 Displacement Along a Straight Line</div>
+                    </a>
+                    <a href="Book2/Vector_Addition_Tip_to_Tail_Method.html" class="sim-link" data-type="sim" data-keywords="resultant scalar resultant displacement">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 Vector Addition (Tip-to-Tail Method)</div>
+                    </a>
+                    <a href="Book2/2D_average_velocity.html" class="sim-link" data-type="sim" data-keywords="speed direction vector">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 Average Velocity in 2D</div>
+                    </a>
+                    <a href="Book2/4x4_average_velocity.html" class="sim-link" data-type="sim" data-keywords="speed direction vector grid">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 Average Velocity in 2D (Advanced)</div>
+                    </a>
+                    <a href="Book2/vanda1.html" class="sim-link" data-type="sim" data-keywords="speeding up slowing down deceleration">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 Relation Between Velocity &amp; Acceleration (Basic)</div>
+                    </a>
+                    <a href="Book2/vanda2.html" class="sim-link" data-type="sim" data-keywords="speeding up slowing down deceleration">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 Relation Between Velocity &amp; Acceleration (Advanced)</div>
+                    </a>
+                    <a href="Book2/s-t_graph.html" class="sim-link" data-type="sim" data-keywords="displacement time slope gradient">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 s-t Graph</div>
+                    </a>
+                    <a href="Book2/v-t_graph.html" class="sim-link" data-type="sim" data-keywords="velocity time area under graph slope">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Ch.5 v-t Graph</div>
+                    </a>
+                    <a href="Book2/Motion_under_gravity.html" class="sim-link" data-type="sim" data-keywords="free fall g 9.81 acceleration">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Motion Under Gravity</div>
+                    </a>
+                    <a href="Book2/Eqs_UAM.html" class="sim-link" data-type="practice" data-keywords="suvat v=u+at s=ut+1/2at2">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Self Practice: Equations of Uniformly Accelerated Motion</div>
+                    </a>
+                    <a href="Book2/motion_graph_ex.html" class="sim-link" data-type="practice" data-keywords="st vt at graph exercise">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Self Practice: Motion Graph</div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="topic-group">
+                <h3 class="topic-heading">Forces, Newton's Laws &amp; Friction</h3>
+                <div class="links-grid">
+                    <a href="Book2/force_quiz1.html" class="sim-link" data-type="practice" data-keywords="normal reaction tension weight">
+                        <div class="card-top"><span class="badge badge-practice">Quiz</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Force Basic (Quiz)</div>
+                    </a>
+                    <a href="Book2/newton1st.html" class="sim-link" data-type="sim" data-keywords="inertia balanced forces equilibrium">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Newton's 1st Law of Motion</div>
+                    </a>
+                    <a href="Book2/pull_cloth.html" class="sim-link" data-type="sim" data-keywords="inertia newton 1st law game">
+                        <div class="card-top"><span class="badge badge-game">Mini-Game</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">拉枱布小遊戲 (Tablecloth Pull)</div>
+                    </a>
+                    <a href="Book2/hit_coin.html" class="sim-link" data-type="sim" data-keywords="inertia newton 1st law game">
+                        <div class="card-top"><span class="badge badge-game">Mini-Game</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">掃硬幣 (Coin Stack Flick)</div>
+                    </a>
+                    <a href="Book2/newton2nd_practice.html" class="sim-link" data-type="practice" data-keywords="f=ma net force acceleration">
+                        <div class="card-top"><span class="badge badge-practice">Practice</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Self Practice: Apply F = ma</div>
+                    </a>
+                    <a href="Book2/apparent_weight.html" class="sim-link" data-type="sim" data-keywords="lift elevator normal reaction reading">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Apparent Weight</div>
+                    </a>
+                    <a href="Book2/limiting_friction.html" class="sim-link" data-type="sim" data-keywords="static kinetic sliding rough surface">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Limiting Friction</div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="topic-group">
+                <h3 class="topic-heading">Ch. 7</h3>
+                <div class="links-grid">
+                    <a href="Book2/ch7/objects_attached.html" class="sim-link" data-type="sim" data-keywords="newton 3rd law contact force blocks">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Attached Objects</div>
+                    </a>
+                    <a href="Book2/ch7/objects_connected_by_string.html" class="sim-link" data-type="sim" data-keywords="tension rope acceleration">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Objects Connected with String</div>
+                    </a>
+                    <a href="Book2/ch7/pulley_type1.html" class="sim-link" data-type="sim" data-keywords="atwood tension string">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Objects Connected Through Pulley</div>
+                    </a>        
+                </div>
+
+                <div class="topic-group">
+                <h3 class="topic-heading">Further Mechanics (Connected Objects, Moments &amp; Momentum)</h3>
+                <div class="links-grid">                    
+                    <a href="Projectile_motion" class="sim-link" data-type="sim" data-keywords="parabola trajectory horizontal vertical">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Projectile Motion</div>
+                    </a>
+                    <a href="balance_beam.html" class="sim-link" data-type="sim" data-keywords="moment torque turning effect pivot">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Balance Beam</div>
+                    </a>
+                    <a href="hanging_cloth.html" class="sim-link" data-type="sim" data-keywords="tension vector equilibrium forces">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Hanging Cloth</div>
+                    </a>
+                    <a href="collision.html" class="sim-link" data-type="sim" data-keywords="momentum elastic inelastic conservation">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Collision</div>
+                    </a>
+                </div>
+            </div>
+        </section>
 
         <!-- Tab 3: Book 3 -->
-        <div id="ch3" class="tab-content">
-            <h2 class="section-title">Book 3</h2>
-            <div class="links-grid">
-                <a href="periscope.html" class="sim-link">Periscope</a>
-                <a href="#" class="sim-link">3.2 Simulation Name</a>
-                <a href="#" class="sim-link">3.3 Simulation Name</a>
-                <a href="#" class="sim-link">3.4 Simulation Name</a>
-                <a href="#" class="sim-link">3.5 Simulation Name</a>
+        <section id="ch3" class="tab-content" data-book-name="Book 3">
+            <div class="book-header">
+                <h2 class="section-title">Book 3: Wave Motion &amp; Optics</h2>
+                <span class="book-subtitle">Reflection, Refraction &amp; Waves</span>
             </div>
-        </div>
+            <div class="topic-group">
+                <h3 class="topic-heading">Light &amp; Reflection</h3>
+                <div class="links-grid">
+                    <a href="periscope.html" class="sim-link" data-type="sim" data-keywords="plane mirror reflection ray diagram optics">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Periscope</div>
+                    </a>
+                </div>
+            </div>
+        </section>
 
         <!-- Tab 4: Book 4 -->
-        <div id="ch4" class="tab-content">
-            <h2 class="section-title">Book 4</h2>
-            <div class="links-grid">
-                <a href="#" class="sim-link">4.1 Simulation Name</a>
-                <a href="#" class="sim-link">4.2 Simulation Name</a>
-                <a href="#" class="sim-link">4.3 Simulation Name</a>
-                <a href="#" class="sim-link">4.4 Simulation Name</a>
-                <a href="#" class="sim-link">4.5 Simulation Name</a>
+        <section id="ch4" class="tab-content" data-book-name="Book 4">
+            <div class="book-header">
+                <h2 class="section-title">Book 4</h2>
             </div>
-        </div>
+            <div class="empty-state">
+                <h3>Coming Soon</h3>
+                <p>Simulations and practices for Book 4 will be added here later.</p>
+            </div>
+        </section>
 
         <!-- Tab 5: Book 5 -->
-        <div id="ch5" class="tab-content">
-            <h2 class="section-title">Book 5</h2>
-            <div class="links-grid">
-                <a href="#" class="sim-link">5.1 Simulation Name</a>
-                <a href="#" class="sim-link">5.2 Simulation Name</a>
-                <a href="#" class="sim-link">5.3 Simulation Name</a>
-                <a href="#" class="sim-link">5.4 Simulation Name</a>
-                <a href="#" class="sim-link">5.5 Simulation Name</a>
+        <section id="ch5" class="tab-content" data-book-name="Book 5">
+            <div class="book-header">
+                <h2 class="section-title">Book 5</h2>
             </div>
-        </div>
+            <div class="empty-state">
+                <h3>Coming Soon</h3>
+                <p>Simulations and practices for Book 5 will be added here later.</p>
+            </div>
+        </section>
 
         <!-- Tab 6: Book 6 -->
-        <div id="ch6" class="tab-content">
-            <h2 class="section-title">Book 6</h2>
-            <div class="links-grid">
-                <a href="#" class="sim-link">6.1 Simulation Name</a>
-                <a href="#" class="sim-link">6.2 Simulation Name</a>
-                <a href="#" class="sim-link">6.3 Simulation Name</a>
-                <a href="#" class="sim-link">6.4 Simulation Name</a>
-                <a href="#" class="sim-link">6.5 Simulation Name</a>
+        <section id="ch6" class="tab-content" data-book-name="Book 6">
+            <div class="book-header">
+                <h2 class="section-title">Book 6</h2>
             </div>
-        </div>
+            <div class="empty-state">
+                <h3>Coming Soon</h3>
+                <p>Simulations and practices for Book 6 will be added here later.</p>
+            </div>
+        </section>
 
         <!-- Tab 7: Book 7 -->
-        <div id="ch7" class="tab-content">
-            <h2 class="section-title">Book 7</h2>
-            <div class="links-grid">
-                <a href="#" class="sim-link">7.1 Simulation Name</a>
-                <a href="#" class="sim-link">7.2 Simulation Name</a>
-                <a href="#" class="sim-link">7.3 Simulation Name</a>
-                <a href="#" class="sim-link">7.4 Simulation Name</a>
-                <a href="#" class="sim-link">7.5 Simulation Name</a>
+        <section id="ch7" class="tab-content" data-book-name="Book 7">
+            <div class="book-header">
+                <h2 class="section-title">Book 7</h2>
             </div>
-        </div>
+            <div class="empty-state">
+                <h3>Coming Soon</h3>
+                <p>Simulations and practices for Book 7 will be added here later.</p>
+            </div>
+        </section>
 
         <!-- Tab 8: Book 8 -->
-        <div id="ch8" class="tab-content">
-            <h2 class="section-title">Book 8</h2>
-            <div class="links-grid">
-                <a href="ai_studio_code (24).html" class="sim-link">Rate of Conduction</a>
-                <a href="OTTV.html" class="sim-link">OTTV</a>
-                <a href="OTTV_2.html" class="sim-link">Window Size & OTTV</a>
-                <a href="RegenerativeBraking.html" class="sim-link">Regenerative Braking</a>
-                <a href="solar_cell.html" class="sim-link">Solar Cell</a>
-                <a href="Wind_turbine.html" class="sim-link">Wind Energy</a>
-                <a href="Hydroelectric.html" class="sim-link">Hydroelectric Energy</a>
+        <section id="ch8" class="tab-content" data-book-name="Book 8">
+            <div class="book-header">
+                <h2 class="section-title">Book 8: Energy &amp; Use of Energy</h2>
+                <span class="book-subtitle">Building Envelope, OTTV &amp; Renewable Energy</span>
             </div>
-        </div>
+            <div class="topic-group">
+                <h3 class="topic-heading">Energy Efficiency &amp; Renewable Energy</h3>
+                <div class="links-grid">
+                    <a href="ai_studio_code (24).html" class="sim-link" data-type="sim" data-keywords="u-value thermal conductivity wall heat transfer">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Rate of Conduction</div>
+                    </a>
+                    <a href="OTTV.html" class="sim-link" data-type="sim" data-keywords="overall thermal transfer value building envelope">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">OTTV</div>
+                    </a>
+                    <a href="OTTV_2.html" class="sim-link" data-type="sim" data-keywords="overall thermal transfer value shading coefficient glass">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Window Size &amp; OTTV</div>
+                    </a>
+                    <a href="RegenerativeBraking.html" class="sim-link" data-type="sim" data-keywords="hybrid electric vehicle kinetic energy efficiency">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Regenerative Braking</div>
+                    </a>
+                    <a href="solar_cell.html" class="sim-link" data-type="sim" data-keywords="photovoltaic pv panel sunlight">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Solar Cell</div>
+                    </a>
+                    <a href="Wind_turbine.html" class="sim-link" data-type="sim" data-keywords="power blade air density renewable">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Wind Energy</div>
+                    </a>
+                    <a href="Hydroelectric.html" class="sim-link" data-type="sim" data-keywords="water dam potential energy turbine">
+                        <div class="card-top"><span class="badge badge-sim">Simulation</span><span class="card-arrow">&rarr;</span></div>
+                        <div class="card-title">Hydroelectric Energy</div>
+                    </a>
+                </div>
+            </div>
+        </section>
 
         <!-- Tab 9: Book 9 -->
-        <div id="ch9" class="tab-content">
-            <h2 class="section-title">Book 9</h2>
-            <div class="links-grid">
-                <a href="#" class="sim-link">9.1 Simulation Name</a>
-                <a href="#" class="sim-link">9.2 Simulation Name</a>
-                <a href="#" class="sim-link">9.3 Simulation Name</a>
-                <a href="#" class="sim-link">9.4 Simulation Name</a>
-                <a href="#" class="sim-link">9.5 Simulation Name</a>
+        <section id="ch9" class="tab-content" data-book-name="Book 9">
+            <div class="book-header">
+                <h2 class="section-title">Book 9</h2>
             </div>
-        </div>
+            <div class="empty-state">
+                <h3>Coming Soon</h3>
+                <p>Simulations and practices for Book 9 will be added here later.</p>
+            </div>
+        </section>
 
+        <!-- Filter Empty State (shown if a filter yields 0 items in current book) -->
+        <div id="filterEmptyState" class="empty-state" style="display: none; margin-top: 16px;">
+            <h3>No items of this type in the current book</h3>
+            <p>Switch to <strong>All</strong> or use the search bar above to find items across all books.</p>
+            <button type="button" class="reset-btn" id="resetFilterBtn">Show All Types</button>
+        </div>
     </div>
 
     <footer>
-        &copy; 2025 Mr. Chan Physics Lab. All rights reserved.
+        &copy; 2026 Mr. Chan Physics Lab. All rights reserved.
     </footer>
 
-    <!-- JavaScript Tab Switch Logic -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const tabButtons = document.querySelectorAll('.tab-btn');
             const tabContents = document.querySelectorAll('.tab-content');
+            const filterChips = document.querySelectorAll('.filter-chip');
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const searchShortcut = document.getElementById('searchShortcut');
 
-            tabButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    const targetId = button.getAttribute('data-target');
+            const searchResultsPanel = document.getElementById('searchResultsPanel');
+            const searchResultsGrid = document.getElementById('searchResultsGrid');
+            const searchResultsCount = document.getElementById('searchResultsCount');
+            const searchEmptyState = document.getElementById('searchEmptyState');
+            const filterEmptyState = document.getElementById('filterEmptyState');
 
-                    // Remove active state from all buttons & contents
-                    tabButtons.forEach(btn => btn.classList.remove('active'));
-                    tabContents.forEach(content => content.classList.remove('active'));
+            const recentBar = document.getElementById('recentBar');
+            const recentList = document.getElementById('recentList');
+            const clearRecentBtn = document.getElementById('clearRecentBtn');
 
-                    // Add active state to clicked button & target content
-                    button.classList.add('active');
-                    document.getElementById(targetId).classList.add('active');
+            const RECENT_KEY = 'mrChanPhysicsLab_recent_v1';
+            let activeTabId = 'ch-math';
+            let activeFilter = 'all';
+
+            // 1. Auto-populate tab resource counts
+            tabButtons.forEach(btn => {
+                const targetId = btn.getAttribute('data-target');
+                const panel = document.getElementById(targetId);
+                const countSpan = btn.querySelector('.tab-count');
+                if (!panel || !countSpan) return;
+
+                const count = panel.querySelectorAll('.sim-link').length;
+                if (count > 0) {
+                    countSpan.textContent = count;
+                    btn.classList.remove('is-empty');
+                } else {
+                    countSpan.textContent = 'Soon';
+                    btn.classList.add('is-empty');
+                }
+            });
+
+            // 2. Gather all links for global search
+            const allCards = Array.from(document.querySelectorAll('.tab-content .sim-link')).map(link => {
+                const section = link.closest('.tab-content');
+                const topic = link.closest('.topic-group')?.querySelector('.topic-heading')?.textContent || '';
+                const bookName = section?.getAttribute('data-book-name') || '';
+                const title = link.querySelector('.card-title')?.textContent || '';
+                const keywords = link.getAttribute('data-keywords') || '';
+                const type = link.getAttribute('data-type') || 'sim';
+
+                return {
+                    element: link,
+                    href: link.getAttribute('href'),
+                    type,
+                    bookName,
+                    topic,
+                    title,
+                    searchText: `${title} ${bookName} ${topic} ${keywords}`.toLowerCase()
+                };
+            });
+
+            // 3. Switch Tab (with URL hash persistence for browser Back button)
+            function activateTab(targetId, updateHash = true) {
+                const targetPanel = document.getElementById(targetId);
+                if (!targetPanel) return;
+
+                activeTabId = targetId;
+                tabButtons.forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-target') === targetId);
+                });
+
+                if (searchInput.value.trim() === '') {
+                    tabContents.forEach(content => {
+                        content.classList.toggle('active', content.id === targetId);
+                    });
+                    searchResultsPanel.classList.remove('active');
+                    applyTypeFilterToActiveTab();
+                }
+
+                if (updateHash && window.location.hash !== `#${targetId}`) {
+                    history.replaceState(null, '', `#${targetId}`);
+                }
+            }
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // If user clicks a book tab while searching, clear search and jump to that book
+                    if (searchInput.value.trim() !== '') {
+                        searchInput.value = '';
+                        updateSearchUI();
+                    }
+                    activateTab(btn.getAttribute('data-target'));
                 });
             });
+
+            // Load initial tab from URL hash if valid
+            const initialHash = window.location.hash.replace('#', '');
+            if (initialHash && document.getElementById(initialHash)?.classList.contains('tab-content')) {
+                activateTab(initialHash, false);
+            } else {
+                activateTab('ch-math', false);
+            }
+
+            // 4. Filter by Type inside active tab
+            function applyTypeFilterToActiveTab() {
+                const activePanel = document.getElementById(activeTabId);
+                if (!activePanel) return;
+
+                const links = activePanel.querySelectorAll('.sim-link');
+                if (links.length === 0) {
+                    filterEmptyState.style.display = 'none';
+                    return;
+                }
+
+                let visibleCount = 0;
+                activePanel.querySelectorAll('.topic-group').forEach(group => {
+                    let groupVisible = 0;
+                    group.querySelectorAll('.sim-link').forEach(link => {
+                        const match = activeFilter === 'all' || link.getAttribute('data-type') === activeFilter;
+                        link.classList.toggle('hidden-by-filter', !match);
+                        if (match) {
+                            groupVisible++;
+                            visibleCount++;
+                        }
+                    });
+                    group.style.display = groupVisible > 0 ? 'block' : 'none';
+                });
+
+                filterEmptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+
+            filterChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    activeFilter = chip.getAttribute('data-filter');
+                    filterChips.forEach(c => c.classList.toggle('active', c === chip));
+
+                    if (searchInput.value.trim() !== '') {
+                        renderSearchResults();
+                    } else {
+                        applyTypeFilterToActiveTab();
+                    }
+                });
+            });
+
+            document.getElementById('resetFilterBtn').addEventListener('click', () => {
+                activeFilter = 'all';
+                filterChips.forEach(c => c.classList.toggle('active', c.getAttribute('data-filter') === 'all'));
+                applyTypeFilterToActiveTab();
+            });
+
+            // 5. Global Instant Search
+            function updateSearchUI() {
+                const hasQuery = searchInput.value.trim().length > 0;
+                clearSearchBtn.style.display = hasQuery ? 'flex' : 'none';
+                searchShortcut.style.display = hasQuery ? 'none' : 'inline-block';
+
+                if (hasQuery) {
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    filterEmptyState.style.display = 'none';
+                    searchResultsPanel.classList.add('active');
+                    renderSearchResults();
+                } else {
+                    searchResultsPanel.classList.remove('active');
+                    activateTab(activeTabId, false);
+                }
+            }
+
+            function renderSearchResults() {
+                const terms = searchInput.value.trim().toLowerCase().split(/\s+/);
+                const matches = allCards.filter(card => {
+                    const matchesFilter = activeFilter === 'all' || card.type === activeFilter;
+                    const matchesTerms = terms.every(term => card.searchText.includes(term));
+                    return matchesFilter && matchesTerms;
+                });
+
+                searchResultsGrid.innerHTML = '';
+                searchResultsCount.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} found`;
+
+                if (matches.length === 0) {
+                    searchEmptyState.style.display = 'block';
+                    return;
+                }
+
+                searchEmptyState.style.display = 'none';
+                matches.forEach(card => {
+                    const clone = card.element.cloneNode(true);
+                    clone.classList.remove('hidden-by-filter');
+
+                    // Add book badge in search results so students know which book it's from
+                    const cardTop = clone.querySelector('.card-top');
+                    const bookLabel = document.createElement('span');
+                    bookLabel.className = 'book-tag';
+                    bookLabel.textContent = card.bookName;
+                    cardTop.insertBefore(bookLabel, cardTop.querySelector('.card-arrow'));
+
+                    clone.addEventListener('click', () => saveRecent(card.title, card.href, card.bookName));
+                    searchResultsGrid.appendChild(clone);
+                });
+            }
+
+            searchInput.addEventListener('input', updateSearchUI);
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                updateSearchUI();
+                searchInput.focus();
+            });
+
+            document.getElementById('resetFromSearch').addEventListener('click', () => {
+                searchInput.value = '';
+                activeFilter = 'all';
+                filterChips.forEach(c => c.classList.toggle('active', c.getAttribute('data-filter') === 'all'));
+                updateSearchUI();
+            });
+
+            // Keyboard shortcut: press "/" to jump straight to search
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement !== searchInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+                    searchInput.value = '';
+                    updateSearchUI();
+                    searchInput.blur();
+                }
+            });
+
+            // 6. Recently Opened History (saved locally in browser)
+            function getRecent() {
+                try {
+                    return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
+                } catch {
+                    return [];
+                }
+            }
+
+            function saveRecent(title, href, bookName) {
+                if (!href || href === '#') return;
+                let items = getRecent().filter(item => item.href !== href);
+                items.unshift({ title, href, bookName });
+                items = items.slice(0, 4);
+                try {
+                    localStorage.setItem(RECENT_KEY, JSON.stringify(items));
+                } catch {}
+                renderRecent();
+            }
+
+            function renderRecent() {
+                const items = getRecent();
+                if (items.length === 0) {
+                    recentBar.classList.remove('visible');
+                    return;
+                }
+                recentBar.classList.add('visible');
+                recentList.innerHTML = '';
+                items.forEach(item => {
+                    const a = document.createElement('a');
+                    a.className = 'recent-pill';
+                    a.href = item.href;
+                    a.innerHTML = `<span class="book-tag">${escapeHtml(item.bookName)}</span> ${escapeHtml(item.title)}`;
+                    recentList.appendChild(a);
+                });
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            allCards.forEach(card => {
+                card.element.addEventListener('click', () => {
+                    saveRecent(card.title, card.href, card.bookName);
+                });
+            });
+
+            clearRecentBtn.addEventListener('click', () => {
+                try {
+                    localStorage.removeItem(RECENT_KEY);
+                } catch {}
+                renderRecent();
+            });
+
+            renderRecent();
         });
     </script>
 </body>
