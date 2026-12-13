@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toppling &amp; Stability — Interactive Physics Lab</title>
+  <style>
+    :root {
+      --orange-dark: #d96b00;
+      --orange-mid: #f08a1d;
+      --orange-light: #fdf0e0;
+      --blue-accent: #008fd5;
+      --blue-light: #eef7fc;
+      --green-force: #1e8e3e;
+      --green-light: #e6f4ea;
+      --red-accent: #c62828;
+      --ground-fill: #f6df98;
+      --ground-line: #d4ae48;
+      --text-main: #222222;
+      --text-muted: #5f6368;
+      --bg-page: #f4f5f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .page-card {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      padding: 2rem 2.25rem;
+      border-bottom: 4px solid var(--orange-mid);
+    }
+
+    h1.section-title {
+      margin-top: 0;
+      font-size: 1.85rem;
+      color: #8c9196;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-style: italic;
+    }
+
+    /* Interactive Panel */
+    .interactive-panel {
+      background: #fafafa;
+      border: 1.5px solid #e3e6ea;
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      margin: 1rem 0 1.5rem 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button.btn {
+      background: #ffffff;
+      border: 1.5px solid var(--orange-mid);
+      color: var(--orange-dark);
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button.btn:hover {
+      background: var(--orange-light);
+    }
+
+    button.btn.primary {
+      background: var(--orange-mid);
+      color: #ffffff;
+    }
+
+    button.btn.primary:hover {
+      background: var(--orange-dark);
+      border-color: var(--orange-dark);
+    }
+
+    /* Layout for Fig 7.32 */
+    .book-layout {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .side-note {
+      background: #fffdf7;
+      border-left: 3px solid var(--red-accent);
+      padding: 0.75rem 0.95rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .side-note::before {
+      content: "◀ ";
+      color: var(--red-accent);
+      font-size: 0.8rem;
+    }
+
+    /* Controls & Readouts */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem 1.25rem;
+      margin-top: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      background: #ffffff;
+      border: 1px solid #e8eaed;
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .control-value {
+      color: var(--orange-dark);
+      font-family: "Cambria Math", Georgia, serif;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--orange-mid);
+      cursor: pointer;
+    }
+
+    .readout-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.9rem;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #e1e4e8;
+      font-size: 0.88rem;
+    }
+
+    .status-pill {
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .status-restore {
+      background: var(--green-light);
+      color: var(--green-force);
+    }
+
+    .status-topple {
+      background: #fdecea;
+      color: var(--red-accent);
+    }
+
+    .status-critical {
+      background: #fff4e5;
+      color: var(--orange-dark);
+    }
+
+    /* Comparison Dual Grid */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .compare-card {
+      background: #ffffff;
+      border: 1px solid #e6e8ec;
+      border-radius: 6px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .compare-label {
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+      text-align: center;
+    }
+
+    .compare-label strong {
+      color: var(--orange-dark);
+    }
+
+    .compare-meta {
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .figure-caption {
+      font-size: 0.9rem;
+      margin-top: 0.6rem;
+      text-align: center;
+    }
+
+    .figure-caption strong {
+      color: var(--orange-dark);
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Subheading & Quiz */
+    .sub-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--orange-dark);
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin: 1.5rem 0 0.75rem 0;
+      border-bottom: 2px dotted var(--orange-mid);
+      padding-bottom: 0.25rem;
+    }
+
+    .sub-heading::before {
+      content: "";
+      display: inline-block;
+      width: 0;
+      height: 0;
+      border-bottom: 13px solid var(--orange-mid);
+      border-right: 13px solid transparent;
+    }
+
+    .quiz-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .quiz-item {
+      background: #fafafa;
+      border: 1px solid #e6e8ec;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+    }
+
+    .quiz-opt-btn {
+      background: #ffffff;
+      border: 1.5px solid #cfd4da;
+      border-radius: 5px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--orange-mid);
+      background: var(--orange-light);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--green-light);
+      border-color: var(--green-force);
+      color: var(--green-force);
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: #fdecea;
+      border-color: var(--red-accent);
+      color: var(--red-accent);
+    }
+
+    .quiz-fb {
+      margin-top: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 740px) {
+      .book-layout,
+      .dual-grid {
+        grid-template-columns: 1fr;
+      }
+      .page-card {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+
+    <section class="page-card">
+      <h1 class="section-title">Toppling</h1>
+
+      <p>
+        Suppose we tilt a thick book at an angle and release it. The book topples when its c.g. extends beyond the
+        point of support (Fig. 7.32).
+      </p>
+
+      <!-- FIG 7.32: INTERACTIVE BOOK SIMULATOR -->
+      <div class="interactive-panel">
+        <div class="panel-header">
+          <div class="panel-title">📕 Fig. 7.32 Interactive Book Tilt Simulator</div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="book-release-btn">Release Book!</button>
+            <button type="button" class="btn" id="book-critical-btn">Set to Critical Angle (27.0&deg;)</button>
+            <button type="button" class="btn" id="book-nudge-btn">Nudge Slightly</button>
+            <button type="button" class="btn" id="book-reset-btn">Upright (0&deg;)</button>
+          </div>
+        </div>
+
+        <div class="book-layout">
+          <div>
+            <svg viewBox="0 0 360 215" width="380" style="margin: 0 auto;" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive book tilted at different angles">
+              <defs>
+                <marker id="green-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e8e3e" />
+                </marker>
+                <marker id="orange-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f08a1d" />
+                </marker>
+                <pattern id="book-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <path d="M 0 6 L 6 0 L 12 6 L 6 12 Z" fill="none" stroke="#c8925a" stroke-width="1" />
+                </pattern>
+              </defs>
+
+              <!-- Table Surface -->
+              <rect x="20" y="165" width="320" height="28" fill="#f6df98" />
+              <line x1="20" y1="165" x2="340" y2="165" stroke="#c89f3d" stroke-width="1.5" />
+
+              <!-- Faint Upright Ghost -->
+              <rect x="180" y="55" width="56" height="110" fill="none" stroke="#dddddd" stroke-width="1.2" stroke-dasharray="4,3" />
+              <text id="book-upright-lbl" x="174" y="46" font-size="11" fill="#888">upright position</text>
+
+              <!-- Rotating Book around Pivot (180, 165) -->
+              <g id="book-group" transform="rotate(-15, 180, 165)">
+                <rect x="180" y="55" width="56" height="110" rx="2" fill="#e9c89f" stroke="#a8733e" stroke-width="1.5" />
+                <!-- Decorative Spine/Cover Bands -->
+                <rect x="180" y="55" width="56" height="10" fill="#d39e66" stroke="#a8733e" stroke-width="1" />
+                <rect x="180" y="155" width="56" height="10" fill="#d39e66" stroke="#a8733e" stroke-width="1" />
+                <rect x="186" y="70" width="44" height="80" fill="url(#book-pattern)" stroke="#c8925a" stroke-width="1" />
+                <!-- c.g. dot inside book -->
+                <circle cx="208" cy="110" r="3" fill="#111" />
+              </g>
+
+              <!-- Point of Support -->
+              <circle cx="180" cy="165" r="3.5" fill="#111" />
+              <text x="150" y="182" font-size="11" fill="#222">point of</text>
+              <text x="150" y="194" font-size="11" fill="#222">support</text>
+
+              <!-- Dashed Vertical Reference through Point of Support -->
+              <line x1="180" y1="45" x2="180" y2="165" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3" />
+
+              <!-- Dynamic Weight Vector & c.g. Label -->
+              <text id="book-cg-lbl" x="186" y="102" font-size="11.5" font-weight="600" fill="#222">c.g.</text>
+              <line id="book-weight-vec" x1="208" y1="110" x2="208" y2="195" stroke="#1e8e3e" stroke-width="2.5" marker-end="url(#green-arr)" />
+              <text id="book-weight-lbl" x="214" y="192" font-size="11.5" fill="#222">weight</text>
+
+              <!-- Dynamic Restore Arrow (Clockwise) -->
+              <g id="book-restore-arc">
+                <path d="M 248 92 Q 266 115 262 142" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#orange-arr)" />
+                <text x="255" y="70" font-size="11" fill="#222">restore</text>
+                <text x="255" y="83" font-size="11" fill="#222">upright</text>
+                <text x="255" y="96" font-size="11" fill="#222">position</text>
+              </g>
+
+              <!-- Dynamic Topple Arrow (Anticlockwise) -->
+              <g id="book-topple-arc" style="display: none;">
+                <path d="M 118 98 Q 96 115 95 145" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#orange-arr)" />
+                <text x="74" y="92" font-size="11" fill="#222">topple</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="side-note">
+            When the c.g. of the book is right above the point of support, the net moment is zero. Nonetheless, its
+            balance is difficult to maintain because even a small disturbance on the book will cause it to rotate.
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <div class="control-label">
+              <span>Tilt Angle (<span class="math">&theta;</span>)</span>
+              <span class="control-value" id="val-book-angle">15.0&deg;</span>
+            </div>
+            <input type="range" id="slider-book-angle" min="0" max="60" step="0.5" value="15" />
+          </div>
+        </div>
+
+        <div class="readout-bar">
+          <div>
+            <strong>Line of action of weight:</strong>
+            <span id="book-cg-pos">12.9 px inside (right of) support</span>
+          </div>
+          <span id="book-status" class="status-pill status-restore">Restores upright position</span>
+        </div>
+
+        <div class="figure-caption">
+          <strong>Fig. 7.32</strong> &nbsp; A book tilted at different angles
+        </div>
+      </div>
+
+      <p>In general, an object with a wider base is more difficult to topple (Fig. 7.33).</p>
+
+      <!-- FIG 7.33: WIDE BASE VS NARROW BASE TOWERS -->
+      <div class="interactive-panel">
+        <div class="panel-header">
+          <div class="panel-title">🗼 Fig. 7.33 Base Width Comparison Lab</div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="tower-release-btn">Release Both!</button>
+            <button type="button" class="btn" id="tower-30-btn">Set to 30&deg; (Textbook)</button>
+            <button type="button" class="btn" id="tower-reset-btn">Upright (0&deg;)</button>
+          </div>
+        </div>
+
+        <div class="dual-grid">
+          <!-- (a) Wide Base Tower -->
+          <div class="compare-card">
+            <svg viewBox="0 0 300 225" width="285" xmlns="http://www.w3.org/2000/svg" aria-label="Model tower with a wide base">
+              <defs>
+                <marker id="t-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e8e3e" />
+                </marker>
+                <marker id="t-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f08a1d" />
+                </marker>
+              </defs>
+
+              <!-- Ground -->
+              <rect x="10" y="175" width="280" height="25" fill="#f6df98" />
+              <line x1="10" y1="175" x2="290" y2="175" stroke="#c89f3d" stroke-width="1.5" />
+
+              <!-- Faint Upright Ghost -->
+              <path d="M 160 175 L 195 110 L 204 52 L 212 52 L 221 110 L 256 175 Z" fill="none" stroke="#e2e2e2" stroke-width="1.2" stroke-dasharray="3,3" />
+
+              <!-- Wide Tower (pivot at 160, 175; base width = 96; c.g. height = 52) -->
+              <g id="tower-wide-group" transform="rotate(-30, 160, 175)">
+                <!-- Eiffel-like Silhouette -->
+                <path d="M 160 175 Q 186 135 202 52 L 214 52 Q 230 135 256 175 L 236 175 A 28 24 0 0 0 180 175 Z"
+                      fill="#bfa994" stroke="#6d5c4d" stroke-width="1.4" />
+                <!-- Spire -->
+                <line x1="208" y1="52" x2="208" y2="38" stroke="#6d5c4d" stroke-width="2" />
+                <!-- Platforms -->
+                <rect x="184" y="135" width="48" height="5" fill="#8d7865" />
+                <rect x="195" y="102" width="26" height="4" fill="#8d7865" />
+                <!-- Arch Detail -->
+                <path d="M 178 175 A 30 26 0 0 1 238 175" fill="none" stroke="#6d5c4d" stroke-width="1.2" />
+                <!-- c.g. dot -->
+                <circle cx="208" cy="123" r="3" fill="#111" />
+                <!-- Base line extending for angle -->
+                <line x1="160" y1="175" x2="275" y2="175" stroke="#222" stroke-width="1" />
+              </g>
+
+              <!-- Pivot -->
+              <circle cx="160" cy="175" r="3" fill="#111" />
+              <text x="130" y="191" font-size="10.5" fill="#222">point of</text>
+              <text x="130" y="202" font-size="10.5" fill="#222">support</text>
+
+              <!-- Angle Text -->
+              <text id="tower-wide-deg" x="215" y="168" font-size="11" fill="#222">30&deg;</text>
+
+              <!-- Dynamic Weight Vector -->
+              <text id="tower-wide-cglbl" x="172" y="110" font-size="11" font-weight="600" fill="#222">c.g.</text>
+              <line id="tower-wide-vec" x1="175" y1="115" x2="175" y2="205" stroke="#1e8e3e" stroke-width="2.5" marker-end="url(#t-green)" />
+              <text id="tower-wide-wlbl" x="181" y="203" font-size="11" fill="#222">weight</text>
+
+              <!-- Restore / Topple Arrows -->
+              <g id="tower-wide-restore">
+                <path d="M 244 82 Q 268 106 270 135" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="220" y="54" font-size="10.5" fill="#222">restore upright</text>
+                <text x="235" y="66" font-size="10.5" fill="#222">position</text>
+              </g>
+              <g id="tower-wide-topple" style="display: none;">
+                <path d="M 102 98 Q 82 118 82 145" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="58" y="96" font-size="10.5" fill="#222">topple</text>
+              </g>
+            </svg>
+            <div class="compare-label"><strong>(a)</strong> A model tower with a wide base</div>
+            <div class="compare-meta">
+              <span>Critical angle <span class="math">&theta;<sub>c</sub></span> = 42.7&deg;</span>
+              <span id="tower-wide-status" class="status-pill status-restore">Restores upright</span>
+            </div>
+          </div>
+
+          <!-- (b) Narrow Base Tower -->
+          <div class="compare-card">
+            <svg viewBox="0 0 300 225" width="285" xmlns="http://www.w3.org/2000/svg" aria-label="Model tower with a narrow base">
+              <!-- Ground -->
+              <rect x="10" y="175" width="280" height="25" fill="#f6df98" />
+              <line x1="10" y1="175" x2="290" y2="175" stroke="#c89f3d" stroke-width="1.5" />
+
+              <!-- Faint Upright Ghost -->
+              <rect x="165" y="62" width="34" height="113" fill="none" stroke="#e2e2e2" stroke-width="1.2" stroke-dasharray="3,3" />
+
+              <!-- Narrow Tower (pivot at 165, 175; base width = 34; c.g. height = 62) -->
+              <g id="tower-narrow-group" transform="rotate(-30, 165, 175)">
+                <rect x="165" y="62" width="34" height="113" fill="#e6ddd5" stroke="#8b7d72" stroke-width="1.4" />
+                <rect x="170" y="68" width="24" height="107" fill="#efe9e3" stroke="#b5a89d" stroke-width="0.9" />
+                <!-- Dome Roof -->
+                <path d="M 168 62 L 168 50 Q 182 32 196 50 L 196 62 Z" fill="#dcd3cb" stroke="#8b7d72" stroke-width="1.2" />
+                <line x1="182" y1="39" x2="182" y2="30" stroke="#8b7d72" stroke-width="1.5" />
+                <!-- Clock Circle -->
+                <circle cx="182" cy="86" r="6" fill="#ffffff" stroke="#8b7d72" stroke-width="1.2" />
+                <line x1="182" y1="86" x2="182" y2="82" stroke="#555" stroke-width="1" />
+                <line x1="182" y1="86" x2="185" y2="86" stroke="#555" stroke-width="1" />
+                <!-- c.g. dot -->
+                <circle cx="182" cy="113" r="3" fill="#111" />
+                <!-- Base extension line -->
+                <line x1="165" y1="175" x2="245" y2="175" stroke="#222" stroke-width="1" />
+              </g>
+
+              <!-- Pivot -->
+              <circle cx="165" cy="175" r="3" fill="#111" />
+              <text x="168" y="191" font-size="10.5" fill="#222">point of</text>
+              <text x="168" y="202" font-size="10.5" fill="#222">support</text>
+
+              <!-- Angle Text -->
+              <text id="tower-narrow-deg" x="208" y="168" font-size="11" fill="#222">30&deg;</text>
+
+              <!-- Dynamic Weight Vector -->
+              <text id="tower-narrow-cglbl" x="155" y="102" font-size="11" font-weight="600" fill="#222">c.g.</text>
+              <line id="tower-narrow-vec" x1="149" y1="113" x2="149" y2="205" stroke="#1e8e3e" stroke-width="2.5" marker-end="url(#t-green)" />
+              <text id="tower-narrow-wlbl" x="110" y="203" font-size="11" fill="#222">weight</text>
+
+              <!-- Restore / Topple Arrows -->
+              <g id="tower-narrow-restore" style="display: none;">
+                <path d="M 218 82 Q 238 106 238 135" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="200" y="64" font-size="10.5" fill="#222">restore</text>
+              </g>
+              <g id="tower-narrow-topple">
+                <path d="M 110 92 Q 86 116 86 146" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="98" y="128" font-size="10.5" fill="#222">topple</text>
+              </g>
+            </svg>
+            <div class="compare-label"><strong>(b)</strong> A model tower with a narrow base</div>
+            <div class="compare-meta">
+              <span>Critical angle <span class="math">&theta;<sub>c</sub></span> = 15.3&deg;</span>
+              <span id="tower-narrow-status" class="status-pill status-topple">Topples!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <div class="control-label">
+              <span>Tilt Angle for Both Towers (<span class="math">&theta;</span>)</span>
+              <span class="control-value" id="val-tower-angle">30&deg;</span>
+            </div>
+            <input type="range" id="slider-tower-angle" min="0" max="55" step="1" value="30" />
+          </div>
+        </div>
+
+        <div class="figure-caption">
+          <strong>Fig. 7.33</strong> &nbsp; An object with a wider supporting base is more difficult to topple.
+        </div>
+      </div>
+
+      <p>Also, an object with a lower c.g. is more difficult to topple (Fig. 7.34).</p>
+
+      <!-- FIG 7.34: LOW CG VS HIGH CG DOLLS -->
+      <div class="interactive-panel">
+        <div class="panel-header">
+          <div class="panel-title">🎎 Fig. 7.34 Centre of Gravity Height Comparison Lab</div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="doll-release-btn">Release Both!</button>
+            <button type="button" class="btn" id="doll-30-btn">Set to 30&deg; (Textbook)</button>
+            <button type="button" class="btn" id="doll-reset-btn">Upright (0&deg;)</button>
+          </div>
+        </div>
+
+        <div class="dual-grid">
+          <!-- (a) Low c.g. Doll -->
+          <div class="compare-card">
+            <svg viewBox="0 0 300 215" width="285" xmlns="http://www.w3.org/2000/svg" aria-label="Doll with a low centre of gravity">
+              <rect x="10" y="165" width="280" height="25" fill="#f6df98" />
+              <line x1="10" y1="165" x2="290" y2="165" stroke="#c89f3d" stroke-width="1.5" />
+
+              <!-- Ghost -->
+              <ellipse cx="187" cy="130" rx="36" ry="35" fill="none" stroke="#e2e2e2" stroke-width="1.2" stroke-dasharray="3,3" />
+
+              <!-- Low c.g. Daruma Doll (pivot at 155, 165; effective base = 64; c.g. height = 22) -->
+              <g id="doll-low-group" transform="rotate(-30, 155, 165)">
+                <path d="M 155 165 C 145 145, 148 95, 187 95 C 226 95, 229 145, 219 165 Z"
+                      fill="#e57368" stroke="#a63c32" stroke-width="1.5" />
+                <!-- Face -->
+                <ellipse cx="187" cy="121" rx="22" ry="16" fill="#fbe8d3" stroke="#a63c32" stroke-width="1" />
+                <!-- Eyebrows & Eyes -->
+                <path d="M 173 114 Q 178 109 183 114" fill="none" stroke="#333" stroke-width="2.2" />
+                <path d="M 191 114 Q 196 109 201 114" fill="none" stroke="#333" stroke-width="2.2" />
+                <circle cx="178" cy="120" r="3" fill="#222" />
+                <circle cx="196" cy="120" r="3" fill="#222" />
+                <!-- Mustache -->
+                <path d="M 176 130 Q 187 125 198 130" fill="none" stroke="#444" stroke-width="2" />
+                <!-- Low c.g. dot -->
+                <circle cx="187" cy="143" r="3" fill="#111" />
+                <!-- Base line -->
+                <line x1="155" y1="165" x2="245" y2="165" stroke="#222" stroke-width="1" />
+              </g>
+
+              <circle cx="155" cy="165" r="3" fill="#111" />
+              <text x="122" y="181" font-size="10.5" fill="#222">point of</text>
+              <text x="122" y="192" font-size="10.5" fill="#222">support</text>
+
+              <text id="doll-low-deg" x="210" y="158" font-size="11" fill="#222">30&deg;</text>
+
+              <text id="doll-low-cglbl" x="180" y="132" font-size="11" font-weight="600" fill="#222">c.g.</text>
+              <line id="doll-low-vec" x1="172" y1="130" x2="172" y2="195" stroke="#1e8e3e" stroke-width="2.5" marker-end="url(#t-green)" />
+              <text id="doll-low-wlbl" x="178" y="193" font-size="11" fill="#222">weight</text>
+
+              <g id="doll-low-restore">
+                <path d="M 235 90 Q 254 110 254 135" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="212" y="64" font-size="10.5" fill="#222">restore upright</text>
+                <text x="226" y="76" font-size="10.5" fill="#222">position</text>
+              </g>
+              <g id="doll-low-topple" style="display: none;">
+                <path d="M 105 98 Q 86 118 86 144" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="64" y="96" font-size="10.5" fill="#222">topple</text>
+              </g>
+            </svg>
+            <div class="compare-label"><strong>(a)</strong> A doll with a low c.g.</div>
+            <div class="compare-meta">
+              <span>Critical angle <span class="math">&theta;<sub>c</sub></span> = 55.5&deg;</span>
+              <span id="doll-low-status" class="status-pill status-restore">Restores upright</span>
+            </div>
+          </div>
+
+          <!-- (b) High c.g. Doll -->
+          <div class="compare-card">
+            <svg viewBox="0 0 300 215" width="285" xmlns="http://www.w3.org/2000/svg" aria-label="Doll with a high centre of gravity">
+              <rect x="10" y="165" width="280" height="25" fill="#f6df98" />
+              <line x1="10" y1="165" x2="290" y2="165" stroke="#c89f3d" stroke-width="1.5" />
+
+              <!-- Ghost -->
+              <rect x="165" y="60" width="28" height="105" fill="none" stroke="#e2e2e2" stroke-width="1.2" stroke-dasharray="3,3" />
+
+              <!-- High c.g. Doll (pivot at 165, 165; base width = 28; c.g. height = 78) -->
+              <g id="doll-high-group" transform="rotate(-30, 165, 165)">
+                <!-- Shoes & Legs -->
+                <rect x="165" y="159" width="12" height="6" rx="2" fill="#888" />
+                <rect x="181" y="159" width="12" height="6" rx="2" fill="#888" />
+                <rect x="169" y="142" width="8" height="17" fill="#5c6bc0" />
+                <rect x="181" y="142" width="8" height="17" fill="#5c6bc0" />
+                <!-- Shirt & Arms -->
+                <rect x="166" y="114" width="26" height="28" rx="3" fill="#ffffff" stroke="#90a4ae" stroke-width="1" />
+                <rect x="160" y="116" width="6" height="20" rx="2" fill="#f5cba7" />
+                <rect x="192" y="116" width="6" height="20" rx="2" fill="#f5cba7" />
+                <!-- Big Head -->
+                <circle cx="179" cy="88" r="24" fill="#fbe0cc" stroke="#d8b298" stroke-width="1" />
+                <!-- Spiky Hair -->
+                <path d="M 155 82 L 154 66 L 164 70 L 169 58 L 176 66 L 182 57 L 188 67 L 195 60 L 199 72 L 204 68 L 202 82 Q 179 72 155 82 Z" fill="#616161" />
+                <!-- Eyes & Smile -->
+                <circle cx="170" cy="89" r="2.2" fill="#333" />
+                <circle cx="188" cy="89" r="2.2" fill="#333" />
+                <path d="M 174 99 Q 179 103 184 99" fill="none" stroke="#c97a63" stroke-width="1.5" />
+                <!-- High c.g. dot -->
+                <circle cx="179" cy="87" r="3" fill="#111" />
+                <!-- Base line -->
+                <line x1="165" y1="165" x2="235" y2="165" stroke="#222" stroke-width="1" />
+              </g>
+
+              <circle cx="165" cy="165" r="3" fill="#111" />
+              <text x="168" y="181" font-size="10.5" fill="#222">point of</text>
+              <text x="168" y="192" font-size="10.5" fill="#222">support</text>
+
+              <text id="doll-high-deg" x="206" y="158" font-size="11" fill="#222">30&deg;</text>
+
+              <text id="doll-high-cglbl" x="132" y="78" font-size="11" font-weight="600" fill="#222">c.g.</text>
+              <line id="doll-high-vec" x1="138" y1="90" x2="138" y2="195" stroke="#1e8e3e" stroke-width="2.5" marker-end="url(#t-green)" />
+              <text id="doll-high-wlbl" x="100" y="193" font-size="11" fill="#222">weight</text>
+
+              <g id="doll-high-restore" style="display: none;">
+                <path d="M 218 82 Q 238 106 238 135" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="200" y="64" font-size="10.5" fill="#222">restore</text>
+              </g>
+              <g id="doll-high-topple">
+                <path d="M 98 95 Q 80 116 80 144" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#t-orange)" />
+                <text x="56" y="124" font-size="10.5" fill="#222">topple</text>
+              </g>
+            </svg>
+            <div class="compare-label"><strong>(b)</strong> A doll with a high c.g.</div>
+            <div class="compare-meta">
+              <span>Critical angle <span class="math">&theta;<sub>c</sub></span> = 10.2&deg;</span>
+              <span id="doll-high-status" class="status-pill status-topple">Topples!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <div class="control-label">
+              <span>Tilt Angle for Both Dolls (<span class="math">&theta;</span>)</span>
+              <span class="control-value" id="val-doll-angle">30&deg;</span>
+            </div>
+            <input type="range" id="slider-doll-angle" min="0" max="60" step="1" value="30" />
+          </div>
+        </div>
+
+        <div class="figure-caption">
+          <strong>Fig. 7.34</strong> &nbsp; An object with a lower c.g. is more difficult to topple.
+        </div>
+      </div>
+
+      <!-- CUSTOM STABILITY SANDBOX -->
+      <div class="sub-heading">Design Your Own Object (Stability Sandbox)</div>
+
+      <div class="interactive-panel">
+        <div class="panel-header">
+          <div class="panel-title">🧪 Test How Base Width &amp; c.g. Height Control Stability</div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="sb-release-btn">Release Object!</button>
+            <button type="button" class="btn" id="sb-racecar-btn">Preset: Racing Car</button>
+            <button type="button" class="btn" id="sb-bus-btn">Preset: Tall Bus</button>
+          </div>
+        </div>
+
+        <div class="book-layout">
+          <div>
+            <svg viewBox="0 0 360 215" width="370" style="margin: 0 auto;" xmlns="http://www.w3.org/2000/svg" aria-label="Custom stability sandbox object">
+              <rect x="20" y="165" width="320" height="28" fill="#f6df98" />
+              <line x1="20" y1="165" x2="340" y2="165" stroke="#c89f3d" stroke-width="1.5" />
+
+              <line x1="175" y1="30" x2="175" y2="165" stroke="#ccc" stroke-width="1" stroke-dasharray="3,3" />
+
+              <g id="sb-group" transform="rotate(-20, 175, 165)">
+                <rect id="sb-rect" x="175" y="75" width="70" height="90" rx="4" fill="#d7ebf7" stroke="#0077b6" stroke-width="1.6" />
+                <!-- Heavy weighted core indicator at c.g. -->
+                <circle id="sb-cg-ring" cx="210" cy="120" r="8" fill="#90caf9" stroke="#0077b6" stroke-width="1.2" />
+                <circle id="sb-cg-dot" cx="210" cy="120" r="3" fill="#111" />
+              </g>
+
+              <circle cx="175" cy="165" r="3.5" fill="#111" />
+              <text x="145" y="182" font-size="10.5" fill="#222">point of</text>
+              <text x="145" y="193" font-size="10.5" fill="#222">support</text>
+
+              <text id="sb-cglbl" x="218" y="114" font-size="11" font-weight="600" fill="#222">c.g.</text>
+              <line id="sb-vec" x1="210" y1="120" x2="210" y2="195" stroke="#1e8e3e" stroke-width="2.5" marker-end="url(#green-arr)" />
+              <text id="sb-wlbl" x="216" y="193" font-size="11" fill="#222">weight</text>
+
+              <g id="sb-restore">
+                <path d="M 262 96 Q 280 116 278 140" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#orange-arr)" />
+              </g>
+              <g id="sb-topple" style="display: none;">
+                <path d="M 110 98 Q 92 118 92 144" fill="none" stroke="#f08a1d" stroke-width="4" marker-end="url(#orange-arr)" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="controls-grid" style="grid-template-columns: 1fr; margin-top: 0;">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Base Width (<span class="math">W</span>)</span>
+                <span class="control-value" id="val-sb-w">70 units</span>
+              </div>
+              <input type="range" id="slider-sb-w" min="30" max="110" step="2" value="70" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>c.g. Height (<span class="math">H</span>)</span>
+                <span class="control-value" id="val-sb-h">45 units</span>
+              </div>
+              <input type="range" id="slider-sb-h" min="18" max="95" step="1" value="45" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Tilt Angle (<span class="math">&theta;</span>)</span>
+                <span class="control-value" id="val-sb-a">20&deg;</span>
+              </div>
+              <input type="range" id="slider-sb-a" min="0" max="65" step="0.5" value="20" />
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-bar">
+          <div>
+            <strong>Critical toppling angle (<span class="math">&theta;<sub>c</sub></span>):</strong>
+            <span id="sb-crit" class="math">37.9&deg;</span>
+            &nbsp;(<span class="math">tan &theta;<sub>c</sub> = (W/2) / H</span>)
+          </div>
+          <span id="sb-status" class="status-pill status-restore">Restores upright</span>
+        </div>
+      </div>
+
+      <!-- QUICK CONCEPT QUIZ -->
+      <div class="sub-heading">Quick Check</div>
+      <div class="quiz-grid">
+        <div class="quiz-item">
+          <div><strong>1.</strong> When does a tilted object begin to topple?</div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt-btn" onclick="answerQuiz(this, false, 'q1-fb', 'Not quite — tilting even 5° shifts the c.g., yet most objects restore upright.')">As soon as it is tilted by any angle</button>
+            <button type="button" class="quiz-opt-btn" onclick="answerQuiz(this, true, 'q1-fb', '✓ Correct! Beyond the point of support, weight creates a toppling moment.')">When the vertical line from its c.g. falls beyond the point of support</button>
+            <button type="button" class="quiz-opt-btn" onclick="answerQuiz(this, false, 'q1-fb', 'Not quite — mass alone does not determine the toppling angle.')">Whenever its mass is greater than 10 kg</button>
+          </div>
+          <div class="quiz-fb" id="q1-fb"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div><strong>2.</strong> Why are racing cars designed to be very wide and very low to the ground?</div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt-btn" onclick="answerQuiz(this, true, 'q2-fb', '✓ Correct! A wide base and low c.g. maximize stability against toppling during sharp turns.')">Both a wider base and a lower c.g. make it much harder to topple</button>
+            <button type="button" class="quiz-opt-btn" onclick="answerQuiz(this, false, 'q2-fb', 'No — a low c.g. actually increases stability.')">To raise the c.g. above the wheels</button>
+            <button type="button" class="quiz-opt-btn" onclick="answerQuiz(this, false, 'q2-fb', 'No — making it narrower would make it easier to topple.')">To decrease the critical toppling angle</button>
+          </div>
+          <div class="quiz-fb" id="q2-fb"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =====================================================
+    // Helper: Physics Geometry & Release Animation Engine
+    // =====================================================
+    function computeCG(px, py, width, cgHeight, angleDeg) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const cosT = Math.cos(rad);
+      const sinT = Math.sin(rad);
+      const x = px + (width / 2) * cosT - cgHeight * sinT;
+      const y = py - (width / 2) * sinT - cgHeight * cosT;
+      const critDeg = (Math.atan((width / 2) / cgHeight) * 180) / Math.PI;
+      return { x, y, critDeg };
+    }
+
+    function animateRelease(getAngle, setAngle, critDeg, onDone) {
+      let theta = getAngle();
+      if (Math.abs(theta) < 0.1) return null;
+
+      // Right at critical angle: stay balanced unless nudged
+      if (Math.abs(theta - critDeg) < 0.25) {
+        return null;
+      }
+
+      const target = theta < critDeg ? 0 : 90;
+      let vel = 0;
+      let rafId = null;
+
+      function step() {
+        const dir = theta < critDeg ? -1 : 1;
+        // Gravity torque ~ sin(theta - critDeg)
+        const accel = dir * (0.28 + 0.55 * Math.abs(Math.sin(((theta - critDeg) * Math.PI) / 180)));
+        vel += accel;
+        theta += vel;
+
+        if (target === 0 && theta <= 0) {
+          theta = 0;
+          setAngle(theta);
+          if (onDone) onDone();
+          return;
+        }
+        if (target === 90 && theta >= 90) {
+          theta = 90;
+          setAngle(theta);
+          if (onDone) onDone();
+          return;
+        }
+
+        setAngle(theta);
+        rafId = requestAnimationFrame(step);
+      }
+
+      rafId = requestAnimationFrame(step);
+      return () => cancelAnimationFrame(rafId);
+    }
+
+    // =====================================================
+    // 1. Fig. 7.32 Interactive Book Simulator
+    // =====================================================
+    (function initBook() {
+      const slider = document.getElementById("slider-book-angle");
+      const valOut = document.getElementById("val-book-angle");
+      const posOut = document.getElementById("book-cg-pos");
+      const statusOut = document.getElementById("book-status");
+
+      const group = document.getElementById("book-group");
+      const vec = document.getElementById("book-weight-vec");
+      const cgLbl = document.getElementById("book-cg-lbl");
+      const wLbl = document.getElementById("book-weight-lbl");
+      const restoreArc = document.getElementById("book-restore-arc");
+      const toppleArc = document.getElementById("book-topple-arc");
+
+      const PX = 180;
+      const PY = 165;
+      const W = 56;
+      const H = 55; // critDeg = atan(28/55) = 26.98 deg
+      let cancelAnim = null;
+
+      function render(theta) {
+        slider.value = Math.min(60, theta);
+        valOut.textContent = `${theta.toFixed(1)}°`;
+        group.setAttribute("transform", `rotate(${-theta}, ${PX}, ${PY})`);
+
+        const { x, y, critDeg } = computeCG(PX, PY, W, H, theta);
+        vec.setAttribute("x1", x);
+        vec.setAttribute("y1", y);
+        vec.setAttribute("x2", x);
+        vec.setAttribute("y2", Math.max(y + 52, 195));
+
+        cgLbl.setAttribute("x", x - 24);
+        cgLbl.setAttribute("y", y - 6);
+        wLbl.setAttribute("x", x >= PX ? x + 6 : x - 40);
+        wLbl.setAttribute("y", Math.max(y + 52, 195) - 3);
+
+        const diff = x - PX;
+        if (theta === 0) {
+          posOut.textContent = "Centered inside base";
+          statusOut.textContent = "Upright (Stable equilibrium)";
+          statusOut.className = "status-pill status-restore";
+          restoreArc.style.display = "none";
+          toppleArc.style.display = "none";
+        } else if (Math.abs(theta - critDeg) < 0.3) {
+          posOut.textContent = "Right above point of support!";
+          statusOut.textContent = "Unstable equilibrium (Net moment = 0)";
+          statusOut.className = "status-pill status-critical";
+          restoreArc.style.display = "none";
+          toppleArc.style.display = "none";
+        } else if (diff > 0) {
+          posOut.textContent = `${diff.toFixed(1)} px inside (right of) support`;
+          statusOut.textContent = theta >= 89 ? "Restored" : "Restores upright position";
+          statusOut.className = "status-pill status-restore";
+          restoreArc.style.display = "block";
+          toppleArc.style.display = "none";
+        } else {
+          posOut.textContent = `${Math.abs(diff).toFixed(1)} px beyond (left of) support`;
+          statusOut.textContent = theta >= 89.5 ? "Toppled over!" : "Topples!";
+          statusOut.className = "status-pill status-topple";
+          restoreArc.style.display = "none";
+          toppleArc.style.display = theta >= 89.5 ? "none" : "block";
+        }
+      }
+
+      let currentAngle = 15;
+      function setBookAngle(a) {
+        currentAngle = a;
+        render(a);
+      }
+
+      slider.addEventListener("input", () => {
+        if (cancelAnim) cancelAnim();
+        setBookAngle(parseFloat(slider.value));
+      });
+
+      document.getElementById("book-release-btn").addEventListener("click", () => {
+        if (cancelAnim) cancelAnim();
+        const { critDeg } = computeCG(PX, PY, W, H, currentAngle);
+        cancelAnim = animateRelease(() => currentAngle, setBookAngle, critDeg);
+      });
+
+      document.getElementById("book-critical-btn").addEventListener("click", () => {
+        if (cancelAnim) cancelAnim();
+        const { critDeg } = computeCG(PX, PY, W, H, 0);
+        setBookAngle(parseFloat(critDeg.toFixed(1)));
+      });
+
+      document.getElementById("book-nudge-btn").addEventListener("click", () => {
+        if (cancelAnim) cancelAnim();
+        const { critDeg } = computeCG(PX, PY, W, H, 0);
+        // Nudge slightly past or before critical angle
+        const nudgeDir = Math.random() < 0.5 ? 1.2 : -1.2;
+        setBookAngle(Math.max(0, currentAngle + nudgeDir));
+        cancelAnim = animateRelease(() => currentAngle, setBookAngle, critDeg);
+      });
+
+      document.getElementById("book-reset-btn").addEventListener("click", () => {
+        if (cancelAnim) cancelAnim();
+        setBookAngle(0);
+      });
+
+      render(currentAngle);
+    })();
+
+    // =====================================================
+    // 2. Fig. 7.33 Wide vs. Narrow Base Towers
+    // =====================================================
+    (function initTowers() {
+      const slider = document.getElementById("slider-tower-angle");
+      const valOut = document.getElementById("val-tower-angle");
+
+      const wide = {
+        px: 160, py: 175, w: 96, h: 52, angle: 30,
+        group: document.getElementById("tower-wide-group"),
+        vec: document.getElementById("tower-wide-vec"),
+        cglbl: document.getElementById("tower-wide-cglbl"),
+        wlbl: document.getElementById("tower-wide-wlbl"),
+        deg: document.getElementById("tower-wide-deg"),
+        restore: document.getElementById("tower-wide-restore"),
+        topple: document.getElementById("tower-wide-topple"),
+        status: document.getElementById("tower-wide-status")
+      };
+
+      const narrow = {
+        px: 165, py: 175, w: 34, h: 62, angle: 30,
+        group: document.getElementById("tower-narrow-group"),
+        vec: document.getElementById("tower-narrow-vec"),
+        cglbl: document.getElementById("tower-narrow-cglbl"),
+        wlbl: document.getElementById("tower-narrow-wlbl"),
+        deg: document.getElementById("tower-narrow-deg"),
+        restore: document.getElementById("tower-narrow-restore"),
+        topple: document.getElementById("tower-narrow-topple"),
+        status: document.getElementById("tower-narrow-status")
+      };
+
+      let cancelWide = null;
+      let cancelNarrow = null;
+
+      function renderTower(obj, theta) {
+        obj.angle = theta;
+        obj.group.setAttribute("transform", `rotate(${-theta}, ${obj.px}, ${obj.py})`);
+        obj.deg.textContent = `${theta.toFixed(0)}°`;
+        obj.deg.style.display = theta > 2 && theta < 88 ? "block" : "none";
+
+        const { x, y, critDeg } = computeCG(obj.px, obj.py, obj.w, obj.h, theta);
+        obj.vec.setAttribute("x1", x);
+        obj.vec.setAttribute("y1", y);
+        obj.vec.setAttribute("x2", x);
+        obj.vec.setAttribute("y2", Math.max(y + 42, 204));
+
+        obj.cglbl.setAttribute("x", x - 12);
+        obj.cglbl.setAttribute("y", y - 7);
+        obj.wlbl.setAttribute("x", x >= obj.px ? x + 6 : x - 38);
+        obj.wlbl.setAttribute("y", Math.max(y + 42, 204) - 2);
+
+        if (theta === 0) {
+          obj.restore.style.display = "none";
+          obj.topple.style.display = "none";
+          obj.status.textContent = "Upright";
+          obj.status.className = "status-pill status-restore";
+        } else if (theta < critDeg) {
+          obj.restore.style.display = "block";
+          obj.topple.style.display = "none";
+          obj.status.textContent = "Restores upright";
+          obj.status.className = "status-pill status-restore";
+        } else {
+          obj.restore.style.display = "none";
+          obj.topple.style.display = theta >= 89.5 ? "none" : "block";
+          obj.status.textContent = theta >= 89.5 ? "Toppled over!" : "Topples!";
+          obj.status.className = "status-pill status-topple";
+        }
+      }
+
+      function setBoth(a) {
+        slider.value = a;
+        valOut.textContent = `${a}°`;
+        renderTower(wide, a);
+        renderTower(narrow, a);
+      }
+
+      slider.addEventListener("input", () => {
+        if (cancelWide) cancelWide();
+        if (cancelNarrow) cancelNarrow();
+        setBoth(parseFloat(slider.value));
+      });
+
+      document.getElementById("tower-release-btn").addEventListener("click", () => {
+        if (cancelWide) cancelWide();
+        if (cancelNarrow) cancelNarrow();
+        const cW = computeCG(wide.px, wide.py, wide.w, wide.h, 0).critDeg;
+        const cN = computeCG(narrow.px, narrow.py, narrow.w, narrow.h, 0).critDeg;
+        cancelWide = animateRelease(() => wide.angle, (a) => renderTower(wide, a), cW);
+        cancelNarrow = animateRelease(() => narrow.angle, (a) => renderTower(narrow, a), cN);
+      });
+
+      document.getElementById("tower-30-btn").addEventListener("click", () => {
+        if (cancelWide) cancelWide();
+        if (cancelNarrow) cancelNarrow();
+        setBoth(30);
+      });
+
+      document.getElementById("tower-reset-btn").addEventListener("click", () => {
+        if (cancelWide) cancelWide();
+        if (cancelNarrow) cancelNarrow();
+        setBoth(0);
+      });
+
+      setBoth(30);
+    })();
+
+    // =====================================================
+    // 3. Fig. 7.34 Low c.g. vs. High c.g. Dolls
+    // =====================================================
+    (function initDolls() {
+      const slider = document.getElementById("slider-doll-angle");
+      const valOut = document.getElementById("val-doll-angle");
+
+      const low = {
+        px: 155, py: 165, w: 64, h: 22, angle: 30,
+        group: document.getElementById("doll-low-group"),
+        vec: document.getElementById("doll-low-vec"),
+        cglbl: document.getElementById("doll-low-cglbl"),
+        wlbl: document.getElementById("doll-low-wlbl"),
+        deg: document.getElementById("doll-low-deg"),
+        restore: document.getElementById("doll-low-restore"),
+        topple: document.getElementById("doll-low-topple"),
+        status: document.getElementById("doll-low-status")
+      };
+
+      const high = {
+        px: 165, py: 165, w: 28, h: 78, angle: 30,
+        group: document.getElementById("doll-high-group"),
+        vec: document.getElementById("doll-high-vec"),
+        cglbl: document.getElementById("doll-high-cglbl"),
+        wlbl: document.getElementById("doll-high-wlbl"),
+        deg: document.getElementById("doll-high-deg"),
+        restore: document.getElementById("doll-high-restore"),
+        topple: document.getElementById("doll-high-topple"),
+        status: document.getElementById("doll-high-status")
+      };
+
+      let cancelLow = null;
+      let cancelHigh = null;
+
+      function renderDoll(obj, theta) {
+        obj.angle = theta;
+        obj.group.setAttribute("transform", `rotate(${-theta}, ${obj.px}, ${obj.py})`);
+        obj.deg.textContent = `${theta.toFixed(0)}°`;
+        obj.deg.style.display = theta > 2 && theta < 88 ? "block" : "none";
+
+        const { x, y, critDeg } = computeCG(obj.px, obj.py, obj.w, obj.h, theta);
+        obj.vec.setAttribute("x1", x);
+        obj.vec.setAttribute("y1", y);
+        obj.vec.setAttribute("x2", x);
+        obj.vec.setAttribute("y2", Math.max(y + 42, 195));
+
+        obj.cglbl.setAttribute("x", x - 10);
+        obj.cglbl.setAttribute("y", y - 7);
+        obj.wlbl.setAttribute("x", x >= obj.px ? x + 6 : x - 38);
+        obj.wlbl.setAttribute("y", Math.max(y + 42, 195) - 2);
+
+        if (theta === 0) {
+          obj.restore.style.display = "none";
+          obj.topple.style.display = "none";
+          obj.status.textContent = "Upright";
+          obj.status.className = "status-pill status-restore";
+        } else if (theta < critDeg) {
+          obj.restore.style.display = "block";
+          obj.topple.style.display = "none";
+          obj.status.textContent = "Restores upright";
+          obj.status.className = "status-pill status-restore";
+        } else {
+          obj.restore.style.display = "none";
+          obj.topple.style.display = theta >= 89.5 ? "none" : "block";
+          obj.status.textContent = theta >= 89.5 ? "Toppled over!" : "Topples!";
+          obj.status.className = "status-pill status-topple";
+        }
+      }
+
+      function setBoth(a) {
+        slider.value = a;
+        valOut.textContent = `${a}°`;
+        renderDoll(low, a);
+        renderDoll(high, a);
+      }
+
+      slider.addEventListener("input", () => {
+        if (cancelLow) cancelLow();
+        if (cancelHigh) cancelHigh();
+        setBoth(parseFloat(slider.value));
+      });
+
+      document.getElementById("doll-release-btn").addEventListener("click", () => {
+        if (cancelLow) cancelLow();
+        if (cancelHigh) cancelHigh();
+        const cL = computeCG(low.px, low.py, low.w, low.h, 0).critDeg;
+        const cH = computeCG(high.px, high.py, high.w, high.h, 0).critDeg;
+        cancelLow = animateRelease(() => low.angle, (a) => renderDoll(low, a), cL);
+        cancelHigh = animateRelease(() => high.angle, (a) => renderDoll(high, a), cH);
+      });
+
+      document.getElementById("doll-30-btn").addEventListener("click", () => {
+        if (cancelLow) cancelLow();
+        if (cancelHigh) cancelHigh();
+        setBoth(30);
+      });
+
+      document.getElementById("doll-reset-btn").addEventListener("click", () => {
+        if (cancelLow) cancelLow();
+        if (cancelHigh) cancelHigh();
+        setBoth(0);
+      });
+
+      setBoth(30);
+    })();
+
+    // =====================================================
+    // 4. Custom Stability Sandbox
+    // =====================================================
+    (function initSandbox() {
+      const sW = document.getElementById("slider-sb-w");
+      const sH = document.getElementById("slider-sb-h");
+      const sA = document.getElementById("slider-sb-a");
+
+      const valW = document.getElementById("val-sb-w");
+      const valH = document.getElementById("val-sb-h");
+      const valA = document.getElementById("val-sb-a");
+
+      const critOut = document.getElementById("sb-crit");
+      const statusOut = document.getElementById("sb-status");
+
+      const group = document.getElementById("sb-group");
+      const rect = document.getElementById("sb-rect");
+      const cgRing = document.getElementById("sb-cg-ring");
+      const cgDot = document.getElementById("sb-cg-dot");
+      const vec = document.getElementById("sb-vec");
+      const cgLbl = document.getElementById("sb-cglbl");
+      const wLbl = document.getElementById("sb-wlbl");
+      const restore = document.getElementById("sb-restore");
+      const topple = document.getElementById("sb-topple");
+
+      const PX = 175;
+      const PY = 165;
+      let currentAngle = 20;
+      let cancelAnim = null;
+
+      function render(theta) {
+        currentAngle = theta;
+        sA.value = Math.min(65, theta);
+
+        const W = parseFloat(sW.value);
+        const H = parseFloat(sH.value);
+        valW.textContent = `${W} units`;
+        valH.textContent = `${H} units`;
+        valA.textContent = `${theta.toFixed(1)}°`;
+
+        // Draw object tall enough to contain c.g. comfortably
+        const boxH = Math.max(H + 22, Math.min(130, H * 1.65));
+        rect.setAttribute("x", PX);
+        rect.setAttribute("y", PY - boxH);
+        rect.setAttribute("width", W);
+        rect.setAttribute("height", boxH);
+
+        cgRing.setAttribute("cx", PX + W / 2);
+        cgRing.setAttribute("cy", PY - H);
+        cgDot.setAttribute("cx", PX + W / 2);
+        cgDot.setAttribute("cy", PY - H);
+
+        group.setAttribute("transform", `rotate(${-theta}, ${PX}, ${PY})`);
+
+        const { x, y, critDeg } = computeCG(PX, PY, W, H, theta);
+        critOut.textContent = `${critDeg.toFixed(1)}°`;
+
+        vec.setAttribute("x1", x);
+        vec.setAttribute("y1", y);
+        vec.setAttribute("x2", x);
+        vec.setAttribute("y2", Math.max(y + 45, 195));
+
+        cgLbl.setAttribute("x", x + 10);
+        cgLbl.setAttribute("y", y - 6);
+        wLbl.setAttribute("x", x >= PX ? x + 6 : x - 38);
+        wLbl.setAttribute("y", Math.max(y + 45, 195) - 2);
+
+        if (theta === 0) {
+          restore.style.display = "none";
+          topple.style.display = "none";
+          statusOut.textContent = "Upright";
+          statusOut.className = "status-pill status-restore";
+        } else if (Math.abs(theta - critDeg) < 0.3) {
+          restore.style.display = "none";
+          topple.style.display = "none";
+          statusOut.textContent = "At Critical Angle!";
+          statusOut.className = "status-pill status-critical";
+        } else if (x > PX) {
+          restore.style.display = "block";
+          topple.style.display = "none";
+          statusOut.textContent = "Restores upright";
+          statusOut.className = "status-pill status-restore";
+        } else {
+          restore.style.display = "none";
+          topple.style.display = theta >= 89.5 ? "none" : "block";
+          statusOut.textContent = theta >= 89.5 ? "Toppled over!" : "Topples!";
+          statusOut.className = "status-pill status-topple";
+        }
+      }
+
+      [sW, sH].forEach((el) =>
+        el.addEventListener("input", () => {
+          if (cancelAnim) cancelAnim();
+          render(parseFloat(sA.value));
+        })
+      );
+
+      sA.addEventListener("input", () => {
+        if (cancelAnim) cancelAnim();
+        render(parseFloat(sA.value));
+      });
+
+      document.getElementById("sb-release-btn").addEventListener("click", () => {
+        if (cancelAnim) cancelAnim();
+        const W = parseFloat(sW.value);
+        const H = parseFloat(sH.value);
+        const { critDeg } = computeCG(PX, PY, W, H, 0);
+        cancelAnim = animateRelease(() => currentAngle, render, critDeg);
+      });
+
+      document.getElementById("sb-racecar-btn").addEventListener("click", () => {
+        if (cancelAnim) cancelAnim();
+        sW.value = 104;
+        sH.value = 22;
+        render(25);
+      });
+
+      document.getElementById("sb-bus-btn").addEventListener("click", () => {
+        if (cancelAnim) cancelAnim();
+        sW.value = 42;
+        sH.value = 78;
+        render(25);
+      });
+
+      render(20);
+    })();
+
+    // =====================================================
+    // 5. Quick Check Quiz
+    // =====================================================
+    function answerQuiz(btn, isCorrect, fbId, message) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".quiz-opt-btn").forEach((b) => {
+        b.classList.remove("correct", "wrong");
+      });
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+      const fb = document.getElementById(fbId);
+      fb.textContent = message;
+      fb.style.color = isCorrect ? "#1e8e3e" : "#c62828";
+    }
+  </script>
+</body>
+</html>

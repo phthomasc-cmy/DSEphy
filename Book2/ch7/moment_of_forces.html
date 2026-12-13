@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moment of a Force (Torque) — Interactive Illustration</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #d9534f;
+      --blue: #0284c7;
+      --green: #16a34a;
+      --orange: #ea580c;
+      --yellow-bg: #fef9c3;
+      --yellow-border: #fde047;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* Header matching textbook section A */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .badge-a {
+      width: 44px;
+      height: 44px;
+      background: #e2786f;
+      color: #fff;
+      font-weight: 800;
+      font-size: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(226, 120, 111, 0.35);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #c94a44;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Presets bar */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #eef2ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.12);
+    }
+
+    /* SVG Stage */
+    .stage-wrap {
+      background: #fcfcfd;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: #0369a1; }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #e5e7eb; }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .val-pill {
+      background: #f3f4f6;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #111827;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .dir-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dir-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dir-btn.active {
+      background: #fff7ed;
+      border-color: var(--orange);
+      color: #c2410c;
+    }
+
+    /* Formula & Readout Box (matching textbook yellow box) */
+    .formula-box {
+      background: var(--yellow-bg);
+      border: 1px solid var(--yellow-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .formula-main {
+      font-size: 15px;
+      font-weight: 700;
+      color: #422006;
+    }
+
+    .formula-eq {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 6px 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111827;
+    }
+
+    .formula-live {
+      font-size: 14px;
+      color: #713f12;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: inline-block;
+    }
+
+    .moment-result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .moment-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .moment-dir-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-acw { background: #ffedd5; color: #c2410c; }
+    .tag-cw  { background: #ffedd5; color: #9a3412; }
+    .tag-zero { background: #e5e7eb; color: #4b5563; }
+
+    .meter-wrap {
+      margin-top: 10px;
+    }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .meter-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    /* Concept Cards Section */
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .concepts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #b45309;
+    }
+
+    .concept-card p, .concept-card li {
+      font-size: 13.8px;
+      color: #374151;
+      margin: 6px 0;
+    }
+
+    .concept-card ul {
+      padding-left: 18px;
+      margin: 6px 0;
+    }
+
+    .highlight-blue { color: var(--blue); font-weight: 700; }
+    .caption {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="badge-a">A</div>
+      <div>
+        <h1>Moment of a Force</h1>
+        <p class="subtitle">Interactive illustration of torque, perpendicular components, and turning direction (Figs. 7.20 – 7.23)</p>
+      </div>
+    </div>
+
+    <!-- Main Interactive Lab -->
+    <div class="main-grid">
+      <!-- Left: Visual Diagram -->
+      <div class="card">
+        <h2>
+          <span>Top-Down Door &amp; Hinge Simulator</span>
+          <span style="font-size: 12px; font-weight: 500; color: var(--muted);">Click a textbook preset or adjust sliders</span>
+        </h2>
+
+        <div class="presets">
+          <button class="preset-btn" data-preset="720">Fig 7.20: Close to hinge</button>
+          <button class="preset-btn" data-preset="721a">Fig 7.21(a): Larger force</button>
+          <button class="preset-btn" data-preset="721b">Fig 7.21(b): Farther from hinge</button>
+          <button class="preset-btn active" data-preset="722a">Fig 7.22(a): Perpendicular</button>
+          <button class="preset-btn" data-preset="722b">Fig 7.22(b): At angle &theta;</button>
+          <button class="preset-btn" data-preset="723a">Fig 7.23(a): Anticlockwise</button>
+          <button class="preset-btn" data-preset="723b">Fig 7.23(b): Clockwise</button>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="scene" viewBox="0 0 740 380" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Arrowheads for fixed-width force vectors -->
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+              </marker>
+              <marker id="arrow-green-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4ade80" />
+              </marker>
+              <marker id="arrow-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9ca3af" />
+              </marker>
+            </defs>
+
+            <!-- Subtle grid background -->
+            <rect width="740" height="380" fill="#fcfcfd" />
+
+            <!-- Door Frame / Wall Block on Left -->
+            <g transform="translate(56, 174)">
+              <rect x="0" y="0" width="34" height="32" rx="3" fill="#e6ccb2" stroke="#b08968" stroke-width="1.5" />
+              <path d="M4,8 Q17,6 30,10 M4,22 Q18,25 30,20" fill="none" stroke="#c8a98e" stroke-width="1.2" />
+            </g>
+
+            <!-- Rotating Door Assembly around Pivot O (90, 190) -->
+            <g id="door-group" transform="translate(90, 190)">
+              <!-- Dashed reference line for original door position -->
+              <line x1="0" y1="0" x2="460" y2="0" stroke="#e5e7eb" stroke-width="1.5" stroke-dasharray="5 5" />
+
+              <!-- Door body -->
+              <rect x="0" y="-7" width="460" height="14" rx="2" fill="#b08968" stroke="#7f5539" stroke-width="1.5" />
+
+              <!-- Distance d measurement bracket -->
+              <g id="distance-bracket"></g>
+
+              <!-- Person pushing (top-down view) -->
+              <g id="person-group"></g>
+
+              <!-- Force & Component Vectors -->
+              <g id="vectors-group"></g>
+            </g>
+
+            <!-- Hinge / Pivot Pin O -->
+            <circle cx="90" cy="190" r="6" fill="#94a3b8" stroke="#475569" stroke-width="1.8" />
+            <line x1="87" y1="194" x2="73" y2="212" stroke="#1f2937" stroke-width="1.2" />
+            <text x="65" y="226" font-family="Georgia, serif" font-style="italic" font-size="16" font-weight="bold" fill="#111827">O</text>
+            <text x="44" y="242" font-size="11.5" fill="#6b7280">(pivot / hinge)</text>
+
+            <!-- Curved Rotation Direction Arrow (Fig. 7.23 style) -->
+            <g id="rotation-indicator"></g>
+          </svg>
+        </div>
+
+        <div class="stage-actions">
+          <div style="display:flex; gap:8px;">
+            <button id="btn-animate" class="btn-primary">&#9654; Push &amp; Turn Door</button>
+            <button id="btn-reset" class="btn-secondary">Reset Door</button>
+          </div>
+          <span id="scenario-caption" class="caption" style="margin:0;"></span>
+        </div>
+      </div>
+
+      <!-- Right: Controls & Formula Readout -->
+      <div class="card">
+        <h2>Controls &amp; Calculation</h2>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Turning Direction</span>
+          </div>
+          <div class="dir-toggle">
+            <button class="dir-btn active" id="dir-acw" data-dir="acw">&#8634; Anticlockwise (Push Up)</button>
+            <button class="dir-btn" id="dir-cw" data-dir="cw">&#8635; Clockwise (Push Down)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Force Magnitude (<i>F</i>)</span>
+            <span class="val-pill" id="val-f">25 N</span>
+          </div>
+          <input type="range" id="slider-f" min="0" max="50" step="1" value="25" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Distance from Pivot (<i>d</i>)</span>
+            <span class="val-pill" id="val-d">0.60 m</span>
+          </div>
+          <input type="range" id="slider-d" min="0.10" max="0.95" step="0.05" value="0.60" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Angle with Door (<i>&theta;</i>)</span>
+            <span class="val-pill" id="val-theta">90&deg;</span>
+          </div>
+          <input type="range" id="slider-theta" min="0" max="180" step="1" value="90" />
+        </div>
+
+        <!-- Yellow Textbook Formula Box -->
+        <div class="formula-box">
+          <div class="formula-main">moment = perpendicular force &times; distance</div>
+          <div class="formula-eq">&tau; = F<sub>&perp;</sub> &times; d = F d sin &theta;</div>
+          <div class="formula-live" id="formula-live">
+            &tau; = (25 &times; sin 90&deg;) &times; 0.60
+          </div>
+        </div>
+
+        <!-- Result & Ease of Turning Meter -->
+        <div class="moment-result">
+          <div>
+            <div style="font-size:12px; color:var(--muted); font-weight:600;">MOMENT (&tau;)</div>
+            <div class="moment-num" id="moment-output">15.0 N m</div>
+          </div>
+          <span class="moment-dir-tag tag-acw" id="moment-dir-badge">Anticlockwise</span>
+        </div>
+
+        <div class="meter-wrap">
+          <div class="meter-label">
+            <span>Turning Effect</span>
+            <span id="ease-text" style="font-weight:600; color:#111827;">Moderate</span>
+          </div>
+          <div class="meter-bar">
+            <div class="meter-fill" id="meter-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Textbook Summary Cards -->
+    <div class="concepts-grid">
+      <div class="card concept-card">
+        <h3>1. Increasing Turning Effect (Figs. 7.20 – 7.21)</h3>
+        <p>Pushing a door close to the hinge is difficult because the turning effect is small.</p>
+        <p>To increase the turning effect on the door, you can:</p>
+        <ul>
+          <li>apply a <strong>larger force</strong> (Fig. 7.21a), or</li>
+          <li>apply the force <strong>farther from the hinge</strong> (Fig. 7.21b).</li>
+        </ul>
+      </div>
+
+      <div class="card concept-card">
+        <h3>2. Formula &amp; Angle &theta; (Fig. 7.22)</h3>
+        <p>When an object turns, it rotates around a stationary point called the <span class="highlight-blue">pivot</span> (or <em>fulcrum</em>).</p>
+        <p>The <span class="highlight-blue">moment</span> (or <span class="highlight-blue">torque</span>) has unit <strong>N m</strong>.</p>
+        <p>If a force acts at an angle &theta;, only the <strong>perpendicular</strong> component (<em>F</em><sub>&perp;</sub> = <em>F</em> sin &theta;) turns the door. The parallel component (<em>F</em> cos &theta;) only pulls/pushes on the hinge.</p>
+      </div>
+
+      <div class="card concept-card">
+        <h3>3. Direction of Moment (Fig. 7.23)</h3>
+        <p>Moment has direction. It can be <strong>clockwise</strong> or <strong>anticlockwise</strong> about a point, depending on how it tends to turn the object:</p>
+        <ul>
+          <li><strong>Anticlockwise:</strong> Pushing upward on the right side of pivot <em>O</em> turns the door counterclockwise.</li>
+          <li><strong>Clockwise:</strong> Pushing downward on the right side of pivot <em>O</em> turns the door clockwise.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      F: 25,        // Newtons (0 - 50)
+      d: 0.60,      // meters (0.10 - 0.95)
+      theta: 90,    // degrees (0 - 180)
+      dir: 'acw',   // 'acw' (push up) or 'cw' (push down)
+      doorDeg: 0,   // current rotation angle of door
+      animId: null
+    };
+
+    const DOOR_PX = 460; // 1.00 m = 460 px
+
+    const sliderF = document.getElementById('slider-f');
+    const sliderD = document.getElementById('slider-d');
+    const sliderTheta = document.getElementById('slider-theta');
+    const valF = document.getElementById('val-f');
+    const valD = document.getElementById('val-d');
+    const valTheta = document.getElementById('val-theta');
+    const btnAcw = document.getElementById('dir-acw');
+    const btnCw = document.getElementById('dir-cw');
+    const formulaLive = document.getElementById('formula-live');
+    const momentOutput = document.getElementById('moment-output');
+    const momentBadge = document.getElementById('moment-dir-badge');
+    const meterFill = document.getElementById('meter-fill');
+    const easeText = document.getElementById('ease-text');
+    const scenarioCaption = document.getElementById('scenario-caption');
+
+    const doorGroup = document.getElementById('door-group');
+    const distanceBracket = document.getElementById('distance-bracket');
+    const personGroup = document.getElementById('person-group');
+    const vectorsGroup = document.getElementById('vectors-group');
+    const rotationIndicator = document.getElementById('rotation-indicator');
+
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const btnAnimate = document.getElementById('btn-animate');
+    const btnReset = document.getElementById('btn-reset');
+
+    const presets = {
+      '720': { F: 20, d: 0.25, theta: 90, dir: 'acw', caption: 'Fig. 7.20: Pushing close to the hinge gives a small moment (hard to open).' },
+      '721a': { F: 44, d: 0.25, theta: 90, dir: 'acw', caption: 'Fig. 7.21(a): Applying a larger force increases the turning effect.' },
+      '721b': { F: 20, d: 0.80, theta: 90, dir: 'acw', caption: 'Fig. 7.21(b): Applying the force farther from the hinge increases the turning effect.' },
+      '722a': { F: 25, d: 0.60, theta: 90, dir: 'acw', caption: 'Fig. 7.22(a): Force applied perpendicularly gives maximum turning effect for that force.' },
+      '722b': { F: 35, d: 0.65, theta: 52, dir: 'acw', caption: 'Fig. 7.22(b): Only F⊥ = F sin θ contributes to turning; F cos θ does not turn the door.' },
+      '723a': { F: 25, d: 0.70, theta: 90, dir: 'acw', caption: 'Fig. 7.23(a): Anticlockwise moment about pivot O.' },
+      '723b': { F: 25, d: 0.70, theta: 90, dir: 'cw', caption: 'Fig. 7.23(b): Clockwise moment about pivot O.' }
+    };
+
+    function clearPresetsActive() {
+      presetBtns.forEach(b => b.classList.remove('active'));
+    }
+
+    function applyPreset(key) {
+      const p = presets[key];
+      if (!p) return;
+      stopAnimation();
+      state.doorDeg = 0;
+      state.F = p.F;
+      state.d = p.d;
+      state.theta = p.theta;
+      state.dir = p.dir;
+
+      sliderF.value = p.F;
+      sliderD.value = p.d;
+      sliderTheta.value = p.theta;
+      scenarioCaption.textContent = p.caption;
+
+      clearPresetsActive();
+      document.querySelector(`[data-preset="${key}"]`)?.classList.add('active');
+      render();
+    }
+
+    function drawPerson(x, signY) {
+      const armReach = 54;
+      const bodyY = signY * armReach;
+      const handY = signY * 8;
+
+      return `
+        <g transform="translate(${x}, 0)">
+          <path d="M 0 ${bodyY - signY * 8} L 0 ${handY}" stroke="#f3d2b3" stroke-width="9" stroke-linecap="round" />
+          <circle cx="0" cy="${handY}" r="5.5" fill="#f3d2b3" stroke="#d4a373" stroke-width="1" />
+          <ellipse cx="-18" cy="${bodyY - signY * 14}" rx="6" ry="4" fill="#7c4a2d" />
+          <ellipse cx="-34" cy="${bodyY - signY * 12}" rx="6" ry="4" fill="#7c4a2d" />
+          <path d="M -42 ${bodyY - signY * 4} Q -22 ${bodyY + signY * 18} 4 ${bodyY - signY * 4} Q -18 ${bodyY - signY * 16} -42 ${bodyY - signY * 4} Z"
+                fill="#7dd3fc" stroke="#0284c7" stroke-width="1.3" />
+          <circle cx="-19" cy="${bodyY}" r="12" fill="#f3d2b3" stroke="#d4a373" stroke-width="1.2" />
+          <path d="M -31 ${bodyY} A 12 12 0 0 ${signY > 0 ? 0 : 1} -7 ${bodyY} Q -19 ${bodyY - signY * 6} -31 ${bodyY} Z"
+                fill="#8d6e63" />
+        </g>
+      `;
+    }
+
+    function drawCurvedArrow(cx, cy, r, tau, dir) {
+      const strokeW = Math.min(13, Math.max(5, 4.5 + tau / 5.5));
+      const headHalfW = strokeW * 0.85 + 3.5;
+      const headLen = strokeW * 1.2 + 8;
+
+      const isAcw = dir === 'acw';
+      const aStart = isAcw ? 0.55 : -0.55;
+      const aBase = isAcw ? -0.45 : 0.45;
+      const sweep = isAcw ? 0 : 1;
+
+      const sx = cx + r * Math.cos(aStart);
+      const sy = cy + r * Math.sin(aStart);
+      const bx = cx + r * Math.cos(aBase);
+      const by = cy + r * Math.sin(aBase);
+
+      // Radial outward unit vector at arrowhead base
+      const nx = Math.cos(aBase);
+      const ny = Math.sin(aBase);
+
+      // Tangent unit vector pointing along the arrow's direction
+      const tx = isAcw ? Math.sin(aBase) : -Math.sin(aBase);
+      const ty = isAcw ? -Math.cos(aBase) : Math.cos(aBase);
+
+      const tipX = bx + tx * headLen;
+      const tipY = by + ty * headLen;
+      const w1x = bx + nx * headHalfW;
+      const w1y = by + ny * headHalfW;
+      const w2x = bx - nx * headHalfW;
+      const w2y = by - ny * headHalfW;
+
+      const labelY = isAcw ? cy + 64 : cy - 54;
+      const labelText = isAcw ? 'anticlockwise' : 'clockwise';
+
+      return `
+        <path d="M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r} ${r} 0 0 ${sweep} ${bx.toFixed(2)} ${by.toFixed(2)}"
+              fill="none" stroke="#ea580c" stroke-width="${strokeW.toFixed(2)}" stroke-linecap="butt" />
+        <polygon points="${tipX.toFixed(2)},${tipY.toFixed(2)} ${w1x.toFixed(2)},${w1y.toFixed(2)} ${w2x.toFixed(2)},${w2y.toFixed(2)}"
+                 fill="#ea580c" />
+        <text x="${cx + 12}" y="${labelY}" text-anchor="middle" font-size="13" font-weight="700" fill="#ea580c">${labelText}</text>
+      `;
+    }
+
+    function render() {
+      valF.textContent = `${state.F} N`;
+      valD.textContent = `${state.d.toFixed(2)} m`;
+      valTheta.textContent = `${state.theta}°`;
+
+      btnAcw.classList.toggle('active', state.dir === 'acw');
+      btnCw.classList.toggle('active', state.dir === 'cw');
+
+      const rad = (state.theta * Math.PI) / 180;
+      const sinT = Math.sin(rad);
+      const cosT = Math.cos(rad);
+      const Fperp = state.F * sinT;
+      const tau = Fperp * state.d;
+
+      formulaLive.textContent = `τ = (${state.F} × sin ${state.theta}°) × ${state.d.toFixed(2)} = ${Fperp.toFixed(1)} × ${state.d.toFixed(2)}`;
+      momentOutput.textContent = `${tau.toFixed(1)} N m`;
+
+      if (tau < 0.05) {
+        momentBadge.textContent = 'Zero Moment';
+        momentBadge.className = 'moment-dir-tag tag-zero';
+      } else if (state.dir === 'acw') {
+        momentBadge.textContent = 'Anticlockwise';
+        momentBadge.className = 'moment-dir-tag tag-acw';
+      } else {
+        momentBadge.textContent = 'Clockwise';
+        momentBadge.className = 'moment-dir-tag tag-cw';
+      }
+
+      const pct = Math.min(100, (tau / 40) * 100);
+      meterFill.style.width = `${pct}%`;
+      if (tau < 0.05) easeText.textContent = 'No turning effect!';
+      else if (tau < 7) easeText.textContent = 'Hard to turn';
+      else if (tau < 18) easeText.textContent = 'Moderate';
+      else easeText.textContent = 'Easy to turn!';
+
+      doorGroup.setAttribute('transform', `translate(90, 190) rotate(${state.doorDeg})`);
+
+      const xp = state.d * DOOR_PX;
+      const signY = state.dir === 'acw' ? 1 : -1;
+
+      // 1. Distance bracket d
+      const bracketY = signY * 22;
+      distanceBracket.innerHTML = `
+        <line x1="0" y1="${bracketY}" x2="${xp}" y2="${bracketY}" stroke="#1f2937" stroke-width="1.3" />
+        <line x1="0" y1="${bracketY - 5}" x2="0" y2="${bracketY + 5}" stroke="#1f2937" stroke-width="1.3" />
+        <line x1="${xp}" y1="${bracketY - 5}" x2="${xp}" y2="${bracketY + 5}" stroke="#1f2937" stroke-width="1.3" />
+        <rect x="${xp / 2 - 14}" y="${bracketY - 9}" width="28" height="16" fill="#fcfcfd" opacity="0.85" />
+        <text x="${xp / 2}" y="${bracketY + 4}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" font-weight="bold" fill="#111827">d</text>
+      `;
+
+      // 2. Person pushing
+      personGroup.innerHTML = drawPerson(xp, signY);
+
+      // 3. Force vectors
+      const scaleF = 2.6;
+      const lenF = state.F * scaleF;
+      const arrowDirY = -signY;
+
+      const fx = lenF * cosT;
+      const fy = arrowDirY * lenF * sinT;
+
+      let vecHTML = '';
+
+      if (state.F > 0) {
+        const isPerp = Math.abs(state.theta - 90) <= 1;
+        const isParallel = state.theta <= 1 || state.theta >= 179;
+
+        if (!isPerp && !isParallel) {
+          vecHTML += `
+            <line x1="${xp}" y1="${fy}" x2="${xp + fx}" y2="${fy}" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3" />
+            <line x1="${xp + fx}" y1="0" x2="${xp + fx}" y2="${fy}" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3" />
+          `;
+
+          if (Math.abs(fx) > 8) {
+            vecHTML += `
+              <line x1="${xp}" y1="0" x2="${xp + fx}" y2="0" stroke="#9ca3af" stroke-width="2.5" marker-end="url(#arrow-grey)" />
+              <text x="${xp + fx / 2}" y="${signY * 18}" text-anchor="middle" font-size="12" font-style="italic" fill="#6b7280">F cos θ</text>
+            `;
+          }
+
+          if (Math.abs(fy) > 8) {
+            vecHTML += `
+              <line x1="${xp}" y1="0" x2="${xp}" y2="${fy}" stroke="#16a34a" stroke-width="3" marker-end="url(#arrow-green)" />
+              <text x="${xp - 6}" y="${fy - signY * 8}" text-anchor="end" font-size="12.5" font-weight="600" fill="#15803d">F<tspan dy="3" font-size="9.5">⊥</tspan><tspan dy="-3"> = F sin θ</tspan></text>
+            `;
+          }
+
+          vecHTML += `
+            <line x1="${xp}" y1="0" x2="${xp + fx}" y2="${fy}" stroke="#4ade80" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#arrow-green-soft)" />
+            <text x="${xp + fx + (fx >= 0 ? 8 : -14)}" y="${fy + arrowDirY * 4}" font-family="Georgia, serif" font-style="italic" font-size="14" font-weight="bold" fill="#16a34a">F</text>
+          `;
+
+          const arcR = 24;
+          const ax = xp + arcR * cosT;
+          const ay = arrowDirY * arcR * sinT;
+          const sweepFlag = state.dir === 'acw' ? 0 : 1;
+          vecHTML += `
+            <path d="M ${xp + arcR} 0 A ${arcR} ${arcR} 0 0 ${sweepFlag} ${ax} ${ay}" fill="none" stroke="#374151" stroke-width="1.3" />
+            <text x="${xp + 30}" y="${arrowDirY * 14}" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#111827">θ</text>
+          `;
+        } else {
+          vecHTML += `
+            <line x1="${xp}" y1="0" x2="${xp + fx}" y2="${fy}" stroke="#16a34a" stroke-width="3.2" marker-end="url(#arrow-green)" />
+            <text x="${xp + fx}" y="${fy + arrowDirY * 12}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="15" font-weight="bold" fill="#15803d">
+              ${isPerp ? 'F = F⊥' : 'F (parallel)'}
+            </text>
+          `;
+
+          if (isPerp) {
+            const sq = 9;
+            vecHTML += `
+              <polyline points="${xp - sq},0 ${xp - sq},${arrowDirY * sq} ${xp},${arrowDirY * sq}" fill="none" stroke="#374151" stroke-width="1.2" />
+            `;
+          }
+        }
+      }
+      vectorsGroup.innerHTML = vecHTML;
+
+      // 4. Curved orange rotation arrow
+      if (tau >= 0.05) {
+        rotationIndicator.innerHTML = drawCurvedArrow(578, 190, 52, tau, state.dir);
+      } else {
+        rotationIndicator.innerHTML = `
+          <text x="615" y="194" text-anchor="middle" font-size="13" font-weight="600" fill="#6b7280">No rotation</text>
+        `;
+      }
+    }
+
+    function stopAnimation() {
+      if (state.animId) {
+        cancelAnimationFrame(state.animId);
+        state.animId = null;
+      }
+    }
+
+    function animateDoor() {
+      stopAnimation();
+      const rad = (state.theta * Math.PI) / 180;
+      const tau = state.F * Math.sin(rad) * state.d;
+      if (tau < 0.05) return;
+
+      if (Math.abs(state.doorDeg) >= 28) {
+        state.doorDeg = 0;
+      }
+
+      const directionSign = state.dir === 'acw' ? -1 : 1;
+      const targetDeg = directionSign * 30;
+      const speed = 0.08 + (tau / 40) * 0.65;
+
+      function step() {
+        state.doorDeg += directionSign * speed;
+        if ((directionSign < 0 && state.doorDeg <= targetDeg) || (directionSign > 0 && state.doorDeg >= targetDeg)) {
+          state.doorDeg = targetDeg;
+          render();
+          state.animId = null;
+          return;
+        }
+        render();
+        state.animId = requestAnimationFrame(step);
+      }
+      state.animId = requestAnimationFrame(step);
+    }
+
+    sliderF.addEventListener('input', (e) => {
+      state.F = Number(e.target.value);
+      clearPresetsActive();
+      scenarioCaption.textContent = 'Custom configuration';
+      render();
+    });
+
+    sliderD.addEventListener('input', (e) => {
+      state.d = Number(e.target.value);
+      clearPresetsActive();
+      scenarioCaption.textContent = 'Custom configuration';
+      render();
+    });
+
+    sliderTheta.addEventListener('input', (e) => {
+      state.theta = Number(e.target.value);
+      clearPresetsActive();
+      scenarioCaption.textContent = 'Custom configuration';
+      render();
+    });
+
+    btnAcw.addEventListener('click', () => {
+      state.dir = 'acw';
+      state.doorDeg = 0;
+      clearPresetsActive();
+      render();
+    });
+
+    btnCw.addEventListener('click', () => {
+      state.dir = 'cw';
+      state.doorDeg = 0;
+      clearPresetsActive();
+      render();
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    btnAnimate.addEventListener('click', animateDoor);
+
+    btnReset.addEventListener('click', () => {
+      stopAnimation();
+      state.doorDeg = 0;
+      render();
+    });
+
+    applyPreset('722a');
+  </script>
+</body>
+</html>

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alternative Definition of Moment (Moment Arm) — Interactive Lab</title>
+  <style>
+    :root {
+      --bg: #f4f8f9;
+      --card: #ffffff;
+      --enrich-bg: #e6f4f4;
+      --enrich-border: #99d5d6;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --blue: #0284c7;
+      --green: #16a34a;
+      --orange: #ea580c;
+      --purple: #7c3aed;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 52px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* Enrichment Header Banner */
+    .enrich-banner {
+      background: var(--enrich-bg);
+      border: 1.5px solid var(--enrich-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+    }
+
+    .enrich-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--teal-dark);
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      border-bottom: 2px dotted var(--teal);
+      padding-bottom: 6px;
+      width: fit-content;
+    }
+
+    .enrich-sub {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      color: #134e4a;
+    }
+
+    .eq-pill {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid var(--enrich-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 3px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 22px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Mode / Tab buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      background: #f0fdfa;
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .tab-btn.active {
+      background: #ccfbf1;
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.14);
+    }
+
+    .stage {
+      background: #fcfdfd;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .val-pill {
+      background: #f3f4f6;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    /* Comparison Boxes */
+    .compare-box {
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      border: 1px solid #e5e7eb;
+      font-size: 13.5px;
+    }
+
+    .box-fperp {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .box-dperp {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .result-banner {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #422006;
+    }
+
+    .hint-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--teal);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: #334155;
+      margin-top: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Banner -->
+    <div class="enrich-banner">
+      <div class="enrich-title">Alternative Definition of Moment (Moment Arm <i>d</i><sub>&perp;</sub>)</div>
+      <p class="enrich-sub">
+        Instead of splitting the force (<span class="eq-pill">&tau; = F<sub>&perp;</sub> &times; d</span>), you can keep the full force <i>F</i>, extend its <strong>line of action</strong>, and multiply by the perpendicular distance from pivot <i>O</i> (<span class="eq-pill">&tau; = F &times; d<sub>&perp;</sub></span>).
+      </p>
+    </div>
+
+    <!-- Section 1: Equivalence Proof Interactive -->
+    <div class="card">
+      <h2>Part 1: Why Both Definitions Are Equivalent (<i>F</i><sub>&perp;</sub><i>d</i> = <i>Fd</i><sub>&perp;</sub>)</h2>
+
+      <div class="grid-2">
+        <div>
+          <div class="btn-row" id="eq-mode-btns">
+            <button class="tab-btn active" data-eqmode="dperp">Show Moment Arm (&tau; = F &times; d<sub>&perp;</sub>)</button>
+            <button class="tab-btn" data-eqmode="fperp">Show Force Component (&tau; = F<sub>&perp;</sub> &times; d)</button>
+            <button class="tab-btn" data-eqmode="both">Overlay Both Methods</button>
+          </div>
+
+          <div class="stage">
+            <svg id="eq-svg" viewBox="0 0 680 390" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+                </marker>
+                <marker id="arr-green-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4ade80" />
+                </marker>
+                <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+                </marker>
+              </defs>
+              <rect width="680" height="390" fill="#fcfcfd" />
+              <g id="eq-layer"></g>
+            </svg>
+          </div>
+
+          <div class="legend">
+            <span><span class="dot" style="background:#16a34a;"></span>Force <i>F</i> &amp; component <i>F</i><sub>&perp;</sub></span>
+            <span><span class="dot" style="background:#0d9488;"></span>Moment arm <i>d</i><sub>&perp;</sub> (90&deg; from <i>O</i> to line of action)</span>
+            <span><span class="dot" style="background:#64748b;"></span>Dashed line = extended line of action</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="control-group">
+            <div class="control-label"><span>Force (<i>F</i>)</span><span class="val-pill" id="eq-val-f">30 N</span></div>
+            <input type="range" id="eq-f" min="10" max="50" step="1" value="30" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Distance along door (<i>d</i>)</span><span class="val-pill" id="eq-val-d">0.70 m</span></div>
+            <input type="range" id="eq-d" min="0.30" max="0.90" step="0.05" value="0.70" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Angle (<i>&theta;</i>)</span><span class="val-pill" id="eq-val-theta">55&deg;</span></div>
+            <input type="range" id="eq-theta" min="20" max="160" step="1" value="55" />
+          </div>
+
+          <div class="compare-box box-dperp">
+            <div class="box-title" style="color:var(--teal-dark);">
+              <span>Moment Arm Method</span><span>&tau; = F &times; d<sub>&perp;</sub></span>
+            </div>
+            <div class="mono" id="eq-calc-dperp">d⊥ = 0.70 × sin 55° = 0.57 m</div>
+            <div class="mono" id="eq-res-dperp">τ = 30 × 0.573 = 17.2 N m</div>
+          </div>
+
+          <div class="compare-box box-fperp">
+            <div class="box-title" style="color:#15803d;">
+              <span>Component Method</span><span>&tau; = F<sub>&perp;</sub> &times; d</span>
+            </div>
+            <div class="mono" id="eq-calc-fperp">F⊥ = 30 × sin 55° = 24.6 N</div>
+            <div class="mono" id="eq-res-fperp">τ = 24.57 × 0.70 = 17.2 N m</div>
+          </div>
+
+          <div class="result-banner" id="eq-total">
+            Both give &tau; = 17.2 N m!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: When to use Moment Arm -->
+    <div class="card">
+      <h2>Part 2: When Should We Use &tau; = <i>F</i> &times; <i>d</i><sub>&perp;</sub>? (4 Classic Cases)</h2>
+
+      <div class="btn-row" id="case-btns">
+        <button class="tab-btn active" data-case="rod">1. Weight on an Angled Rod</button>
+        <button class="tab-btn" data-case="bent">2. L-Shaped / Bent Lever</button>
+        <button class="tab-btn" data-case="wheel">3. Pulley / Wheel</button>
+        <button class="tab-btn" data-case="zero">4. Force Through Pivot (d<sub>&perp;</sub> = 0)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="stage">
+          <svg id="case-svg" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="c-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+              </marker>
+              <marker id="c-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626" />
+              </marker>
+              <marker id="c-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+              </marker>
+              <marker id="c-arr-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9ca3af" />
+              </marker>
+            </defs>
+            <rect width="640" height="320" fill="#fcfcfd" />
+            <g id="case-layer"></g>
+          </svg>
+        </div>
+
+        <div>
+          <div id="case-controls"></div>
+
+          <div class="compare-box box-dperp" style="margin-top: 10px;">
+            <div class="box-title" style="color:var(--teal-dark);" id="case-formula-title">Formula</div>
+            <div class="mono" id="case-calc"></div>
+          </div>
+
+          <div class="result-banner" id="case-result"></div>
+
+          <div class="hint-box" id="case-explanation"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // PART 1: EQUIVALENCE PROOF (DOOR AT ANGLE THETA)
+    // =========================================================
+    const eqState = { F: 30, d: 0.70, theta: 55, mode: 'dperp' };
+
+    const eqF = document.getElementById('eq-f');
+    const eqD = document.getElementById('eq-d');
+    const eqTheta = document.getElementById('eq-theta');
+    const eqLayer = document.getElementById('eq-layer');
+
+    document.querySelectorAll('#eq-mode-btns .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#eq-mode-btns .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        eqState.mode = btn.dataset.eqmode;
+        renderEq();
+      });
+    });
+
+    [eqF, eqD, eqTheta].forEach(el => {
+      el.addEventListener('input', () => {
+        eqState.F = Number(eqF.value);
+        eqState.d = Number(eqD.value);
+        eqState.theta = Number(eqTheta.value);
+        renderEq();
+      });
+    });
+
+    function renderEq() {
+      const { F, d, theta, mode } = eqState;
+      document.getElementById('eq-val-f').textContent = `${F} N`;
+      document.getElementById('eq-val-d').textContent = `${d.toFixed(2)} m`;
+      document.getElementById('eq-val-theta').textContent = `${theta}°`;
+
+      const rad = (theta * Math.PI) / 180;
+      const sinT = Math.sin(rad);
+      const cosT = Math.cos(rad);
+      const dPerp = d * sinT;
+      const fPerp = F * sinT;
+      const tau = F * d * sinT;
+
+      document.getElementById('eq-calc-dperp').textContent = `d⊥ = ${d.toFixed(2)} × sin ${theta}° = ${dPerp.toFixed(2)} m`;
+      document.getElementById('eq-res-dperp').textContent  = `τ = ${F} × ${dPerp.toFixed(2)} = ${tau.toFixed(1)} N m`;
+      document.getElementById('eq-calc-fperp').textContent = `F⊥ = ${F} × sin ${theta}° = ${fPerp.toFixed(1)} N`;
+      document.getElementById('eq-res-fperp').textContent  = `τ = ${fPerp.toFixed(1)} × ${d.toFixed(2)} = ${tau.toFixed(1)} N m`;
+      document.getElementById('eq-total').textContent      = `Both give τ = ${tau.toFixed(1)} N m!`;
+
+      // SVG geometry
+      const x0 = 140, y0 = 195;
+      const doorLen = 330;
+      const dPx = d * 300;
+      const xp = x0 + dPx;
+      const yp = y0;
+
+      // Unit direction of Force arrow
+      const ux = cosT;
+      const uy = -sinT;
+      const lenF = F * 2.1;
+      const fx = xp + lenF * ux;
+      const fy = yp + lenF * uy;
+
+      // Closest point Q on line of action from pivot O:
+      // t* = (O - P) . u = -dPx * cosT
+      const tStar = -dPx * cosT;
+      const qx = xp + tStar * ux;
+      const qy = yp + tStar * uy;
+
+      let html = '';
+
+      // Wall block + Door
+      html += `
+        <rect x="106" y="${y0 - 16}" width="34" height="32" rx="3" fill="#e6ccb2" stroke="#b08968" stroke-width="1.5" />
+        <rect x="${x0}" y="${y0 - 6}" width="${doorLen}" height="12" rx="2" fill="#b08968" stroke="#7f5539" stroke-width="1.5" />
+        <line x1="${x0}" y1="${y0}" x2="${x0 + doorLen + 35}" y2="${y0}" stroke="#334155" stroke-width="1.2" stroke-dasharray="5 4" />
+      `;
+
+      // Distance d bracket above door
+      html += `
+        <line x1="${x0}" y1="${y0 - 18}" x2="${xp}" y2="${y0 - 18}" stroke="#1f2937" stroke-width="1.3" />
+        <line x1="${x0}" y1="${y0 - 23}" x2="${x0}" y2="${y0 - 13}" stroke="#1f2937" stroke-width="1.3" />
+        <line x1="${xp}" y1="${y0 - 23}" x2="${xp}" y2="${y0 - 13}" stroke="#1f2937" stroke-width="1.3" />
+        <rect x="${(x0 + xp) / 2 - 10}" y="${y0 - 27}" width="20" height="16" fill="#fcfcfd" />
+        <text x="${(x0 + xp) / 2}" y="${y0 - 14}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="14" fill="#111827">d</text>
+      `;
+
+      // Mode: d_perp (Moment arm)
+      if (mode === 'dperp' || mode === 'both') {
+        // Extended line of action (backwards/forwards as needed)
+        const tMin = Math.min(-60, tStar - 25);
+        const tMax = Math.max(lenF + 25, tStar + 25);
+        const lx1 = xp + tMin * ux;
+        const ly1 = yp + tMin * uy;
+        const lx2 = xp + tMax * ux;
+        const ly2 = yp + tMax * uy;
+
+        html += `
+          <line x1="${lx1}" y1="${ly1}" x2="${lx2}" y2="${ly2}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" />
+        `;
+
+        // Moment arm segment O -> Q
+        html += `
+          <line x1="${x0}" y1="${y0}" x2="${qx}" y2="${qy}" stroke="#0d9488" stroke-width="2.8" marker-end="url(#arr-teal)" />
+        `;
+
+        // Label d_perp at midpoint of OQ, offset away from door
+        const mx = (x0 + qx) / 2;
+        const my = (y0 + qy) / 2;
+        const nx = (qx - x0) / Math.hypot(qx - x0, qy - y0);
+        const ny = (qy - y0) / Math.hypot(qx - x0, qy - y0);
+        // Perpendicular to OQ pointing outward
+        const offSign = qy >= y0 ? 1 : -1;
+        const labelX = mx - ny * 18 * offSign;
+        const labelY = my + nx * 18 * offSign;
+
+        html += `
+          <rect x="${labelX - 38}" y="${labelY - 10}" width="76" height="18" rx="4" fill="#f0fdfa" opacity="0.92" />
+          <text x="${labelX}" y="${labelY + 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">
+            d<tspan dy="3" font-size="9.5">⊥</tspan><tspan dy="-3"> = d sin θ</tspan>
+          </text>
+        `;
+
+        // Right-angle square at Q (when not 90 deg, or right at P if 90 deg)
+        const sq = 10;
+        if (Math.abs(theta - 90) > 1.5) {
+          // From Q toward O: (-nx, -ny); from Q toward P: sign * (ux, uy)
+          const dirToP = tStar < 0 ? 1 : -1;
+          const p1x = qx - nx * sq;
+          const p1y = qy - ny * sq;
+          const p2x = p1x + dirToP * ux * sq;
+          const p2y = p1y + dirToP * uy * sq;
+          const p3x = qx + dirToP * ux * sq;
+          const p3y = qy + dirToP * uy * sq;
+          html += `<polyline points="${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="none" stroke="#0f766e" stroke-width="1.4" />`;
+        } else {
+          html += `<polyline points="${xp - sq},${yp} ${xp - sq},${yp - sq} ${xp},${yp - sq}" fill="none" stroke="#0f766e" stroke-width="1.4" />`;
+        }
+
+        // Opposite vertical angle theta inside triangle when acute (like textbook!)
+        if (theta < 85) {
+          const arcR = 22;
+          html += `
+            <path d="M ${xp - arcR} ${yp} A ${arcR} ${arcR} 0 0 0 ${xp - arcR * cosT} ${yp + arcR * sinT}" fill="none" stroke="#475569" stroke-width="1.2" />
+            <text x="${xp - 30}" y="${yp + 16}" font-family="Georgia, serif" font-style="italic" font-size="12.5" fill="#334155">θ</text>
+          `;
+        }
+      }
+
+      // Mode: F_perp (Component method)
+      if (mode === 'fperp' || mode === 'both') {
+        if (Math.abs(theta - 90) > 1.5) {
+          html += `
+            <line x1="${xp}" y1="${fy}" x2="${fx}" y2="${fy}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" />
+            <line x1="${fx}" y1="${yp}" x2="${fx}" y2="${fy}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" />
+            <line x1="${xp}" y1="${yp}" x2="${fx}" y2="${yp}" stroke="#9ca3af" stroke-width="2.2" marker-end="url(#arr-green-soft)" />
+            <line x1="${xp}" y1="${yp}" x2="${xp}" y2="${fy}" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-green)" />
+            <text x="${xp - 8}" y="${fy + 6}" text-anchor="end" font-size="12.5" font-weight="700" fill="#15803d">
+              F<tspan dy="3" font-size="9.5">⊥</tspan><tspan dy="-3"> = F sin θ</tspan>
+            </text>
+          `;
+        }
+      }
+
+      // Main Force vector F
+      const forceIsDashed = (mode === 'fperp' && Math.abs(theta - 90) > 1.5);
+      html += `
+        <line x1="${xp}" y1="${yp}" x2="${fx}" y2="${fy}"
+              stroke="${forceIsDashed ? '#4ade80' : '#16a34a'}"
+              stroke-width="3"
+              ${forceIsDashed ? 'stroke-dasharray="6 4"' : ''}
+              marker-end="url(#${forceIsDashed ? 'arr-green-soft' : 'arr-green'})" />
+        <text x="${fx + 10 * ux}" y="${fy + 12 * uy}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="15" fill="#15803d">F</text>
+      `;
+
+      // Angle theta arc on top-right
+      const rArc = 24;
+      html += `
+        <path d="M ${xp + rArc} ${yp} A ${rArc} ${rArc} 0 0 0 ${xp + rArc * cosT} ${yp - rArc * sinT}" fill="none" stroke="#1f2937" stroke-width="1.3" />
+        <text x="${xp + 30}" y="${yp - 8}" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#111827">θ</text>
+      `;
+
+      // Pivot O pin
+      html += `
+        <circle cx="${x0}" cy="${y0}" r="6" fill="#94a3b8" stroke="#334155" stroke-width="1.8" />
+        <text x="${x0 - 18}" y="${y0 + 22}" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="16" fill="#111827">O</text>
+      `;
+
+      eqLayer.innerHTML = html;
+    }
+
+    // =========================================================
+    // PART 2: 4 CLASSIC SCENARIOS WHERE MOMENT ARM SHINES
+    // =========================================================
+    const caseState = {
+      active: 'rod',
+      rodTilt: 35,     // degrees
+      rodShowComp: false,
+      bentA: 0.70,     // m
+      bentH: 0.60,     // m
+      wheelR: 0.50,    // m
+      wheelAngle: 35,  // degrees
+      zeroAngle: 155   // degrees (180 = straight through pivot O)
+    };
+
+    const caseLayer = document.getElementById('case-layer');
+    const caseControls = document.getElementById('case-controls');
+    const caseFormulaTitle = document.getElementById('case-formula-title');
+    const caseCalc = document.getElementById('case-calc');
+    const caseResult = document.getElementById('case-result');
+    const caseExplanation = document.getElementById('case-explanation');
+
+    document.querySelectorAll('#case-btns .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#case-btns .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        caseState.active = btn.dataset.case;
+        buildCaseControls();
+        renderCase();
+      });
+    });
+
+    function buildCaseControls() {
+      const c = caseState.active;
+      if (c === 'rod') {
+        caseControls.innerHTML = `
+          <div class="control-group">
+            <div class="control-label"><span>Rod Tilt Angle (&phi;)</span><span class="val-pill" id="c-val-1">${caseState.rodTilt}°</span></div>
+            <input type="range" id="c-sl-1" min="0" max="75" step="1" value="${caseState.rodTilt}" />
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; cursor:pointer; margin-bottom:6px;">
+            <input type="checkbox" id="c-chk-comp" ${caseState.rodShowComp ? 'checked' : ''} />
+            Compare with resolving weight into tilted components
+          </label>
+        `;
+        document.getElementById('c-sl-1').addEventListener('input', e => {
+          caseState.rodTilt = Number(e.target.value);
+          document.getElementById('c-val-1').textContent = `${caseState.rodTilt}°`;
+          renderCase();
+        });
+        document.getElementById('c-chk-comp').addEventListener('change', e => {
+          caseState.rodShowComp = e.target.checked;
+          renderCase();
+        });
+      } else if (c === 'bent') {
+        caseControls.innerHTML = `
+          <div class="control-group">
+            <div class="control-label"><span>Vertical Height (<i>h</i> = <i>d</i><sub>&perp;</sub>)</span><span class="val-pill" id="c-val-1">${caseState.bentH.toFixed(2)} m</span></div>
+            <input type="range" id="c-sl-1" min="0.20" max="0.90" step="0.05" value="${caseState.bentH}" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Horizontal Arm Length (<i>a</i>)</span><span class="val-pill" id="c-val-2">${caseState.bentA.toFixed(2)} m</span></div>
+            <input type="range" id="c-sl-2" min="0.20" max="1.00" step="0.05" value="${caseState.bentA}" />
+          </div>
+        `;
+        document.getElementById('c-sl-1').addEventListener('input', e => {
+          caseState.bentH = Number(e.target.value);
+          document.getElementById('c-val-1').textContent = `${caseState.bentH.toFixed(2)} m`;
+          renderCase();
+        });
+        document.getElementById('c-sl-2').addEventListener('input', e => {
+          caseState.bentA = Number(e.target.value);
+          document.getElementById('c-val-2').textContent = `${caseState.bentA.toFixed(2)} m`;
+          renderCase();
+        });
+      } else if (c === 'wheel') {
+        caseControls.innerHTML = `
+          <div class="control-group">
+            <div class="control-label"><span>Wheel Radius (<i>R</i> = <i>d</i><sub>&perp;</sub>)</span><span class="val-pill" id="c-val-1">${caseState.wheelR.toFixed(2)} m</span></div>
+            <input type="range" id="c-sl-1" min="0.25" max="0.80" step="0.05" value="${caseState.wheelR}" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Pull Position Around Rim</span><span class="val-pill" id="c-val-2">${caseState.wheelAngle}°</span></div>
+            <input type="range" id="c-sl-2" min="0" max="359" step="5" value="${caseState.wheelAngle}" />
+          </div>
+        `;
+        document.getElementById('c-sl-1').addEventListener('input', e => {
+          caseState.wheelR = Number(e.target.value);
+          document.getElementById('c-val-1').textContent = `${caseState.wheelR.toFixed(2)} m`;
+          renderCase();
+        });
+        document.getElementById('c-sl-2').addEventListener('input', e => {
+          caseState.wheelAngle = Number(e.target.value);
+          document.getElementById('c-val-2').textContent = `${caseState.wheelAngle}°`;
+          renderCase();
+        });
+      } else if (c === 'zero') {
+        caseControls.innerHTML = `
+          <div class="control-group">
+            <div class="control-label"><span>Force Aim Angle (&beta;) &nbsp; (180&deg; = at pivot)</span><span class="val-pill" id="c-val-1">${caseState.zeroAngle}°</span></div>
+            <input type="range" id="c-sl-1" min="110" max="230" step="1" value="${caseState.zeroAngle}" />
+          </div>
+        `;
+        document.getElementById('c-sl-1').addEventListener('input', e => {
+          caseState.zeroAngle = Number(e.target.value);
+          document.getElementById('c-val-1').textContent = `${caseState.zeroAngle}°`;
+          renderCase();
+        });
+      }
+    }
+
+    function renderCase() {
+      const c = caseState.active;
+      let html = '';
+
+      if (c === 'rod') {
+        const W = 40;
+        const halfL = 1.0; // rod = 2.0 m, G at 1.0 m
+        const rad = (caseState.rodTilt * Math.PI) / 180;
+        const dPerp = halfL * Math.cos(rad);
+        const tau = W * dPerp;
+
+        const x0 = 150, y0 = 240;
+        const rodPx = 280;
+        const gx = x0 + (rodPx / 2) * Math.cos(rad);
+        const gy = y0 - (rodPx / 2) * Math.sin(rad);
+        const tipX = x0 + rodPx * Math.cos(rad);
+        const tipY = y0 - rodPx * Math.sin(rad);
+
+        // Horizontal reference line
+        html += `<line x1="${x0 - 20}" y1="${y0}" x2="${x0 + rodPx + 30}" y2="${y0}" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4 4" />`;
+
+        // Angled rod
+        html += `<line x1="${x0}" y1="${y0}" x2="${tipX}" y2="${tipY}" stroke="#92400e" stroke-width="10" stroke-linecap="round" />`;
+        html += `<line x1="${x0}" y1="${y0}" x2="${tipX}" y2="${tipY}" stroke="#d97706" stroke-width="6" stroke-linecap="round" />`;
+
+        // Weight W straight down from G
+        const wLen = 78;
+        html += `
+          <line x1="${gx}" y1="${gy}" x2="${gx}" y2="${y0 + 35}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" />
+          <line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy + wLen}" stroke="#dc2626" stroke-width="3" marker-end="url(#c-arr-red)" />
+          <text x="${gx + 10}" y="${gy + wLen - 4}" font-weight="700" font-size="14" fill="#dc2626">W = 40 N</text>
+          <circle cx="${gx}" cy="${gy}" r="4" fill="#1e293b" />
+          <text x="${gx - 6}" y="${gy - 12}" font-size="12" font-weight="700" fill="#1e293b">G</text>
+        `;
+
+        // Moment arm d_perp horizontally along y0
+        if (dPerp > 0.05) {
+          html += `
+            <line x1="${x0}" y1="${y0 + 18}" x2="${gx}" y2="${y0 + 18}" stroke="#0d9488" stroke-width="2.5" marker-end="url(#c-arr-teal)" />
+            <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + 24}" stroke="#0d9488" stroke-width="1.2" />
+            <polyline points="${gx - 9},${y0} ${gx - 9},${y0 - 9} ${gx},${y0 - 9}" fill="none" stroke="#0f766e" stroke-width="1.3" />
+            <text x="${(x0 + gx) / 2}" y="${y0 + 35}" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">
+              d<tspan dy="3" font-size="9.5">⊥</tspan><tspan dy="-3"> = ${dPerp.toFixed(2)} m</tspan>
+            </text>
+          `;
+        }
+
+        // Optional: show tilted components of W
+        if (caseState.rodShowComp && caseState.rodTilt > 2) {
+          const wPerp = wLen * Math.cos(rad);
+          const wPar = wLen * Math.sin(rad);
+          // Perpendicular to rod (down-right): (sin(rad), cos(rad))
+          const px = gx + wPerp * Math.sin(rad);
+          const py = gy + wPerp * Math.cos(rad);
+          // Along rod toward pivot: (-cos(rad), sin(rad))
+          const ax = gx - wPar * Math.cos(rad);
+          const ay = gy + wPar * Math.sin(rad);
+          html += `
+            <line x1="${gx}" y1="${gy}" x2="${px}" y2="${py}" stroke="#16a34a" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#c-arr-green)" />
+            <line x1="${gx}" y1="${gy}" x2="${ax}" y2="${ay}" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#c-arr-grey)" />
+            <line x1="${px}" y1="${py}" x2="${gx}" y2="${gy + wLen}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="${ax}" y1="${ay}" x2="${gx}" y2="${gy + wLen}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
+          `;
+        }
+
+        // Angle phi arc
+        if (caseState.rodTilt > 5) {
+          html += `
+            <path d="M ${x0 + 36} ${y0} A 36 36 0 0 0 ${x0 + 36 * Math.cos(rad)} ${y0 - 36 * Math.sin(rad)}" fill="none" stroke="#475569" stroke-width="1.3" />
+            <text x="${x0 + 44}" y="${y0 - 8}" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#334155">φ</text>
+          `;
+        }
+
+        html += `<circle cx="${x0}" cy="${y0}" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8" />
+                 <text x="${x0 - 18}" y="${y0 + 5}" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="15">O</text>`;
+
+        caseFormulaTitle.textContent = 'Weight × Horizontal Moment Arm';
+        caseCalc.textContent = `τ = W × d⊥ = 40 × (1.0 cos ${caseState.rodTilt}°) = 40 × ${dPerp.toFixed(2)}`;
+        caseResult.textContent = `τ = ${tau.toFixed(1)} N m (Clockwise)`;
+        caseExplanation.innerHTML = `<strong>Why use d<sub>&perp;</sub> here?</strong> Weight always points straight down. Extending its vertical line lets you use the simple <strong>horizontal distance</strong> from <i>O</i> without tilting your axes!`;
+      }
+
+      else if (c === 'bent') {
+        const F = 30;
+        const a = caseState.bentA;
+        const h = caseState.bentH;
+        const tau = F * h; // Independent of horizontal arm 'a'!
+
+        const x0 = 180, y0 = 240;
+        const aPx = a * 220;
+        const hPx = h * 185;
+        const cx = x0 + aPx;
+        const py = y0 - hPx;
+
+        // L-shaped lever
+        html += `
+          <polyline points="${x0},${y0} ${cx},${y0} ${cx},${py}" fill="none" stroke="#475569" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+          <polyline points="${x0},${y0} ${cx},${y0} ${cx},${py}" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+        `;
+
+        // Horizontal Force F pushing left at top (cx, py)
+        const fLen = 85;
+        html += `
+          <line x1="${x0 - 30}" y1="${py}" x2="${cx + 30}" y2="${py}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="${cx}" y1="${py}" x2="${cx - fLen}" y2="${py}" stroke="#16a34a" stroke-width="3.2" marker-end="url(#c-arr-green)" />
+          <text x="${cx - fLen - 8}" y="${py - 8}" text-anchor="end" font-weight="700" font-size="14" fill="#15803d">F = 30 N</text>
+        `;
+
+        // Vertical moment arm d_perp = h from O (x0, y0) to (x0, py)
+        html += `
+          <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${py}" stroke="#0d9488" stroke-width="2.8" marker-end="url(#c-arr-teal)" />
+          <polyline points="${x0},${py + 10} ${x0 + 10},${py + 10} ${x0 + 10},${py}" fill="none" stroke="#0f766e" stroke-width="1.3" />
+          <rect x="${x0 - 82}" y="${(y0 + py) / 2 - 11}" width="74" height="20" rx="4" fill="#f0fdfa" />
+          <text x="${x0 - 45}" y="${(y0 + py) / 2 + 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">
+            d<tspan dy="3" font-size="9.5">⊥</tspan><tspan dy="-3"> = h = ${h.toFixed(2)} m</tspan>
+          </text>
+        `;
+
+        // Horizontal arm label 'a'
+        html += `
+          <text x="${(x0 + cx) / 2}" y="${y0 + 24}" text-anchor="middle" font-size="12.5" fill="#64748b">a = ${a.toFixed(2)} m (does not affect τ!)</text>
+          <circle cx="${x0}" cy="${y0}" r="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+          <text x="${x0 - 18}" y="${y0 + 16}" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="15">O</text>
+        `;
+
+        caseFormulaTitle.textContent = 'Force × Vertical Height';
+        caseCalc.textContent = `τ = F × d⊥ = 30 × ${h.toFixed(2)}  (Notice 'a' cancels out!)`;
+        caseResult.textContent = `τ = ${tau.toFixed(1)} N m (Anticlockwise)`;
+        caseExplanation.innerHTML = `<strong>Aha!</strong> Try dragging the horizontal arm length <i>a</i>—the moment does <strong>not change</strong>! Extending the horizontal force line shows that the perpendicular distance from <i>O</i> is simply the vertical height <i>h</i>.`;
+      }
+
+      else if (c === 'wheel') {
+        const F = 25;
+        const R = caseState.wheelR;
+        const tau = F * R;
+        const cx = 270, cy = 160;
+        const rPx = R * 135;
+        const rad = (caseState.wheelAngle * Math.PI) / 180;
+
+        // Rim point P
+        const px = cx + rPx * Math.cos(rad);
+        const py = cy + rPx * Math.sin(rad);
+
+        // Anticlockwise tangent unit vector: (sin(rad), -cos(rad))
+        const tx = Math.sin(rad);
+        const ty = -Math.cos(rad);
+        const fLen = 85;
+        const fx = px + fLen * tx;
+        const fy = py + fLen * ty;
+
+        // Wheel circle + spokes
+        html += `
+          <circle cx="${cx}" cy="${cy}" r="${rPx}" fill="#f1f5f9" stroke="#475569" stroke-width="5" />
+          <circle cx="${cx}" cy="${cy}" r="${rPx - 6}" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+        `;
+
+        // Moment arm = radius O -> P
+        html += `
+          <line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#0d9488" stroke-width="2.8" marker-end="url(#c-arr-teal)" />
+        `;
+
+        // Right-angle square at P between radius and tangent
+        const sq = 10;
+        const rx = Math.cos(rad), ry = Math.sin(rad);
+        const p1x = px - rx * sq, p1y = py - ry * sq;
+        const p2x = p1x + tx * sq, p2y = p1y + ty * sq;
+        const p3x = px + tx * sq, p3y = py + ty * sq;
+        html += `<polyline points="${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="none" stroke="#0f766e" stroke-width="1.5" />`;
+
+        // Tangential Force F
+        html += `
+          <line x1="${px - 30 * tx}" y1="${py - 30 * ty}" x2="${fx + 20 * tx}" y2="${fy + 20 * ty}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 4" />
+          <line x1="${px}" y1="${py}" x2="${fx}" y2="${fy}" stroke="#16a34a" stroke-width="3.2" marker-end="url(#c-arr-green)" />
+          <text x="${fx + 14 * tx}" y="${fy + 14 * ty}" text-anchor="middle" font-weight="700" font-size="14" fill="#15803d">F = 25 N</text>
+        `;
+
+        // Label d_perp = R
+        const mx = (cx + px) / 2 - ty * 16;
+        const my = (cy + py) / 2 + tx * 16;
+        html += `
+          <rect x="${mx - 36}" y="${my - 10}" width="72" height="18" rx="4" fill="#f0fdfa" opacity="0.92" />
+          <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">
+            d<tspan dy="3" font-size="9">⊥</tspan><tspan dy="-3"> = R = ${R.toFixed(2)} m</tspan>
+          </text>
+          <circle cx="${cx}" cy="${cy}" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8" />
+          <text x="${cx - 16}" y="${cy + 18}" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="15">O</text>
+        `;
+
+        caseFormulaTitle.textContent = 'Tangential Force × Radius';
+        caseCalc.textContent = `τ = F × R = 25 × ${R.toFixed(2)}`;
+        caseResult.textContent = `τ = ${tau.toFixed(1)} N m (Anticlockwise)`;
+        caseExplanation.innerHTML = `<strong>Why use d<sub>&perp;</sub> here?</strong> Any tangent to a circle is automatically at <strong>90&deg; to the radius</strong>. So no matter where the rope pulls on the rim, the moment arm is always <i>d</i><sub>&perp;</sub> = <i>R</i>!`;
+      }
+
+      else if (c === 'zero') {
+        const F = 30;
+        const d = 0.80;
+        const beta = caseState.zeroAngle; // 180 = pointing left straight through pivot O
+        const rad = (beta * Math.PI) / 180;
+        const dPerp = d * Math.abs(Math.sin(rad));
+        const tau = F * dPerp;
+
+        const x0 = 150, y0 = 165;
+        const dPx = 280;
+        const xp = x0 + dPx;
+        const yp = y0;
+
+        // Force unit vector (measured counter-clockwise from +x)
+        const ux = Math.cos(rad);
+        const uy = -Math.sin(rad);
+        const lenF = 85;
+        const fx = xp + lenF * ux;
+        const fy = yp + lenF * uy;
+
+        // Closest point Q on line of action
+        const tStar = -dPx * ux;
+        const qx = xp + tStar * ux;
+        const qy = yp + tStar * uy;
+
+        // Door
+        html += `
+          <rect x="116" y="${y0 - 15}" width="34" height="30" rx="3" fill="#e6ccb2" stroke="#b08968" stroke-width="1.5" />
+          <rect x="${x0}" y="${y0 - 6}" width="${dPx}" height="12" rx="2" fill="#b08968" stroke="#7f5539" stroke-width="1.5" />
+        `;
+
+        // Extended line of action passing across whole scene
+        html += `
+          <line x1="${xp - 380 * ux}" y1="${yp - 380 * uy}" x2="${xp + 380 * ux}" y2="${yp + 380 * uy}"
+                stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" />
+        `;
+
+        // Moment arm OQ (if non-zero)
+        if (dPerp > 0.015) {
+          html += `
+            <line x1="${x0}" y1="${y0}" x2="${qx}" y2="${qy}" stroke="#0d9488" stroke-width="2.8" marker-end="url(#c-arr-teal)" />
+            <text x="${(x0 + qx) / 2 - 36}" y="${(y0 + qy) / 2 + 4}" font-size="12.5" font-weight="700" fill="#0f766e">
+              d<tspan dy="3" font-size="9.5">⊥</tspan><tspan dy="-3"> = ${dPerp.toFixed(2)} m</tspan>
+            </text>
+          `;
+        } else {
+          html += `
+            <circle cx="${x0}" cy="${y0}" r="14" fill="none" stroke="#dc2626" stroke-width="2.2" />
+            <text x="${x0}" y="${y0 - 22}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">Line passes through O! (d⊥ = 0)</text>
+          `;
+        }
+
+        // Force arrow
+        html += `
+          <line x1="${xp}" y1="${yp}" x2="${fx}" y2="${fy}" stroke="#16a34a" stroke-width="3.2" marker-end="url(#c-arr-green)" />
+          <text x="${fx + 14 * ux}" y="${fy + 16 * uy}" text-anchor="middle" font-weight="700" font-size="14" fill="#15803d">F = 30 N</text>
+          <circle cx="${x0}" cy="${y0}" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8" />
+          <text x="${x0 - 18}" y="${y0 + 20}" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="15">O</text>
+        `;
+
+        const dirText = Math.abs(beta - 180) < 1 ? 'Zero Moment' : (beta < 180 ? 'Anticlockwise' : 'Clockwise');
+        caseFormulaTitle.textContent = 'Checking Line of Action';
+        caseCalc.textContent = `τ = F × d⊥ = 30 × ${dPerp.toFixed(2)}`;
+        caseResult.textContent = `τ = ${tau.toFixed(1)} N m (${dirText})`;
+        caseExplanation.innerHTML = `<strong>Why use d<sub>&perp;</sub> here?</strong> Aim the angle toward <strong>180&deg;</strong>. As soon as the extended line of action passes through pivot <i>O</i>, the moment arm shrinks to <strong><i>d</i><sub>&perp;</sub> = 0</strong>, proving immediately that the moment is zero!`;
+      }
+
+      caseLayer.innerHTML = html;
+    }
+
+    // Initialize both sections
+    renderEq();
+    buildCaseControls();
+    renderCase();
+  </script>
+</body>
+</html>

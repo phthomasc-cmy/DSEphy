@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resolving Forces — An Interactive Guide</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;      /* Total Force F */
+      --primary-light: #eef2ff;
+      --fx: #059669;           /* Horizontal / Parallel */
+      --fx-light: #ecfdf5;
+      --fy: #ea580c;           /* Vertical / Perpendicular */
+      --fy-light: #fff7ed;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+      color: white;
+      padding: 3rem 1.5rem 2.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0 auto;
+      max-width: 650px;
+      color: #e0e7ff;
+      font-size: 1.1rem;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: -1.5rem auto 4rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .step-badge {
+      background: var(--primary);
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .tag-f { color: var(--primary); font-weight: 700; }
+    .tag-fx { color: var(--fx); font-weight: 700; }
+    .tag-fy { color: var(--fy); font-weight: 700; }
+
+    /* Step 1: Analogy Grid */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .analogy-box {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 1.2rem;
+      border-left: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .analogy-box h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    .analogy-visual {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .analogy-visual svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      display: block;
+    }
+
+    /* Step 2: Interactive Lab */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .control-group {
+      background: #f8fafc;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.9rem;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .readout-card {
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+    }
+
+    .readout-card.fx {
+      background: var(--fx-light);
+      border-color: #a7f3d0;
+    }
+
+    .readout-card.fy {
+      background: var(--fy-light);
+      border-color: #fed7aa;
+    }
+
+    .readout-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 0.15rem 0;
+    }
+
+    .readout-formula {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .meter-bar {
+      height: 8px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 99px;
+      margin-top: 0.45rem;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.1s;
+    }
+
+    .insight-banner {
+      background: var(--primary-light);
+      color: #312e81;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    /* Step 3: Memory Trick */
+    .trick-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .trick-card {
+      padding: 1.15rem;
+      border-radius: 10px;
+      border: 2px dashed var(--border);
+    }
+
+    .trick-card.cos { border-color: #6ee7b7; background: var(--fx-light); }
+    .trick-card.sin { border-color: #fdba74; background: var(--fy-light); }
+
+    .formula-pill {
+      display: inline-block;
+      background: white;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      margin-top: 0.4rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    /* Step 4: Daily Examples */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .example-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .example-visual {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 170px;
+    }
+
+    .example-body {
+      padding: 1.15rem;
+      flex: 1;
+    }
+
+    .example-body h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.1rem;
+    }
+
+    .example-body ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.2rem;
+      font-size: 0.94rem;
+    }
+
+    .example-body li + li {
+      margin-top: 0.35rem;
+    }
+
+    /* Interactive Slide Card */
+    .slide-lab {
+      margin-top: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      background: #f8fafc;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (max-width: 750px) {
+      .slide-lab { grid-template-columns: 1fr; }
+    }
+
+    /* Step 5: Quiz */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+      background: #fcfcfd;
+    }
+
+    .quiz-item:last-child { margin-bottom: 0; }
+
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .quiz-btn {
+      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s;
+    }
+
+    .quiz-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .quiz-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.92rem;
+      display: none;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: #ecfdf5; color: #065f46; }
+    .quiz-feedback.no { background: #fef2f2; color: #991b1b; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Resolving Forces Made Simple</h1>
+  <p>How to split one diagonal force into two easy straight-line pieces—and why it explains everyday life.</p>
+</header>
+
+<main>
+
+  <!-- STEP 1: INTUITION -->
+  <section class="card">
+    <h2><span class="step-badge">Step 1</span> What Does "Resolving a Force" Mean?</h2>
+    <p>
+      In everyday life, we rarely push or pull things perfectly flat or straight up—we usually pull at an <strong>angle</strong>.
+      <strong>Resolving a force</strong> simply means asking: <em>"If I replace this one diagonal pull with two separate straight pulls (one sideways and one up/down), how strong would each one be?"</em>
+    </p>
+    <div class="analogy-grid">
+
+      <!-- Analogy 1 + Graph -->
+      <div class="analogy-box">
+        <div>
+          <h3>1. The Diagonal Walk Analogy</h3>
+          <p style="margin:0; font-size:0.95rem;">
+            Imagine walking <strong>5 steps diagonally</strong> North-East. You end up in the exact same spot as someone who walked <strong>4 steps East</strong> and then <strong>3 steps North</strong>. One diagonal move = two straight moves combined!
+          </p>
+        </div>
+        <div class="analogy-visual">
+          <svg viewBox="0 0 285 160" aria-label="3-4-5 Diagonal walk illustration">
+            <!-- Faint 4x3 Step Grid -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3">
+              <!-- Vertical lines -->
+              <line x1="55" y1="35" x2="55" y2="125" />
+              <line x1="85" y1="35" x2="85" y2="125" />
+              <line x1="115" y1="35" x2="115" y2="125" />
+              <line x1="145" y1="35" x2="145" y2="125" />
+              <line x1="175" y1="35" x2="175" y2="125" />
+              <!-- Horizontal lines -->
+              <line x1="55" y1="35" x2="175" y2="35" />
+              <line x1="55" y1="65" x2="175" y2="65" />
+              <line x1="55" y1="95" x2="175" y2="95" />
+              <line x1="55" y1="125" x2="175" y2="125" />
+            </g>
+
+            <!-- East Arrow (4 steps) -->
+            <line x1="55" y1="125" x2="167" y2="125" stroke="#059669" stroke-width="3" stroke-linecap="round" />
+            <polygon points="175,125 165,120 165,130" fill="#059669" />
+
+            <!-- North Arrow (3 steps) -->
+            <line x1="175" y1="125" x2="175" y2="43" stroke="#ea580c" stroke-width="3" stroke-linecap="round" />
+            <polygon points="175,35 170,45 180,45" fill="#ea580c" />
+
+            <!-- Diagonal Arrow (5 steps) -->
+            <line x1="55" y1="125" x2="168" y2="40" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round" />
+            <polygon points="175,35 163,37 170,46" fill="#4f46e5" />
+
+            <!-- Start and End Dots -->
+            <circle cx="55" cy="125" r="4.5" fill="#1e293b" />
+            <circle cx="175" cy="35" r="4.5" fill="#4f46e5" />
+
+            <!-- Labels -->
+            <text x="45" y="129" font-size="11" font-weight="bold" fill="#334155" text-anchor="end">Start</text>
+            <text x="183" y="34" font-size="11" font-weight="bold" fill="#4f46e5">Same spot!</text>
+
+            <text x="115" y="145" font-size="11.5" font-weight="bold" fill="#059669" text-anchor="middle">4 steps East</text>
+            <text x="185" y="84" font-size="11.5" font-weight="bold" fill="#ea580c">3 steps North</text>
+            <text x="103" y="68" font-size="11.5" font-weight="bold" fill="#4f46e5" text-anchor="middle" transform="rotate(-36.9 103 68)">5 steps (NE)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Analogy 2 + Graph -->
+      <div class="analogy-box" style="border-left-color: var(--fx);">
+        <div>
+          <h3>2. The "Shadow" Trick</h3>
+          <p style="margin:0; font-size:0.95rem;">
+            Imagine shining a flashlight straight down onto your diagonal force arrow: its shadow on the floor is the <span class="tag-fx">Horizontal Component (F<sub>x</sub>)</span>. Shine a light from the side onto a wall, and its shadow is the <span class="tag-fy">Vertical Component (F<sub>y</sub>)</span>.
+          </p>
+        </div>
+        <div class="analogy-visual">
+          <svg viewBox="0 0 285 160" aria-label="Shadow projection illustration">
+            <!-- Wall and Floor -->
+            <line x1="64" y1="22" x2="64" y2="128" stroke="#94a3b8" stroke-width="2.5" />
+            <line x1="64" y1="128" x2="255" y2="128" stroke="#94a3b8" stroke-width="2.5" />
+
+            <!-- Top Flashlight (shining straight down) -->
+            <g transform="translate(150, 12)">
+              <rect x="-7" y="-8" width="14" height="10" rx="2" fill="#475569" />
+              <polygon points="-10,7 10,7 7,2 -7,2" fill="#f59e0b" />
+            </g>
+            <!-- Downward light rays -->
+            <g stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.8">
+              <line x1="102" y1="22" x2="102" y2="128" />
+              <line x1="198" y1="22" x2="198" y2="128" />
+            </g>
+
+            <!-- Right Flashlight (shining left) -->
+            <g transform="translate(248, 76)">
+              <rect x="0" y="-7" width="10" height="14" rx="2" fill="#475569" />
+              <polygon points="-5,-10 -5,10 0,7 0,-7" fill="#f59e0b" />
+            </g>
+            <!-- Leftward light rays -->
+            <g stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.8">
+              <line x1="238" y1="48" x2="64" y2="48" />
+              <line x1="238" y1="104" x2="64" y2="104" />
+            </g>
+
+            <!-- Diagonal Force Arrow -->
+            <line x1="102" y1="104" x2="191" y2="52" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round" />
+            <polygon points="198,48 186,49 191,58" fill="#4f46e5" />
+            <text x="145" y="66" font-size="11.5" font-weight="bold" fill="#4f46e5" text-anchor="middle" transform="rotate(-30 145 66)">Force (F)</text>
+
+            <!-- Floor Shadow (Fx) -->
+            <line x1="102" y1="128" x2="190" y2="128" stroke="#059669" stroke-width="4" stroke-linecap="round" />
+            <polygon points="198,128 188,123 188,133" fill="#059669" />
+            <text x="150" y="147" font-size="11.5" font-weight="bold" fill="#059669" text-anchor="middle">Floor shadow (Fx)</text>
+
+            <!-- Wall Shadow (Fy) -->
+            <line x1="64" y1="104" x2="64" y2="56" stroke="#ea580c" stroke-width="4" stroke-linecap="round" />
+            <polygon points="64,48 59,58 69,58" fill="#ea580c" />
+            <text x="56" y="66" font-size="11" font-weight="bold" fill="#ea580c" text-anchor="end">Wall</text>
+            <text x="56" y="79" font-size="11" font-weight="bold" fill="#ea580c" text-anchor="end">shadow</text>
+            <text x="56" y="93" font-size="11" font-weight="bold" fill="#ea580c" text-anchor="end">(Fy)</text>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- STEP 2: INTERACTIVE PLAYGROUND -->
+  <section class="card">
+    <h2><span class="step-badge">Step 2</span> Try It Yourself: The Force Splitter</h2>
+    <p>Drag the sliders below. Notice how changing the <strong>angle</strong> changes how much of your effort moves the suitcase forward versus lifting it off the ground.</p>
+
+    <div class="lab-grid">
+      <div class="canvas-wrap">
+        <canvas id="mainCanvas" width="560" height="360"></canvas>
+      </div>
+
+      <div class="controls">
+        <div class="toggle-row">
+          <button class="toggle-btn active" id="btnSuitcase">Suitcase View</button>
+          <button class="toggle-btn" id="btnPure">Pure Arrows View</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span class="tag-f">Total Pull Force (F)</span>
+            <span id="valForce">50 N</span>
+          </div>
+          <input type="range" id="sliderForce" min="10" max="100" value="50" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Pull Angle (&theta;)</span>
+            <span id="valAngle">35&deg;</span>
+          </div>
+          <input type="range" id="sliderAngle" min="0" max="90" value="35" />
+        </div>
+
+        <div class="readout-grid">
+          <div class="readout-card fx">
+            <div style="font-size:0.85rem; font-weight:700; color:var(--fx);">Forward Pull (F<sub>x</sub>)</div>
+            <div class="readout-val" id="outFx">41.0 N</div>
+            <div class="readout-formula" id="formFx">50 &times; cos(35&deg;)</div>
+            <div class="meter-bar">
+              <div class="meter-fill" id="barFx" style="background:var(--fx); width:82%;"></div>
+            </div>
+          </div>
+
+          <div class="readout-card fy">
+            <div style="font-size:0.85rem; font-weight:700; color:var(--fy);">Upward Lift (F<sub>y</sub>)</div>
+            <div class="readout-val" id="outFy">28.7 N</div>
+            <div class="readout-formula" id="formFy">50 &times; sin(35&deg;)</div>
+            <div class="meter-bar">
+              <div class="meter-fill" id="barFy" style="background:var(--fy); width:57%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-banner" id="insightText">
+          At 35&deg;, most of your energy pulls the suitcase forward, while a gentle upward pull helps lift it slightly over bumps!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: MEMORY TRICK -->
+  <section class="card">
+    <h2><span class="step-badge">Step 3</span> How to Remember Sin vs. Cos Without Guessing</h2>
+    <p>
+      Many students memorize <em>"horizontal is always cos"</em>—which causes mistakes when ramps and slides tilt! Instead, use the <strong>"Cosine is Cozy"</strong> rule:
+    </p>
+    <div class="trick-box">
+      <div class="trick-card cos">
+        <strong style="color:var(--fx); font-size:1.05rem;">1. "<u>Cos</u>ine is <u>Coz</u>y with the angle"</strong>
+        <p style="margin:0.4rem 0 0; font-size:0.94rem;">
+          Look at the angle &theta; drawn on your diagram. The component arrow that <strong>touches</strong> the angle (sits right next to it) gets <strong>cos(&theta;)</strong>.
+        </p>
+        <div class="formula-pill">Touching side = F &times; cos(&theta;)</div>
+      </div>
+      <div class="trick-card sin">
+        <strong style="color:var(--fy); font-size:1.05rem;">2. "The Other Side gets Sine"</strong>
+        <p style="margin:0.4rem 0 0; font-size:0.94rem;">
+          The component arrow that is <strong>opposite</strong> to the angle (doesn't touch the angle arc) gets <strong>sin(&theta;)</strong>.
+        </p>
+        <div class="formula-pill">Opposite side = F &times; sin(&theta;)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: DAILY EXAMPLES -->
+  <section class="card">
+    <h2><span class="step-badge">Step 4</span> Why Does This Matter? 3 Daily Life Examples</h2>
+    <p>Resolving forces explains why some tasks feel easy and others feel surprisingly heavy.</p>
+
+    <div class="examples-grid">
+      <!-- Example 1 -->
+      <div class="example-card">
+        <div class="example-visual">
+          <svg viewBox="0 0 260 150" width="260" height="150" aria-label="Pulling a heavy box">
+            <!-- Ground -->
+            <line x1="10" y1="125" x2="250" y2="125" stroke="#94a3b8" stroke-width="2" />
+            <!-- Box -->
+            <rect x="45" y="75" width="60" height="50" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+            <text x="75" y="104" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">BOX</text>
+            <!-- Dashed rectangle -->
+            <line x1="105" y1="95" x2="205" y2="95" stroke="#059669" stroke-width="2.5" />
+            <polygon points="205,95 196,90 196,100" fill="#059669" />
+            <line x1="105" y1="95" x2="105" y2="35" stroke="#ea580c" stroke-width="2.5" />
+            <polygon points="105,35 100,44 110,44" fill="#ea580c" />
+            <line x1="205" y1="95" x2="205" y2="35" stroke="#94a3b8" stroke-dasharray="4,4" />
+            <line x1="105" y1="35" x2="205" y2="35" stroke="#94a3b8" stroke-dasharray="4,4" />
+            <!-- Total Force -->
+            <line x1="105" y1="95" x2="205" y2="35" stroke="#4f46e5" stroke-width="3" />
+            <polygon points="205,35 194,37 199,45" fill="#4f46e5" />
+            <!-- Angle -->
+            <path d="M 135 95 A 30 30 0 0 0 130 80" fill="none" stroke="#334155" stroke-width="1.5" />
+            <text x="142" y="88" font-size="11" fill="#334155">&theta;</text>
+            <!-- Labels -->
+            <text x="155" y="55" font-size="12" font-weight="bold" fill="#4f46e5">Pull (F)</text>
+            <text x="155" y="112" font-size="11" font-weight="bold" fill="#059669">Moves forward</text>
+            <text x="52" y="48" font-size="11" font-weight="bold" fill="#ea580c">Lifts up!</text>
+          </svg>
+        </div>
+        <div class="example-body">
+          <h3>1. Pulling a Suitcase or Sled</h3>
+          <p style="margin:0; font-size:0.93rem; color:var(--muted);">When you pull a rope angled upward:</p>
+          <ul>
+            <li><span class="tag-fx">Horizontal (F cos &theta;)</span> pulls it forward.</li>
+            <li><span class="tag-fy">Vertical (F sin &theta;)</span> lifts it slightly off the ground, <strong>reducing friction</strong> so it glides easier!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Example 2 -->
+      <div class="example-card">
+        <div class="example-visual">
+          <svg viewBox="0 0 260 150" width="260" height="150" aria-label="Pushing a lawnmower">
+            <!-- Ground -->
+            <line x1="10" y1="125" x2="250" y2="125" stroke="#16a34a" stroke-width="3" />
+            <!-- Mower body -->
+            <rect x="130" y="95" width="60" height="24" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
+            <circle cx="142" cy="120" r="8" fill="#334155" />
+            <circle cx="180" cy="120" r="8" fill="#334155" />
+            <!-- Handle -->
+            <line x1="135" y1="98" x2="60" y2="38" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+            <!-- Force arrow pushing down-right along handle -->
+            <line x1="65" y1="42" x2="128" y2="92" stroke="#4f46e5" stroke-width="3" />
+            <polygon points="128,92 123,82 117,89" fill="#4f46e5" />
+            <!-- Components -->
+            <line x1="65" y1="42" x2="128" y2="42" stroke="#059669" stroke-width="2.5" />
+            <polygon points="128,42 120,38 120,46" fill="#059669" />
+            <line x1="65" y1="42" x2="65" y2="92" stroke="#ea580c" stroke-width="2.5" />
+            <polygon points="65,92 61,84 69,84" fill="#ea580c" />
+            <!-- Labels -->
+            <text x="95" y="34" font-size="11" font-weight="bold" fill="#059669">Pushes forward</text>
+            <text x="12" y="74" font-size="11" font-weight="bold" fill="#ea580c">Pushes</text>
+            <text x="12" y="87" font-size="11" font-weight="bold" fill="#ea580c">DOWN!</text>
+          </svg>
+        </div>
+        <div class="example-body">
+          <h3>2. Pushing a Lawnmower or Vacuum</h3>
+          <p style="margin:0; font-size:0.93rem; color:var(--muted);">Pushing downward along a handle does two things:</p>
+          <ul>
+            <li><span class="tag-fx">Horizontal (F cos &theta;)</span> pushes the mower forward.</li>
+            <li><span class="tag-fy">Vertical (F sin &theta;)</span> pushes it <strong>down into the grass</strong>, increasing grip (and making it harder to push!).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example 3: Interactive Slide -->
+    <div class="slide-lab">
+      <div class="canvas-wrap" style="background:white;">
+        <canvas id="slideCanvas" width="420" height="340"></canvas>
+      </div>
+      <div>
+        <h3 style="margin-top:0;">3. Playground Slide (Gravity at an Angle)</h3>
+        <p style="font-size:0.94rem;">
+          Gravity always pulls <strong>straight down</strong> (W = 400 N). To find out how fast a child slides, we resolve gravity along the slope:
+        </p>
+        <div class="control-group" style="background:white; margin-bottom:0.85rem;">
+          <div class="control-header">
+            <span>Slide Steepness (&theta;)</span>
+            <span id="valSlideAngle">30&deg;</span>
+          </div>
+          <input type="range" id="sliderSlide" min="5" max="60" value="30" />
+        </div>
+        <div style="font-size:0.94rem;">
+          <div><span class="tag-fx">Sliding Force (W sin &theta;):</span> <strong id="outSlideParallel">200 N</strong> — pulls child down the slide.</div>
+          <div style="margin-top:0.3rem;"><span class="tag-fy">Pressing Force (W cos &theta;):</span> <strong id="outSlidePerp">346 N</strong> — presses child into the slide.</div>
+        </div>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0; margin-top:0.7rem;">
+          <em>Notice:</em> As the slide gets steeper, the <span class="tag-fx">Sliding Force</span> grows bigger—that's why steeper slides feel faster!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: QUICK CHECK QUIZ -->
+  <section class="card">
+    <h2><span class="step-badge">Step 5</span> Quick Check: Test Yourself!</h2>
+
+    <div class="quiz-item">
+      <div class="quiz-q">1. You pull a heavy box with a force of 100 N at 0&deg; (completely flat along the floor). How much force goes into lifting it up?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkAnswer(this, false, 'q1', 'Try again! If the rope is completely flat, none of your pull points upward.')">100 N</button>
+        <button class="quiz-btn" onclick="checkAnswer(this, false, 'q1', 'Not quite—at 0°, sin(0°) = 0.')">50 N</button>
+        <button class="quiz-btn" onclick="checkAnswer(this, true, 'q1', 'Spot on! 100 × sin(0°) = 0 N. All 100 N goes into moving it forward!')">0 N</button>
+      </div>
+      <div class="quiz-feedback" id="q1"></div>
+    </div>
+
+    <div class="quiz-item">
+      <div class="quiz-q">2. Why is it usually easier to PULL a heavy sled by a rope than to PUSH it down from behind?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkAnswer(this, true, 'q2', 'Correct! Pulling upward creates an upward vertical component that slightly lifts the sled and reduces friction.')">Pulling lifts it slightly, reducing friction</button>
+        <button class="quiz-btn" onclick="checkAnswer(this, false, 'q2', 'Actually, the total force can be the same—the difference is whether the vertical component lifts up or presses down!')">Gravity disappears when you pull</button>
+        <button class="quiz-btn" onclick="checkAnswer(this, false, 'q2', 'Not quite! Pushing downward presses the sled harder into the snow, increasing friction.')">Pushing reduces friction more</button>
+      </div>
+      <div class="quiz-feedback" id="q2"></div>
+    </div>
+
+    <div class="quiz-item">
+      <div class="quiz-q">3. A kite string pulls with 40 N at an angle of 60&deg; to the ground. Which calculation finds the HORIZONTAL pull?</div>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkAnswer(this, false, 'q3', 'Close! Remember: Cosine is Cozy with the angle. The horizontal ground touches the 60° angle, so it gets cos.')">40 &times; sin(60&deg;)</button>
+        <button class="quiz-btn" onclick="checkAnswer(this, true, 'q3', 'Nailed it! The horizontal side touches the 60° angle, so it gets 40 × cos(60°) = 20 N.')">40 &times; cos(60&deg;)</button>
+      </div>
+      <div class="quiz-feedback" id="q3"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Interactive Physics Lesson &bull; Resolving Forces
+</footer>
+
+<script>
+  // --- Utility: HiDPI Canvas Setup ---
+  function setupHiDPI(canvas, logicalW, logicalH) {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = logicalW * dpr;
+    canvas.height = logicalH * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 3, headLen = 11) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 3) return;
+
+    const angle = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+
+    const endX = x2 - Math.cos(angle) * (headLen * 0.6);
+    const endY = y2 - Math.sin(angle) * (headLen * 0.6);
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- SECTION 2: MAIN SANDBOX ---
+  const mainCanvas = document.getElementById('mainCanvas');
+  const mainCtx = setupHiDPI(mainCanvas, 560, 360);
+
+  const sliderForce = document.getElementById('sliderForce');
+  const sliderAngle = document.getElementById('sliderAngle');
+  const btnSuitcase = document.getElementById('btnSuitcase');
+  const btnPure = document.getElementById('btnPure');
+
+  let showSuitcase = true;
+
+  btnSuitcase.addEventListener('click', () => {
+    showSuitcase = true;
+    btnSuitcase.classList.add('active');
+    btnPure.classList.remove('active');
+    drawMain();
+  });
+
+  btnPure.addEventListener('click', () => {
+    showSuitcase = false;
+    btnPure.classList.add('active');
+    btnSuitcase.classList.remove('active');
+    drawMain();
+  });
+
+  function drawMain() {
+    const F = Number(sliderForce.value);
+    const deg = Number(sliderAngle.value);
+    const rad = (deg * Math.PI) / 180;
+
+    const Fx = F * Math.cos(rad);
+    const Fy = F * Math.sin(rad);
+
+    document.getElementById('valForce').textContent = `${F} N`;
+    document.getElementById('valAngle').textContent = `${deg}°`;
+    document.getElementById('outFx').textContent = `${Fx.toFixed(1)} N`;
+    document.getElementById('outFy').textContent = `${Fy.toFixed(1)} N`;
+    document.getElementById('formFx').textContent = `${F} × cos(${deg}°)`;
+    document.getElementById('formFy').textContent = `${F} × sin(${deg}°)`;
+    document.getElementById('barFx').style.width = `${(Fx / 100) * 100}%`;
+    document.getElementById('barFy').style.width = `${(Fy / 100) * 100}%`;
+
+    const insight = document.getElementById('insightText');
+    if (deg === 0) {
+      insight.textContent = "At 0°, 100% of your force goes into moving forward, and 0% lifts it up!";
+    } else if (deg === 90) {
+      insight.textContent = "At 90°, you are pulling straight up! Nothing moves it forward (Fx = 0 N).";
+    } else if (deg < 30) {
+      insight.textContent = `At ${deg}°, almost all your effort goes into pulling forward, with only a tiny lift.`;
+    } else if (deg >= 40 && deg <= 50) {
+      insight.textContent = `Around 45°, the pull is split almost evenly between moving forward and lifting up!`;
+    } else if (deg > 60) {
+      insight.textContent = `At ${deg}°, most of your effort lifts it upward—very little actually moves it forward.`;
+    } else {
+      insight.textContent = `At ${deg}°, a strong forward pull moves it along while an upward lift helps clear bumps!`;
+    }
+
+    const ctx = mainCtx;
+    ctx.clearRect(0, 0, 560, 360);
+
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let x = 20; x < 560; x += 30) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 360); ctx.stroke();
+    }
+    for (let y = 20; y < 360; y += 30) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(560, y); ctx.stroke();
+    }
+
+    const originX = showSuitcase ? 155 : 100;
+    const originY = 285;
+    const scale = 2.4;
+
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(20, 315);
+    ctx.lineTo(540, 315);
+    ctx.stroke();
+
+    if (showSuitcase) {
+      ctx.save();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(65, 225, 90, 75, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(85, 225, 10, 75);
+      ctx.fillRect(125, 225, 10, 75);
+
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.arc(82, 307, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(138, 307, 8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUITCASE', 110, 267);
+      ctx.restore();
+    }
+
+    const tipX = originX + Fx * scale;
+    const tipY = originY - Fy * scale;
+
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    if (deg > 0 && deg < 90) {
+      ctx.beginPath();
+      ctx.moveTo(tipX, originY);
+      ctx.lineTo(tipX, tipY);
+      ctx.lineTo(originX, tipY);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(originX + 260, originY);
+    ctx.stroke();
+    ctx.restore();
+
+    if (Fx > 1) {
+      drawArrow(ctx, originX, originY, tipX, originY, '#059669', 3.5);
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 13px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Fx = ${Fx.toFixed(1)} N`, (originX + tipX) / 2, originY + 20);
+    }
+
+    if (Fy > 1) {
+      drawArrow(ctx, originX, originY, originX, tipY, '#ea580c', 3.5);
+      ctx.fillStyle = '#ea580c';
+      ctx.font = 'bold 13px system-ui';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Fy = ${Fy.toFixed(1)} N`, originX - 10, (originY + tipY) / 2 + 4);
+    }
+
+    drawArrow(ctx, originX, originY, tipX, tipY, '#4f46e5', 4.5, 13);
+    ctx.fillStyle = '#4f46e5';
+    ctx.font = 'bold 14px system-ui';
+    ctx.textAlign = 'left';
+    const labelOffsetX = deg > 65 ? 10 : 8;
+    const labelOffsetY = deg < 20 ? -12 : -8;
+    ctx.fillText(`F = ${F} N`, tipX + labelOffsetX, tipY + labelOffsetY);
+
+    if (deg > 3) {
+      const arcR = 38;
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(originX, originY, arcR, -rad, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 12px system-ui';
+      const midA = -rad / 2;
+      ctx.fillText(`${deg}°`, originX + (arcR + 14) * Math.cos(midA) - 6, originY + (arcR + 14) * Math.sin(midA) + 4);
+      ctx.restore();
+    }
+  }
+
+  sliderForce.addEventListener('input', drawMain);
+  sliderAngle.addEventListener('input', drawMain);
+  drawMain();
+
+  // --- SECTION 4: SLIDE INTERACTIVE ---
+  const slideCanvas = document.getElementById('slideCanvas');
+  const slideCtx = setupHiDPI(slideCanvas, 420, 340);
+  const sliderSlide = document.getElementById('sliderSlide');
+
+  function drawSlide() {
+    const deg = Number(sliderSlide.value);
+    const rad = (deg * Math.PI) / 180;
+    const W = 400;
+
+    const F_parallel = W * Math.sin(rad);
+    const F_perp = W * Math.cos(rad);
+
+    document.getElementById('valSlideAngle').textContent = `${deg}°`;
+    document.getElementById('outSlideParallel').textContent = `${F_parallel.toFixed(0)} N`;
+    document.getElementById('outSlidePerp').textContent = `${F_perp.toFixed(0)} N`;
+
+    const ctx = slideCtx;
+    ctx.clearRect(0, 0, 420, 340);
+
+    const baseRightX = 335;
+    const baseRightY = 210;
+    const rampLen = 220;
+    const topX = baseRightX - rampLen * Math.cos(rad);
+    const topY = baseRightY - rampLen * Math.sin(rad);
+
+    ctx.save();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(baseRightX, baseRightY);
+    ctx.lineTo(topX, baseRightY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    const arcR = 38;
+    ctx.beginPath();
+    ctx.arc(baseRightX, baseRightY, arcR, Math.PI, Math.PI + rad);
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 12px system-ui';
+    if (deg >= 22) {
+      ctx.textAlign = 'right';
+      ctx.fillText(`${deg}°`, baseRightX - arcR - 6, baseRightY - 7);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillText(`${deg}°`, baseRightX - 32, baseRightY - 32 * Math.tan(rad) - 10);
+    }
+    ctx.restore();
+
+    const midX = (topX + baseRightX) / 2;
+    const midY = (topY + baseRightY) / 2;
+
+    ctx.save();
+    ctx.translate(midX, midY);
+    ctx.rotate(rad);
+    ctx.fillStyle = '#fef08a';
+    ctx.strokeStyle = '#ca8a04';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-22, -32, 44, 32, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#854d0e';
+    ctx.font = 'bold 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('CHILD', 0, -12);
+    ctx.restore();
+
+    const cmX = midX + 16 * Math.sin(rad);
+    const cmY = midY - 16 * Math.cos(rad);
+
+    const wLen = 110;
+    const scale = wLen / W;
+
+    const wTipX = cmX;
+    const wTipY = cmY + wLen;
+
+    const parTipX = cmX + F_parallel * scale * Math.cos(rad);
+    const parTipY = cmY + F_parallel * scale * Math.sin(rad);
+
+    const perpTipX = cmX - F_perp * scale * Math.sin(rad);
+    const perpTipY = cmY + F_perp * scale * Math.cos(rad);
+
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(parTipX, parTipY);
+    ctx.lineTo(wTipX, wTipY);
+    ctx.lineTo(perpTipX, perpTipY);
+    ctx.stroke();
+    ctx.restore();
+
+    drawArrow(ctx, cmX, cmY, parTipX, parTipY, '#059669', 3.5, 10);
+    drawArrow(ctx, cmX, cmY, perpTipX, perpTipY, '#ea580c', 3.5, 10);
+    drawArrow(ctx, cmX, cmY, wTipX, wTipY, '#4f46e5', 4, 11);
+
+    ctx.font = 'bold 12px system-ui';
+
+    ctx.fillStyle = '#4f46e5';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Weight = ${W} N`, wTipX + 8, wTipY + 4);
+
+    ctx.fillStyle = '#059669';
+    ctx.textAlign = 'left';
+    const slideLabelX = Math.max(parTipX + 8, cmX + 26);
+    const slideLabelY = parTipY - 4;
+    ctx.fillText(`Slide (${F_parallel.toFixed(0)} N)`, slideLabelX, slideLabelY);
+
+    ctx.fillStyle = '#ea580c';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Press (${F_perp.toFixed(0)} N)`, perpTipX - 8, perpTipY + 4);
+    ctx.textAlign = 'left';
+  }
+
+  sliderSlide.addEventListener('input', drawSlide);
+  drawSlide();
+
+  // --- SECTION 5: QUIZ LOGIC ---
+  function checkAnswer(btn, isCorrect, feedbackId, message) {
+    const parent = btn.parentElement;
+    const buttons = parent.querySelectorAll('.quiz-btn');
+    buttons.forEach(b => {
+      b.classList.remove('correct', 'wrong');
+    });
+
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    const fb = document.getElementById(feedbackId);
+    fb.textContent = message;
+    fb.className = 'quiz-feedback show ' + (isCorrect ? 'ok' : 'no');
+  }
+</script>
+
+</body>
+</html>
