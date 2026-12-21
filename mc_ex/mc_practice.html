@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter-Based MCQ Test (Folder per Chapter + Canvas)</title>
+    <style>
+        :root {
+            --primary: #2980b9; /* Blue */
+            --success: #27ae60;
+            --danger: #c0392b;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --warning: #f39c12;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            gap: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .timer-display {
+            font-family: monospace;
+            font-size: 1.1rem;
+            background: var(--dark);
+            color: var(--light);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        /* --- Standard UI --- */
+        select, button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        select {
+            border: 1px solid #ccc;
+            min-width: 220px;
+        }
+
+        .btn-next {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            display: none; /* Hidden until answered */
+            margin-top: 15px;
+        }
+
+        .question-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* --- Drawing Canvas Styles --- */
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            line-height: 0;
+            margin-bottom: 10px;
+        }
+
+        #drawingCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            cursor: crosshair;
+            border-radius: 5px;
+            touch-action: none;
+        }
+
+        .drawing-controls {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .tool-btn {
+            padding: 5px 10px;
+            font-size: 14px;
+            background: white;
+            border: 1px solid var(--dark);
+            color: var(--dark);
+            transition: 0.2s;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .tool-btn.active {
+            background: var(--dark);
+            color: white;
+        }
+
+        .tool-btn:hover:not(.active) {
+            background: var(--light);
+        }
+
+        .question-img, .answer-img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .answer-img {
+            margin-bottom: 15px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid var(--dark);
+            color: var(--dark);
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--light);
+        }
+
+        /* State Styles */
+        .option-btn.correct {
+            background-color: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .feedback-area.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .feedback-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #7f8c8d;
+        }
+
+        /* --- History Section Styles --- */
+        .history-container {
+            margin-top: 30px;
+            border-top: 2px solid var(--light);
+            padding-top: 20px;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .history-table th, .history-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-table th {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        .status-correct { color: var(--success); font-weight: bold; }
+        .status-wrong { color: var(--danger); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <label for="chapterSelect"><strong>Select Chapter: </strong></label>
+            <select id="chapterSelect" onchange="resetQuiz()">
+                <!-- Options populated by JS -->
+            </select>
+        </div>
+
+        <div class="header-controls">
+            <div id="timerBox" class="timer-display">
+                Total: 00:00 | Q: 00s
+            </div>
+        </div>
+    </header>
+
+    <div style="text-align: right; margin-bottom: 10px; font-weight: bold; color: #7f8c8d;" id="progress">
+        Question 0 / 0
+    </div>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="empty-state">
+        <h2>Physics Chapter Test</h2>
+        <p>Select a <strong>Chapter</strong> above to begin.</p>
+
+        <!-- Name Input -->
+        <div style="margin-bottom: 20px;">
+            <label for="userNameInput" style="display: block; font-size: 1rem; color: var(--dark); margin-bottom: 8px;"><strong>Your Name:</strong></label>
+            <input type="text" id="userNameInput" placeholder="Enter your name" style="padding: 10px 15px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; width: 80%; max-width: 300px;">
+        </div>
+
+        <button onclick="startQuiz()" style="background: var(--primary); color: white; border: none; padding: 15px 30px; font-size: 1.1rem; border-radius: 5px;">Start Chapter Test</button>
+    </div>
+
+    <!-- Quiz Area -->
+    <div id="quizInterface" style="display: none;">
+        <!-- Question Info Header -->
+        <div style="text-align: center; margin-bottom: 10px; font-size: 0.9rem; color: #666;">
+            Source: <span id="qSourceTag" style="background: #eee; padding: 2px 8px; border-radius: 4px; font-weight: bold;"></span>
+        </div>
+
+        <div class="question-area">
+            <!-- Canvas Container -->
+            <div class="canvas-container" id="canvasContainer">
+                <img id="questionImage" src="" alt="Question" class="question-img">
+                <canvas id="drawingCanvas"></canvas>
+            </div>
+
+            <!-- Drawing Tools -->
+            <div class="drawing-controls">
+                <button type="button" id="btnDraw" class="tool-btn active" onclick="setDrawMode('draw')">🖊️ Pen</button>
+                <button type="button" id="btnErase" class="tool-btn" onclick="setDrawMode('erase')">🧽 Eraser</button>
+                <button type="button" class="tool-btn" onclick="clearCanvas()">🗑️ Clear</button>
+                <input type="color" id="penColor" value="#e74c3c" title="Pick Color">
+                <label for="penSize" style="font-size: 14px; font-weight: bold;">Size:</label>
+                <input type="range" id="penSize" min="1" max="10" value="3" style="width: 80px;">
+            </div>
+        </div>
+
+        <div class="options-grid">
+            <button class="option-btn" onclick="checkAnswer('A')">A</button>
+            <button class="option-btn" onclick="checkAnswer('B')">B</button>
+            <button class="option-btn" onclick="checkAnswer('C')">C</button>
+            <button class="option-btn" onclick="checkAnswer('D')">D</button>
+        </div>
+
+        <div id="feedback" class="feedback-area">
+            <div id="feedbackText" class="feedback-text"></div>
+            <p><strong>Explanation / Correct Answer:</strong></p>
+            <img id="answerImage" src="" alt="Answer Explanation" class="answer-img">
+            <br>
+            <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next Question ➜</button>
+        </div>
+    </div>
+
+    <!-- History Log -->
+    <div id="historySection" class="history-container" style="display: none;">
+        <h3>📝 Session History</h3>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>File / Source</th>
+                    <th>My Answer</th>
+                    <th>Correct</th>
+                    <th>Result</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <!-- Rows added by JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. IMAGE PATH CONFIG
+    // ==========================================
+    // Folder structure:
+    //   ch1/ch1_q01.PNG, ch1/ch1_a01.PNG
+    //   ch2/ch2_q01.PNG, ch2/ch2_a01.PNG
+    // If you put ch1/ and ch2/ inside an "images/" folder, set baseFolder: "images"
+    const IMAGE_CONFIG = {
+        baseFolder: "",     // "" for ch1/ch1_q01.PNG | "images" for images/ch1/ch1_q01.PNG
+        extension: ".PNG"
+    };
+
+    function buildImagePath(chNum, fileName) {
+        const base = IMAGE_CONFIG.baseFolder ? `${IMAGE_CONFIG.baseFolder}/` : "";
+        return `${base}ch${chNum}/${fileName}${IMAGE_CONFIG.extension}`;
+    }
+
+    // Fallback SVG so the test HTML & canvas work even if an image file is missing
+    function makePlaceholderSVG(title, subtitle, bg = "#f8f9fa") {
+        const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300">
+                <rect width="700" height="300" fill="${bg}" stroke="#bdc3c7" stroke-width="2" rx="8"/>
+                <text x="350" y="130" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="bold" fill="#2c3e50">${title}</text>
+                <text x="350" y="170" text-anchor="middle" font-family="monospace" font-size="16" fill="#7f8c8d">${subtitle}</text>
+                <text x="350" y="210" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#95a5a6">(Placeholder — add .PNG file or draw here to test canvas)</text>
+            </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // ==========================================
+    // 2. DATA STORAGE (CHAPTER & QUESTION BASED)
+    // ==========================================
+    // Key format: "ch_number": { q_number: "A/B/C/D" }
+    // Generates: ch[ch_number]/ch[ch_number]_q[01].PNG and ch[ch_number]/ch[ch_number]_a[01].PNG
+    const dbAnswers = {
+        "1": {
+            1: "B",  2: "D",  3: "C",  4: "B",  5: "B",  6: "B",  7: "D",  8: "C",  9: "B",  10: "C",
+            11: "D", 12: "D", 13: "C", 14: "A", 15: "C", 16: "C", 17: "D", 18: "A", 19: "B", 20: "C",
+            21: "B", 22: "A", 23: "A", 24: "B", 25: "C", 26: "B", 27: "A", 28: "C", 29: "A", 30: "A",
+            31: "A", 32: "A", 33: "A", 34: "B", 35: "C", 36: "D", 37: "A", 38: "C", 39: "B", 40: "B",
+            41: "C", 42: "A", 43: "C", 44: "D", 45: "C", 46: "A", 47: "C", 48: "C"
+        },
+        "2": {
+            1: "B",  2: "A",  3: "B",  4: "D",  5: "C",  6: "A",  7: "B",  8: "D",  9: "D",  10: "C",
+            11: "B", 12: "D", 13: "B", 14: "C", 15: "C", 16: "C", 17: "A", 18: "D", 19: "D", 20: "C",
+            21: "D", 22: "A", 23: "B", 24: "C", 25: "A", 26: "D", 27: "B", 28: "B", 29: "D", 30: "D",
+            31: "D", 32: "B", 33: "C", 34: "C", 35: "D"
+       }
+    };
+
+    // Optional chapter display names
+    const dbChapterTitles = {
+        "1": "Chapter 1"
+      , "2": "Chapter 2"
+    };
+
+    // ==========================================
+    // 3. DATA PROCESSING (MERGE LOGIC)
+    // ==========================================
+    let fullQuestionBank = [];
+
+    function initializeData() {
+        fullQuestionBank = [];
+        for (const [chNum, questions] of Object.entries(dbAnswers)) {
+            for (const [qNum, correctAns] of Object.entries(questions)) {
+                if (correctAns) {
+                    const qPad = String(qNum).padStart(2, '0');
+                    fullQuestionBank.push({
+                        ch: chNum,
+                        id: qPad,
+                        chapterTitle: dbChapterTitles[chNum] || `Chapter ${chNum}`,
+                        qFileName: `ch${chNum}_q${qPad}`,
+                        aFileName: `ch${chNum}_a${qPad}`,
+                        answer: correctAns.toUpperCase()
+                    });
+                }
+            }
+        }
+        populateChapterDropdown();
+    }
+
+    // ==========================================
+    // 4. STATE VARIABLES
+    // ==========================================
+    let activeQuestionSet = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+    let timerInterval = null;
+    let totalSeconds = 0;
+    let questionSeconds = 0;
+
+    let userName = "";
+    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxv4p2SrLJQSnfpgp8E-xOtg15Olc5JOhr-9L0MczxRZSrleTm4pxIrxNxBKzj4wAOHuA/exec";
+
+    // ==========================================
+    // 5. UI INITIALIZATION
+    // ==========================================
+    const chapterSelect = document.getElementById('chapterSelect');
+
+    function populateChapterDropdown() {
+        const uniqueChapters = [...new Set(fullQuestionBank.map(q => q.ch))]
+            .sort((a, b) => Number(a) - Number(b));
+
+        chapterSelect.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+        defaultOption.text = "-- Select a Chapter --";
+        defaultOption.value = "";
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        chapterSelect.appendChild(defaultOption);
+
+        const allOption = document.createElement("option");
+        allOption.value = "ALL";
+        allOption.text = "All Chapters";
+        chapterSelect.appendChild(allOption);
+
+        uniqueChapters.forEach(chNum => {
+            const option = document.createElement("option");
+            option.value = chNum;
+            const title = dbChapterTitles[chNum];
+            option.text = title ? `Ch ${chNum} - ${title}` : `Ch ${chNum}`;
+            chapterSelect.appendChild(option);
+        });
+    }
+
+    initializeData();
+
+    // ==========================================
+    // 6. CORE LOGIC
+    // ==========================================
+    function resetQuiz() {
+        stopTimer();
+        document.getElementById('startScreen').style.display = 'block';
+        document.getElementById('quizInterface').style.display = 'none';
+        document.getElementById('historySection').style.display = 'none';
+        document.getElementById('progress').innerText = "Question 0 / 0";
+        document.getElementById('timerBox').innerText = "Total: 00:00 | Q: 00s";
+        document.getElementById('historyBody').innerHTML = "";
+    }
+
+    function startQuiz() {
+        const nameInput = document.getElementById('userNameInput').value.trim();
+        if (nameInput === "") {
+            alert("Please enter your name before starting!");
+            return;
+        }
+        userName = nameInput;
+
+        const selectedChapter = chapterSelect.value;
+        if (!selectedChapter) {
+            alert("Please select a chapter first!");
+            return;
+        }
+
+        activeQuestionSet = selectedChapter === "ALL"
+            ? [...fullQuestionBank]
+            : fullQuestionBank.filter(q => q.ch === selectedChapter);
+
+        if (activeQuestionSet.length === 0) {
+            alert("No questions found for this chapter.");
+            return;
+        }
+
+        shuffleArray(activeQuestionSet);
+
+        currentIndex = 0;
+        score = 0;
+        totalSeconds = 0;
+        questionSeconds = 0;
+
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('quizInterface').style.display = 'block';
+        document.getElementById('historySection').style.display = 'block';
+        document.getElementById('historyBody').innerHTML = "";
+
+        loadQuestion();
+        startTimer();
+    }
+
+    function loadQuestion() {
+        if (currentIndex >= activeQuestionSet.length) {
+            stopTimer();
+            alert(`Test Completed!\nScore: ${score} / ${activeQuestionSet.length}\nTotal Time: ${formatTime(totalSeconds)}`);
+            return;
+        }
+
+        isAnswered = false;
+        questionSeconds = 0;
+
+        const currentQ = activeQuestionSet[currentIndex];
+        const qSrc = buildImagePath(currentQ.ch, currentQ.qFileName);
+        const aSrc = buildImagePath(currentQ.ch, currentQ.aFileName);
+
+        document.getElementById('progress').innerText = `Question ${currentIndex + 1} / ${activeQuestionSet.length}`;
+        document.getElementById('qSourceTag').innerText = `${qSrc} (Ch ${currentQ.ch} - ${currentQ.chapterTitle})`;
+
+        const qImg = document.getElementById('questionImage');
+        const aImg = document.getElementById('answerImage');
+
+        // Setup canvas after the new image (or fallback) finishes loading
+        qImg.onload = () => {
+            setupCanvasSize();
+        };
+        qImg.onerror = () => {
+            qImg.onerror = null;
+            qImg.src = makePlaceholderSVG(currentQ.qFileName, `Expected: ${qSrc}`);
+        };
+        qImg.src = qSrc;
+
+        aImg.onerror = () => {
+            aImg.onerror = null;
+            aImg.src = makePlaceholderSVG(
+                `${currentQ.aFileName} — Answer: ${currentQ.answer}`,
+                `Expected: ${aSrc}`,
+                "#eefaf2"
+            );
+        };
+        aImg.src = aSrc;
+
+        document.getElementById('feedback').classList.remove('show');
+        document.getElementById('nextBtn').style.display = 'none';
+
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove('correct', 'wrong');
+        });
+    }
+
+    function checkAnswer(selectedOption) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const currentQ = activeQuestionSet[currentIndex];
+        const correctOption = currentQ.answer;
+
+        const feedbackDiv = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedbackText');
+        const btns = document.querySelectorAll('.option-btn');
+
+        btns.forEach(btn => {
+            const label = btn.innerText.trim();
+            btn.disabled = true;
+            if (label === correctOption) btn.classList.add('correct');
+            if (label === selectedOption && selectedOption !== correctOption) btn.classList.add('wrong');
+        });
+
+        const isCorrect = (selectedOption === correctOption);
+        if (isCorrect) {
+            score++;
+            feedbackText.innerHTML = `<span style="color:var(--success)">✔ Correct!</span>`;
+            feedbackDiv.style.border = "2px solid var(--success)";
+        } else {
+            feedbackText.innerHTML = `<span style="color:var(--danger)">✘ Incorrect. The answer was ${correctOption}.</span>`;
+            feedbackDiv.style.border = "2px solid var(--danger)";
+        }
+
+        feedbackDiv.classList.add('show');
+        document.getElementById('nextBtn').style.display = 'inline-block';
+
+        addToHistory(currentQ, selectedOption, correctOption, isCorrect, questionSeconds);
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        loadQuestion();
+    }
+
+    // ==========================================
+    // 7. UTILITIES
+    // ==========================================
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            totalSeconds++;
+            if (!isAnswered) questionSeconds++;
+            document.getElementById('timerBox').innerHTML = `Total: ${formatTime(totalSeconds)} | Q: ${questionSeconds}s`;
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function formatTime(secs) {
+        const m = Math.floor(secs / 60).toString().padStart(2, '0');
+        const s = (secs % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function addToHistory(currentQ, myAns, correctAns, isCorrect, timeTaken) {
+        const tbody = document.getElementById('historyBody');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${currentQ.qFileName}</td>
+            <td>${myAns}</td>
+            <td>${correctAns}</td>
+            <td class="${isCorrect ? 'status-correct' : 'status-wrong'}">
+                ${isCorrect ? '✔ Correct' : '✘ Wrong'}
+            </td>
+            <td>${timeTaken}s</td>
+        `;
+        tbody.prepend(row);
+
+        const recordData = {
+            userName: userName,
+            chapter: currentQ.ch,
+            qId: currentQ.id,
+            qFileName: currentQ.qFileName,
+            aFileName: currentQ.aFileName,
+            myAns: myAns,
+            correctAns: correctAns,
+            isCorrect: isCorrect,
+            timeTaken: timeTaken
+        };
+
+        if (GOOGLE_SHEET_URL) {
+            fetch(GOOGLE_SHEET_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(recordData)
+            })
+            .then(() => console.log(`[${currentQ.qFileName}] record uploaded`))
+            .catch(error => console.error("Upload failed:", error));
+        }
+    }
+
+    // ==========================================
+    // 8. DRAWING LOGIC (Canvas Feature)
+    // ==========================================
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let isDrawing = false;
+    let drawMode = 'draw';
+    let lastX = 0;
+    let lastY = 0;
+
+    function setupCanvasSize() {
+        const imgElement = document.getElementById('questionImage');
+        canvas.width = imgElement.offsetWidth;
+        canvas.height = imgElement.offsetHeight;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+    }
+
+    window.addEventListener('resize', () => {
+        if (document.getElementById('quizInterface').style.display === 'block') {
+            setupCanvasSize();
+        }
+    });
+
+    function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        let clientX = e.clientX;
+        let clientY = e.clientY;
+
+        if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        }
+
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+        };
+    }
+
+    function startDrawing(e) {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPointerPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+
+        const pos = getPointerPos(e);
+        const penColor = document.getElementById('penColor').value;
+        const penSize = document.getElementById('penSize').value;
+
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+
+        if (drawMode === 'erase') {
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.lineWidth = penSize * 4;
+        } else {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.strokeStyle = penColor;
+            ctx.lineWidth = penSize;
+        }
+
+        ctx.stroke();
+        lastX = pos.x;
+        lastY = pos.y;
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+        ctx.beginPath();
+    }
+
+    function setDrawMode(mode) {
+        drawMode = mode;
+        document.getElementById('btnDraw').classList.remove('active');
+        document.getElementById('btnErase').classList.remove('active');
+
+        if (mode === 'draw') {
+            document.getElementById('btnDraw').classList.add('active');
+            canvas.style.cursor = 'crosshair';
+        } else {
+            document.getElementById('btnErase').classList.add('active');
+            canvas.style.cursor = 'cell';
+        }
+    }
+
+    function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Mouse events
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+
+    // Touch events for phones/tablets
+    canvas.addEventListener('touchstart', startDrawing, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    canvas.addEventListener('touchend', stopDrawing);
+    canvas.addEventListener('touchcancel', stopDrawing);
+</script>
+
+</body>
+</html>
