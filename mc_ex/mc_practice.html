@@ -72,6 +72,7 @@
         select {
             border: 1px solid #ccc;
             min-width: 220px;
+            max-width: 100%;
         }
 
         .btn-next {
@@ -210,8 +211,232 @@
 
         .empty-state {
             text-align: center;
-            padding: 50px;
+            padding: 30px 15px;
             color: #7f8c8d;
+        }
+
+        /* --- Custom Selection Panel Styles --- */
+        .custom-panel {
+            display: none;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px auto 20px;
+            max-width: 650px;
+            text-align: left;
+            color: var(--dark);
+        }
+
+        .custom-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .custom-help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin: 0 0 12px 0;
+        }
+
+        .custom-ch-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .custom-ch-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e1e4e8;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .custom-ch-item:hover {
+            background: #eef6fc;
+            border-color: var(--primary);
+        }
+
+        .custom-ch-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .custom-range-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .custom-range-input {
+            width: 155px;
+            padding: 5px 8px;
+            font-size: 0.88rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .custom-range-input.invalid {
+            border-color: var(--danger);
+            background-color: #fff5f5;
+        }
+
+        .custom-range-count {
+            font-size: 0.82rem;
+            color: #7f8c8d;
+            min-width: 56px;
+            text-align: right;
+        }
+
+        .custom-range-count.error {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .custom-options-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #ddd;
+            font-size: 0.95rem;
+        }
+
+        .custom-mini-btn {
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            background: white;
+            border: 1px solid var(--dark);
+            color: var(--dark);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .custom-mini-btn:hover {
+            background: var(--light);
+        }
+
+        /* --- Result Screen Styles --- */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 25px 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 15px 10px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        .wrong-list-box {
+            background: #fff5f5;
+            border: 1px solid #f5c6cb;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: 0.9rem;
+            color: var(--danger);
+        }
+
+        .wrong-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .wrong-tag {
+            background: white;
+            border: 1px solid #e6a8af;
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-retry-wrong {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            font-weight: bold;
+        }
+
+        .btn-retry-all {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+        }
+
+        .btn-back-setup {
+            background-color: white;
+            color: var(--dark);
+            border: 1px solid var(--dark);
+            padding: 11px 20px;
+        }
+
+        .retry-shuffle-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--dark);
         }
 
         /* --- History Section Styles --- */
@@ -270,6 +495,36 @@
         <h2>Physics Chapter Test</h2>
         <p>Select a <strong>Chapter</strong> above to begin.</p>
 
+        <!-- Custom Selection Panel -->
+        <div id="customPanel" class="custom-panel">
+            <div class="custom-panel-header">
+                <strong>自訂練習範圍（<span id="customSelectedInfo">已選 0 章，共 0 題</span>）</strong>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="custom-mini-btn" onclick="selectAllCustomChapters(true)">全選</button>
+                    <button type="button" class="custom-mini-btn" onclick="selectAllCustomChapters(false)">清除</button>
+                </div>
+            </div>
+            <p class="custom-help-text">
+                題號範圍可留空（代表全章），或輸入如 <code>1-15, 20, 30-40</code>（支援逗號與 <code>-</code> / <code>~</code>）。
+            </p>
+
+            <div id="customChapterList" class="custom-ch-list">
+                <!-- Checkboxes & range inputs populated by JS -->
+            </div>
+
+            <div class="custom-options-row">
+                <label for="customLimitInput">
+                    <strong>題數上限：</strong>
+                    <input type="number" id="customLimitInput" min="1" placeholder="全部" style="width: 80px; padding: 5px 8px; border-radius: 4px; border: 1px solid #ccc;">
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" id="customShuffleCheckbox" checked>
+                    <span>隨機打亂題目</span>
+                </label>
+            </div>
+        </div>
+
         <!-- Name Input -->
         <div style="margin-bottom: 20px;">
             <label for="userNameInput" style="display: block; font-size: 1rem; color: var(--dark); margin-bottom: 8px;"><strong>Your Name:</strong></label>
@@ -295,9 +550,9 @@
 
             <!-- Drawing Tools -->
             <div class="drawing-controls">
-                <button type="button" id="btnDraw" class="tool-btn active" onclick="setDrawMode('draw')">🖊️ Pen</button>
-                <button type="button" id="btnErase" class="tool-btn" onclick="setDrawMode('erase')">🧽 Eraser</button>
-                <button type="button" class="tool-btn" onclick="clearCanvas()">🗑️ Clear</button>
+                <button type="button" id="btnDraw" class="tool-btn active" onclick="setDrawMode('draw')">Pen</button>
+                <button type="button" id="btnErase" class="tool-btn" onclick="setDrawMode('erase')">Eraser</button>
+                <button type="button" class="tool-btn" onclick="clearCanvas()">Clear</button>
                 <input type="color" id="penColor" value="#e74c3c" title="Pick Color">
                 <label for="penSize" style="font-size: 14px; font-weight: bold;">Size:</label>
                 <input type="range" id="penSize" min="1" max="10" value="3" style="width: 80px;">
@@ -320,9 +575,58 @@
         </div>
     </div>
 
+    <!-- Result Screen -->
+    <div id="resultScreen" class="result-screen">
+        <h2 id="resultTitle" style="margin-top: 0; color: var(--dark);">Test Completed!</h2>
+        <p id="resultSubtitle" style="color: #666; margin-bottom: 10px;"></p>
+
+        <div class="result-stats">
+            <div class="stat-card">
+                <div id="resScore" class="stat-value">0 / 0</div>
+                <div class="stat-label">得分</div>
+            </div>
+            <div class="stat-card">
+                <div id="resAccuracy" class="stat-value">0%</div>
+                <div class="stat-label">正確率</div>
+            </div>
+            <div class="stat-card">
+                <div id="resWrongCount" class="stat-value" style="color: var(--danger);">0</div>
+                <div class="stat-label">錯題數</div>
+            </div>
+            <div class="stat-card">
+                <div id="resTime" class="stat-value">00:00</div>
+                <div class="stat-label">總用時</div>
+            </div>
+        </div>
+
+        <div id="wrongListBox" class="wrong-list-box" style="display: none;">
+            <strong>本次答錯題目：</strong>
+            <div id="wrongTags" class="wrong-tags"></div>
+        </div>
+
+        <div id="retryShuffleWrap" class="retry-shuffle-wrap" style="display: none;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="checkbox" id="retryShuffleCheckbox" checked>
+                <span>重做錯題 / 重測時隨機打亂順序</span>
+            </label>
+        </div>
+
+        <div class="result-actions">
+            <button type="button" id="retryWrongBtn" class="btn-retry-wrong" onclick="retryWrongQuestions()" style="display: none;">
+                🔁 重做錯題 (0 題)
+            </button>
+            <button type="button" class="btn-retry-all" onclick="retryCurrentRound()">
+                🔄 重測本輪全部
+            </button>
+            <button type="button" class="btn-back-setup" onclick="resetQuiz()">
+                ⚙️ 返回設定
+            </button>
+        </div>
+    </div>
+
     <!-- History Log -->
     <div id="historySection" class="history-container" style="display: none;">
-        <h3>📝 Session History</h3>
+        <h3>Session History</h3>
         <table class="history-table">
             <thead>
                 <tr>
@@ -345,11 +649,11 @@
     // 1. IMAGE PATH CONFIG
     // ==========================================
     // Folder structure:
-    //   ch1/ch1_q01.PNG, ch1/ch1_a01.PNG
-    //   ch2/ch2_q01.PNG, ch2/ch2_a01.PNG
+    //   ch1/ch1_q01.png, ch1/ch1_a01.png
+    //   ch2/ch2_q01.png, ch2/ch2_a01.png
     // If you put ch1/ and ch2/ inside an "images/" folder, set baseFolder: "images"
     const IMAGE_CONFIG = {
-        baseFolder: "",     // "" for ch1/ch1_q01.PNG | "images" for images/ch1/ch1_q01.PNG
+        baseFolder: "",     // "" for ch1/ch1_q01.png | "images" for images/ch1/ch1_q01.png
         extension: ".png"
     };
 
@@ -365,7 +669,7 @@
                 <rect width="700" height="300" fill="${bg}" stroke="#bdc3c7" stroke-width="2" rx="8"/>
                 <text x="350" y="130" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="bold" fill="#2c3e50">${title}</text>
                 <text x="350" y="170" text-anchor="middle" font-family="monospace" font-size="16" fill="#7f8c8d">${subtitle}</text>
-                <text x="350" y="210" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#95a5a6">(Placeholder — add .PNG file or draw here to test canvas)</text>
+                <text x="350" y="210" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#95a5a6">(Placeholder — add .png file or draw here to test canvas)</text>
             </svg>`;
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
@@ -374,7 +678,7 @@
     // 2. DATA STORAGE (CHAPTER & QUESTION BASED)
     // ==========================================
     // Key format: "ch_number": { q_number: "A/B/C/D" }
-    // Generates: ch[ch_number]/ch[ch_number]_q[01].PNG and ch[ch_number]/ch[ch_number]_a[01].PNG
+    // Generates: ch[ch_number]/ch[ch_number]_q[01].png and ch[ch_number]/ch[ch_number]_a[01].png
     const dbAnswers = {
         "1": {
             1: "B",  2: "D",  3: "C",  4: "B",  5: "B",  6: "B",  7: "D",  8: "C",  9: "B",  10: "C",
@@ -388,7 +692,7 @@
             11: "B", 12: "D", 13: "B", 14: "C", 15: "C", 16: "C", 17: "A", 18: "D", 19: "D", 20: "C",
             21: "D", 22: "A", 23: "B", 24: "C", 25: "A", 26: "D", 27: "B", 28: "B", 29: "D", 30: "D",
             31: "D", 32: "B", 33: "C", 34: "C", 35: "D"
-       },
+        },
         "3": {
             1: "D",  2: "C",  3: "A",  4: "D",  5: "D",  6: "B",  7: "A",  8: "C",  9: "A",  10: "D",
             11: "A", 12: "A", 13: "A", 14: "A", 15: "A", 16: "C", 17: "C", 18: "A", 19: "B", 20: "B",
@@ -407,15 +711,30 @@
             38: "D", 39: "A", 40: "D", 41: "B", 42: "A", 43: "B", 44: "B", 45: "B", 46: "A", 47: "C",
             48: "B", 49: "D", 50: "A", 51: "A", 52: "A", 53: "D", 54: "A", 55: "C", 56: "A", 57: "C",
             58: "C", 59: "C", 60: "A"
+        },
+        "7": {
+            1: "D",   2: "A",   3: "B",   4: "B",   5: "C",   6: "B",   7: "A",   8: "C",   9: "C",   10: "A",
+            11: "C",  12: "D",  13: "A",  14: "B",  15: "B",  16: "B",  17: "D",  18: "C",  19: "D",  20: "D",
+            21: "B",  22: "B",  23: "C",  24: "A",  25: "B",  26: "A",  27: "B",  28: "C",  29: "D",  30: "B",
+            31: "B",  32: "A",  33: "D",  34: "C",  35: "C",  36: "A",  37: "B",  38: "D",  39: "B",  40: "B",
+            41: "A",  42: "B",  43: "D",  44: "D",  45: "C",  46: "B",  47: "C",  48: "D",  49: "A",  50: "C",
+            51: "B",  52: "C",  53: "A",  54: "A",  55: "A",  56: "C",  57: "B",  58: "A",  59: "A",  60: "D",
+            61: "A",  62: "C",  63: "B",  64: "A",  65: "A",  66: "C",  67: "B",  68: "D",  69: "B",  70: "A",
+            71: "C",  72: "B",  73: "B",  74: "D",  75: "D",  76: "A",  77: "C",  78: "C",  79: "D",  80: "C",
+            81: "B",  82: "C",  83: "B",  84: "D",  85: "C",  86: "B",  87: "B",  88: "D",  89: "D",  90: "D",
+            91: "A",  92: "A",  93: "C",  94: "C",  95: "B",  96: "C",  97: "A",  98: "C",  99: "A",  100: "C",
+            101: "D", 102: "C", 103: "A", 104: "B", 105: "D", 106: "B", 107: "B", 108: "A", 109: "D", 110: "C",
+            111: "D", 112: "C"
         }
     };
 
     // Optional chapter display names
     const dbChapterTitles = {
-        "1": "Chapter 1 Temperature and Heat"
-      , "2": "Chapter 2 Transfer process"
-      , "3": "Chapter 3 Change of state"
-      , "5": "Chapter 5 Motion"
+        "1": "Chapter 1 Temperature and Heat",
+        "2": "Chapter 2 Transfer process",
+        "3": "Chapter 3 Change of state",
+        "5": "Chapter 5 Motion",
+        "7": "Chapter 7 Force"
     };
 
     // ==========================================
@@ -428,9 +747,11 @@
         for (const [chNum, questions] of Object.entries(dbAnswers)) {
             for (const [qNum, correctAns] of Object.entries(questions)) {
                 if (correctAns) {
-                    const qPad = String(qNum).padStart(2, '0');
+                    const num = Number(qNum);
+                    const qPad = String(num).padStart(2, '0');
                     fullQuestionBank.push({
                         ch: chNum,
+                        qNum: num,
                         id: qPad,
                         chapterTitle: dbChapterTitles[chNum] || `Chapter ${chNum}`,
                         qFileName: `ch${chNum}_q${qPad}`,
@@ -440,6 +761,7 @@
                 }
             }
         }
+        fullQuestionBank.sort((a, b) => Number(a.ch) - Number(b.ch) || a.qNum - b.qNum);
         populateChapterDropdown();
     }
 
@@ -447,6 +769,9 @@
     // 4. STATE VARIABLES
     // ==========================================
     let activeQuestionSet = [];
+    let lastRoundQuestions = [];
+    let wrongQuestions = [];
+    let isRetryMode = false;
     let currentIndex = 0;
     let score = 0;
     let isAnswered = false;
@@ -458,7 +783,7 @@
     const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxv4p2SrLJQSnfpgp8E-xOtg15Olc5JOhr-9L0MczxRZSrleTm4pxIrxNxBKzj4wAOHuA/exec";
 
     // ==========================================
-    // 5. UI INITIALIZATION
+    // 5. UI INITIALIZATION & CUSTOM RANGE PARSER
     // ==========================================
     const chapterSelect = document.getElementById('chapterSelect');
 
@@ -477,16 +802,169 @@
 
         const allOption = document.createElement("option");
         allOption.value = "ALL";
-        allOption.text = "All Chapters";
+        allOption.text = `All Chapters (${fullQuestionBank.length})`;
         chapterSelect.appendChild(allOption);
 
+        const customOption = document.createElement("option");
+        customOption.value = "CUSTOM";
+        customOption.text = "Custom... (自訂章節 / 題號 / 題數)";
+        chapterSelect.appendChild(customOption);
+
+        const customList = document.getElementById('customChapterList');
+        customList.innerHTML = "";
+
         uniqueChapters.forEach(chNum => {
+            const chQuestions = fullQuestionBank.filter(q => q.ch === chNum);
+            const count = chQuestions.length;
+            const minQ = chQuestions[0].qNum;
+            const maxQ = chQuestions[count - 1].qNum;
+            const labelText = dbChapterTitles[chNum] || `Chapter ${chNum}`;
+
+            // Dropdown option
             const option = document.createElement("option");
             option.value = chNum;
-            const title = dbChapterTitles[chNum];
-            option.text = title ? `Ch ${chNum} - ${title}` : `Ch ${chNum}`;
+            option.text = `${labelText} (${count})`;
             chapterSelect.appendChild(option);
+
+            // Custom checkbox + question range row
+            const row = document.createElement("div");
+            row.className = "custom-ch-item";
+            row.innerHTML = `
+                <label class="custom-ch-label">
+                    <input type="checkbox" class="custom-ch-cb" value="${chNum}" onchange="updateCustomSelectedInfo()">
+                    <span>${labelText} <small style="color:#7f8c8d;">(${minQ}-${maxQ}, 共 ${count} 題)</small></span>
+                </label>
+                <div class="custom-range-wrap">
+                    <input type="text"
+                           id="rangeInput_ch${chNum}"
+                           class="custom-range-input"
+                           placeholder="全部 (例: 1-15, 20)"
+                           oninput="onRangeInputChange('${chNum}')">
+                    <span id="rangeCount_ch${chNum}" class="custom-range-count">全章</span>
+                </div>
+            `;
+            customList.appendChild(row);
         });
+
+        updateCustomSelectedInfo();
+    }
+
+    function toggleCustomPanel() {
+        const panel = document.getElementById('customPanel');
+        panel.style.display = (chapterSelect.value === "CUSTOM") ? "block" : "none";
+        if (chapterSelect.value === "CUSTOM") {
+            updateCustomSelectedInfo();
+        }
+    }
+
+    function selectAllCustomChapters(checked) {
+        document.querySelectorAll('.custom-ch-cb').forEach(cb => {
+            cb.checked = checked;
+            if (!checked) {
+                const input = document.getElementById(`rangeInput_ch${cb.value}`);
+                if (input) input.value = "";
+            }
+        });
+        updateCustomSelectedInfo();
+    }
+
+    function onRangeInputChange(chNum) {
+        const input = document.getElementById(`rangeInput_ch${chNum}`);
+        const cb = document.querySelector(`.custom-ch-cb[value="${chNum}"]`);
+        if (input && input.value.trim() !== "" && cb && !cb.checked) {
+            cb.checked = true;
+        }
+        updateCustomSelectedInfo();
+    }
+
+    // Parse strings like "1-15, 20, 30~40" (supports full-width comma/tilde)
+    function parseQuestionRange(rangeStr) {
+        const trimmed = rangeStr.trim();
+        if (trimmed === "") {
+            return { valid: true, isAll: true, set: null };
+        }
+
+        const tokens = trimmed.split(/[,，]+/).map(t => t.trim()).filter(Boolean);
+        if (tokens.length === 0) {
+            return { valid: true, isAll: true, set: null };
+        }
+
+        const resultSet = new Set();
+        for (const token of tokens) {
+            if (/^\d+$/.test(token)) {
+                resultSet.add(Number(token));
+            } else {
+                const rangeMatch = token.match(/^(\d+)\s*[-~～]\s*(\d+)$/);
+                if (!rangeMatch) {
+                    return { valid: false, isAll: false, set: null };
+                }
+                let start = Number(rangeMatch[1]);
+                let end = Number(rangeMatch[2]);
+                if (start > end) {
+                    [start, end] = [end, start];
+                }
+                for (let n = start; n <= end; n++) {
+                    resultSet.add(n);
+                }
+            }
+        }
+
+        return { valid: true, isAll: false, set: resultSet };
+    }
+
+    function getCustomSelectedQuestions() {
+        const checkedChs = Array.from(document.querySelectorAll('.custom-ch-cb:checked')).map(cb => cb.value);
+        let selected = [];
+        let hasError = false;
+        let errorChapters = [];
+
+        const allCbs = document.querySelectorAll('.custom-ch-cb');
+        allCbs.forEach(cb => {
+            const chNum = cb.value;
+            const input = document.getElementById(`rangeInput_ch${chNum}`);
+            const badge = document.getElementById(`rangeCount_ch${chNum}`);
+            const chPool = fullQuestionBank.filter(q => q.ch === chNum);
+            const parsed = parseQuestionRange(input.value);
+
+            input.classList.remove('invalid');
+            badge.classList.remove('error');
+
+            if (!parsed.valid) {
+                input.classList.add('invalid');
+                badge.classList.add('error');
+                badge.innerText = "格式錯誤";
+                if (cb.checked) {
+                    hasError = true;
+                    errorChapters.push(`Ch ${chNum}`);
+                }
+                return;
+            }
+
+            if (parsed.isAll) {
+                badge.innerText = `全章 (${chPool.length})`;
+                if (cb.checked) {
+                    selected = selected.concat(chPool);
+                }
+            } else {
+                const matched = chPool.filter(q => parsed.set.has(q.qNum));
+                badge.innerText = `配對 ${matched.length} 題`;
+                if (cb.checked) {
+                    selected = selected.concat(matched);
+                }
+            }
+        });
+
+        return { checkedChs, selected, hasError, errorChapters };
+    }
+
+    function updateCustomSelectedInfo() {
+        const { checkedChs, selected, hasError } = getCustomSelectedQuestions();
+        const infoEl = document.getElementById('customSelectedInfo');
+        if (hasError) {
+            infoEl.innerHTML = `<span style="color: var(--danger);">範圍格式錯誤，請檢查紅框欄位</span>`;
+        } else {
+            infoEl.innerText = `已選 ${checkedChs.length} 章，共 ${selected.length} 題`;
+        }
     }
 
     initializeData();
@@ -498,10 +976,12 @@
         stopTimer();
         document.getElementById('startScreen').style.display = 'block';
         document.getElementById('quizInterface').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'none';
         document.getElementById('historySection').style.display = 'none';
         document.getElementById('progress').innerText = "Question 0 / 0";
         document.getElementById('timerBox').innerText = "Total: 00:00 | Q: 00s";
         document.getElementById('historyBody').innerHTML = "";
+        toggleCustomPanel();
     }
 
     function startQuiz() {
@@ -518,16 +998,58 @@
             return;
         }
 
-        activeQuestionSet = selectedChapter === "ALL"
-            ? [...fullQuestionBank]
-            : fullQuestionBank.filter(q => q.ch === selectedChapter);
+        let questionsToRun = [];
+        let shouldShuffle = true;
 
-        if (activeQuestionSet.length === 0) {
-            alert("No questions found for this chapter.");
+        if (selectedChapter === "ALL") {
+            questionsToRun = [...fullQuestionBank];
+        } else if (selectedChapter === "CUSTOM") {
+            const { checkedChs, selected, hasError, errorChapters } = getCustomSelectedQuestions();
+            if (checkedChs.length === 0) {
+                alert("請至少勾選一個章節！");
+                return;
+            }
+            if (hasError) {
+                alert(`題號範圍格式錯誤：${errorChapters.join(", ")}\n請輸入如：1-15, 20, 30-40`);
+                return;
+            }
+            if (selected.length === 0) {
+                alert("你輸入的題號範圍內沒有找到任何題目，請檢查題號！");
+                return;
+            }
+
+            questionsToRun = [...selected];
+            shouldShuffle = document.getElementById('customShuffleCheckbox').checked;
+            if (shouldShuffle) {
+                shuffleArray(questionsToRun);
+            }
+
+            const limitVal = parseInt(document.getElementById('customLimitInput').value, 10);
+            if (!isNaN(limitVal) && limitVal > 0 && limitVal < questionsToRun.length) {
+                questionsToRun = questionsToRun.slice(0, limitVal);
+            }
+            shouldShuffle = false; // 已經處理完順序與數量
+        } else {
+            questionsToRun = fullQuestionBank.filter(q => q.ch === selectedChapter);
+        }
+
+        if (questionsToRun.length === 0) {
+            alert("No questions found for this selection.");
             return;
         }
 
-        shuffleArray(activeQuestionSet);
+        if (shouldShuffle) {
+            shuffleArray(questionsToRun);
+        }
+
+        beginRound(questionsToRun, false);
+    }
+
+    function beginRound(questions, retryFlag) {
+        activeQuestionSet = [...questions];
+        lastRoundQuestions = [...questions];
+        wrongQuestions = [];
+        isRetryMode = retryFlag;
 
         currentIndex = 0;
         score = 0;
@@ -535,6 +1057,7 @@
         questionSeconds = 0;
 
         document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'none';
         document.getElementById('quizInterface').style.display = 'block';
         document.getElementById('historySection').style.display = 'block';
         document.getElementById('historyBody').innerHTML = "";
@@ -543,10 +1066,27 @@
         startTimer();
     }
 
+    function retryWrongQuestions() {
+        if (wrongQuestions.length === 0) return;
+        const nextSet = [...wrongQuestions];
+        if (document.getElementById('retryShuffleCheckbox').checked) {
+            shuffleArray(nextSet);
+        }
+        beginRound(nextSet, true);
+    }
+
+    function retryCurrentRound() {
+        if (lastRoundQuestions.length === 0) return;
+        const nextSet = [...lastRoundQuestions];
+        if (document.getElementById('retryShuffleCheckbox').checked) {
+            shuffleArray(nextSet);
+        }
+        beginRound(nextSet, isRetryMode);
+    }
+
     function loadQuestion() {
         if (currentIndex >= activeQuestionSet.length) {
-            stopTimer();
-            alert(`Test Completed!\nScore: ${score} / ${activeQuestionSet.length}\nTotal Time: ${formatTime(totalSeconds)}`);
+            showResultScreen();
             return;
         }
 
@@ -557,8 +1097,15 @@
         const qSrc = buildImagePath(currentQ.ch, currentQ.qFileName);
         const aSrc = buildImagePath(currentQ.ch, currentQ.aFileName);
 
-        document.getElementById('progress').innerText = `Question ${currentIndex + 1} / ${activeQuestionSet.length}`;
-        document.getElementById('qSourceTag').innerText = `${qSrc} (Ch ${currentQ.ch} - ${currentQ.chapterTitle})`;
+        const modePrefix = isRetryMode ? "錯題重做 | " : "";
+        document.getElementById('progress').innerText = `${modePrefix}Question ${currentIndex + 1} / ${activeQuestionSet.length}`;
+        document.getElementById('qSourceTag').innerText = `${qSrc} (${currentQ.chapterTitle} #${currentQ.qNum})`;
+
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.innerText = (currentIndex === activeQuestionSet.length - 1) ? "查看結果 ➜" : "Next Question ➜";
+        nextBtn.style.display = 'none';
+
+        clearCanvas();
 
         const qImg = document.getElementById('questionImage');
         const aImg = document.getElementById('answerImage');
@@ -584,13 +1131,56 @@
         aImg.src = aSrc;
 
         document.getElementById('feedback').classList.remove('show');
-        document.getElementById('nextBtn').style.display = 'none';
 
         const btns = document.querySelectorAll('.option-btn');
         btns.forEach(btn => {
             btn.disabled = false;
             btn.classList.remove('correct', 'wrong');
         });
+    }
+
+    function showResultScreen() {
+        stopTimer();
+        document.getElementById('quizInterface').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'block';
+
+        const total = activeQuestionSet.length;
+        const wrongCount = wrongQuestions.length;
+        const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+
+        document.getElementById('progress').innerText = isRetryMode ? "錯題重做完成" : "Test Completed";
+        document.getElementById('resultTitle').innerText =
+            (wrongCount === 0) ? "全部答對！太棒了！" : (isRetryMode ? "錯題重做完成" : "Test Completed!");
+        document.getElementById('resultSubtitle').innerText =
+            (wrongCount === 0) ? `${userName}，本輪所有題目都已完全掌握。` : `${userName}，你可以一鍵重做以下答錯的題目。`;
+
+        document.getElementById('resScore').innerText = `${score} / ${total}`;
+        document.getElementById('resAccuracy').innerText = `${accuracy}%`;
+        document.getElementById('resWrongCount').innerText = `${wrongCount}`;
+        document.getElementById('resTime').innerText = formatTime(totalSeconds);
+
+        const wrongBox = document.getElementById('wrongListBox');
+        const wrongTags = document.getElementById('wrongTags');
+        const retryWrongBtn = document.getElementById('retryWrongBtn');
+        const retryShuffleWrap = document.getElementById('retryShuffleWrap');
+
+        retryShuffleWrap.style.display = (total > 1) ? 'flex' : 'none';
+
+        if (wrongCount > 0) {
+            wrongBox.style.display = 'block';
+            wrongTags.innerHTML = "";
+            wrongQuestions.forEach(q => {
+                const tag = document.createElement('span');
+                tag.className = 'wrong-tag';
+                tag.innerText = `Ch ${q.ch} #${q.id} (${q.qFileName})`;
+                wrongTags.appendChild(tag);
+            });
+            retryWrongBtn.style.display = 'inline-block';
+            retryWrongBtn.innerText = `🔁 重做錯題 (${wrongCount} 題)`;
+        } else {
+            wrongBox.style.display = 'none';
+            retryWrongBtn.style.display = 'none';
+        }
     }
 
     function checkAnswer(selectedOption) {
@@ -617,6 +1207,7 @@
             feedbackText.innerHTML = `<span style="color:var(--success)">✔ Correct!</span>`;
             feedbackDiv.style.border = "2px solid var(--success)";
         } else {
+            wrongQuestions.push(currentQ);
             feedbackText.innerHTML = `<span style="color:var(--danger)">✘ Incorrect. The answer was ${correctOption}.</span>`;
             feedbackDiv.style.border = "2px solid var(--danger)";
         }
@@ -644,6 +1235,7 @@
 
     function startTimer() {
         if (timerInterval) clearInterval(timerInterval);
+        document.getElementById('timerBox').innerHTML = `Total: ${formatTime(totalSeconds)} | Q: ${questionSeconds}s`;
         timerInterval = setInterval(() => {
             totalSeconds++;
             if (!isAnswered) questionSeconds++;
@@ -684,7 +1276,8 @@
             myAns: myAns,
             correctAns: correctAns,
             isCorrect: isCorrect,
-            timeTaken: timeTaken
+            timeTaken: timeTaken,
+            isRetryMode: isRetryMode
         };
 
         if (GOOGLE_SHEET_URL) {
