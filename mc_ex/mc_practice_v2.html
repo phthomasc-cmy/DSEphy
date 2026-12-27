@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter-Based MCQ Test (Folder per Chapter + Canvas)</title>
+    <style>
+        :root {
+            --primary: #2980b9; /* Blue */
+            --success: #27ae60;
+            --danger: #c0392b;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --warning: #f39c12;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            max-width: 880px;
+            width: 100%;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            gap: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .timer-display {
+            font-family: monospace;
+            font-size: 1.1rem;
+            background: var(--dark);
+            color: var(--light);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        /* --- Standard UI --- */
+        select, button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        select {
+            border: 1px solid #ccc;
+            min-width: 220px;
+            max-width: 100%;
+        }
+
+        .btn-next {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .question-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* --- Drawing Canvas Styles --- */
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            line-height: 0;
+            margin-bottom: 10px;
+        }
+
+        #drawingCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            cursor: crosshair;
+            border-radius: 5px;
+            touch-action: none;
+        }
+
+        .drawing-controls {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .tool-btn {
+            padding: 5px 10px;
+            font-size: 14px;
+            background: white;
+            border: 1px solid var(--dark);
+            color: var(--dark);
+            transition: 0.2s;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .tool-btn.active {
+            background: var(--dark);
+            color: white;
+        }
+
+        .tool-btn:hover:not(.active) {
+            background: var(--light);
+        }
+
+        .question-img, .answer-img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .answer-img {
+            margin-bottom: 15px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid var(--dark);
+            color: var(--dark);
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--light);
+        }
+
+        .option-btn.correct {
+            background-color: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .feedback-area.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .feedback-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* --- Feedback Rich Meta Box --- */
+        .feedback-meta-box {
+            text-align: left;
+            background: #f8f9fa;
+            border: 1px solid #dce1e7;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin: 12px 0 16px;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: var(--dark);
+        }
+
+        .meta-title-row {
+            font-weight: bold;
+            font-size: 0.98rem;
+            margin-bottom: 6px;
+            color: var(--dark);
+        }
+
+        .meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .meta-pill {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #e9ecef;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .meta-pill.topic { background: #e8f4fd; color: #1b6ca8; }
+        .meta-pill.subtopic { background: #e3f9f5; color: #0f766e; }
+        .meta-pill.part { background: #efe9fb; color: #5b3fa0; }
+        .meta-pill.skill { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+        .meta-pill.diff-easy { background: #e6f7ed; color: #1e7e46; }
+        .meta-pill.diff-mid { background: #fff4df; color: #9c6500; }
+        .meta-pill.diff-hard { background: #fdecec; color: #a82820; }
+
+        .meta-my-mistake {
+            margin: 8px 0;
+            padding: 8px 11px;
+            border-left: 4px solid #d35400;
+            background: #fff6ed;
+            color: #8a3800;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.89rem;
+        }
+
+        .meta-focus {
+            margin: 4px 0;
+        }
+
+        .meta-trap {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-left: 4px solid var(--danger);
+            background: #fff5f5;
+            color: #842029;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.88rem;
+        }
+
+        .meta-related {
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: #7f8c8d;
+        }
+
+        /* --- Analysis Status Bar --- */
+        .topic-file-bar {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+            padding: 8px 14px;
+            background: #f8f9fa;
+            border: 1px dashed #bdc3c7;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        /* --- Custom Selection Panel Styles --- */
+        .custom-panel {
+            display: none;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px auto 20px;
+            max-width: 680px;
+            text-align: left;
+            color: var(--dark);
+        }
+
+        .custom-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .custom-help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin: 0 0 12px 0;
+        }
+
+        .custom-ch-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .custom-ch-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e1e4e8;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .custom-ch-item:hover {
+            background: #eef6fc;
+            border-color: var(--primary);
+        }
+
+        .custom-ch-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .custom-range-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .custom-range-input {
+            width: 155px;
+            padding: 5px 8px;
+            font-size: 0.88rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .custom-range-input.invalid {
+            border-color: var(--danger);
+            background-color: #fff5f5;
+        }
+
+        .custom-range-count {
+            font-size: 0.82rem;
+            color: #7f8c8d;
+            min-width: 56px;
+            text-align: right;
+        }
+
+        .custom-range-count.error {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .custom-options-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #ddd;
+            font-size: 0.95rem;
+        }
+
+        .custom-mini-btn {
+            padding: 4px 10px;
+            font-size: 0.84rem;
+            background: white;
+            border: 1px solid var(--dark);
+            color: var(--dark);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .custom-mini-btn:hover {
+            background: var(--light);
+        }
+
+        /* --- Result Screen Styles --- */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 25px 18px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 15px 10px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        /* --- Topic Strength/Weakness Analysis Styles --- */
+        .analysis-panel {
+            background: white;
+            border: 1px solid #dce1e7;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 18px 0;
+            text-align: left;
+            color: var(--dark);
+        }
+
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .analysis-header h3 {
+            margin: 0;
+            font-size: 1.08rem;
+            color: var(--dark);
+        }
+
+        .analysis-notice {
+            background: #fff8e6;
+            border: 1px solid #f5d89a;
+            color: #8a6200;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .analysis-section-title {
+            font-size: 0.94rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin: 18px 0 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #e1e4e8;
+        }
+
+        .analysis-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .analysis-row {
+            border: 1px solid #e6eaee;
+            border-radius: 6px;
+            padding: 10px 12px;
+            background: #fcfdfe;
+        }
+
+        .analysis-row.misconception {
+            border-color: #f5c6cb;
+            background: #fff8f8;
+        }
+
+        .analysis-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .analysis-topic-name {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .level-badge {
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .level-weak { background: var(--danger); }
+        .level-mid { background: var(--warning); }
+        .level-strong { background: var(--success); }
+
+        .analysis-meta {
+            font-size: 0.85rem;
+            color: #555;
+            font-family: monospace;
+            white-space: nowrap;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.4s ease;
+        }
+
+        .fill-weak { background: var(--danger); }
+        .fill-mid { background: var(--warning); }
+        .fill-strong { background: var(--success); }
+
+        .analysis-row-sub {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 7px;
+            font-size: 0.82rem;
+            color: #666;
+        }
+
+        .mini-retry-btn {
+            padding: 3px 9px;
+            font-size: 0.78rem;
+            background: white;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .mini-retry-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .mini-related-btn {
+            padding: 3px 9px;
+            font-size: 0.78rem;
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .mini-related-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .diagnosis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .diagnosis-card {
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            border: 1px solid #e1e4e8;
+            background: #f8f9fa;
+            line-height: 1.5;
+        }
+
+        .diagnosis-card.slow {
+            background: #fff5f5;
+            border-color: #f5c6cb;
+            color: #842029;
+        }
+
+        .diagnosis-card.fast {
+            background: #fff8e6;
+            border-color: #f5d89a;
+            color: #7c5800;
+        }
+
+        .diagnosis-card.pace {
+            background: #eef6fc;
+            border-color: #bdd9f2;
+            color: #144a75;
+        }
+
+        .diagnosis-card strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 8px;
+        }
+
+        .type-card {
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 8px 10px;
+            background: #fcfdfe;
+            font-size: 0.85rem;
+        }
+
+        /* --- Detailed Question Review Cards --- */
+        .detail-review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .detail-card {
+            border: 1px solid #e1e4e8;
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            padding: 11px 13px;
+            background: #fcfdfe;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+
+        .detail-card.is-wrong {
+            border-left-color: var(--danger);
+            background: #fffafa;
+        }
+
+        .detail-card.is-correct {
+            border-left-color: var(--success);
+            background: #f8fffb;
+        }
+
+        .detail-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .detail-card-title {
+            font-weight: bold;
+            color: var(--dark);
+            font-size: 0.94rem;
+        }
+
+        .detail-card-ans {
+            font-family: monospace;
+            font-size: 0.82rem;
+            color: #555;
+            white-space: nowrap;
+        }
+
+        .all-review-details {
+            margin-top: 12px;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+        }
+
+        .all-review-details summary {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.88rem;
+            color: var(--primary);
+            padding: 4px 0;
+        }
+
+        /* --- Chapter Summary Cheat Sheet --- */
+        .summary-box {
+            background: #eef6fc;
+            border: 1px solid #bdd9f2;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-top: 14px;
+            font-size: 0.89rem;
+            line-height: 1.6;
+            color: #1f3b53;
+        }
+
+        .summary-box h4 {
+            margin: 0 0 8px;
+            font-size: 0.96rem;
+            color: #144a75;
+        }
+
+        .summary-box p {
+            margin: 0 0 8px;
+        }
+
+        .summary-box ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .summary-box li {
+            margin-bottom: 6px;
+        }
+
+        .wrong-list-box {
+            background: #fff5f5;
+            border: 1px solid #f5c6cb;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: 0.9rem;
+            color: var(--danger);
+        }
+
+        .wrong-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .wrong-tag {
+            background: white;
+            border: 1px solid #e6a8af;
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-retry-wrong {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            font-weight: bold;
+        }
+
+        .btn-retry-all {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+        }
+
+        .btn-back-setup {
+            background-color: white;
+            color: var(--dark);
+            border: 1px solid var(--dark);
+            padding: 11px 20px;
+        }
+
+        .retry-shuffle-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        /* --- History Section Styles --- */
+        .history-container {
+            margin-top: 30px;
+            border-top: 2px solid var(--light);
+            padding-top: 20px;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .history-table th, .history-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-table th {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        .status-correct { color: var(--success); font-weight: bold; }
+        .status-wrong { color: var(--danger); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Hidden file input for optional manual import (.json / .txt / .csv) -->
+    <input type="file" id="topicFileInput" accept=".json,.txt,.csv,.tsv" style="display: none;" onchange="handleTopicFileUpload(event)">
+
+    <header>
+        <div>
+            <label for="chapterSelect"><strong>Select Chapter: </strong></label>
+            <select id="chapterSelect" onchange="resetQuiz()">
+                <!-- Options populated by JS -->
+            </select>
+        </div>
+
+        <div class="header-controls">
+            <div id="timerBox" class="timer-display">
+                Total: 00:00 | Q: 00s
+            </div>
+        </div>
+    </header>
+
+    <div style="text-align: right; margin-bottom: 10px; font-weight: bold; color: #7f8c8d;" id="progress">
+        Question 0 / 0
+    </div>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="empty-state">
+        <h2>Physics Chapter Test</h2>
+        <p>Select a <strong>Chapter</strong> above to begin.</p>
+
+        <!-- Custom Selection Panel -->
+        <div id="customPanel" class="custom-panel">
+            <div class="custom-panel-header">
+                <strong>自訂練習範圍（<span id="customSelectedInfo">已選 0 章，共 0 題</span>）</strong>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="custom-mini-btn" onclick="selectAllCustomChapters(true)">全選</button>
+                    <button type="button" class="custom-mini-btn" onclick="selectAllCustomChapters(false)">清除</button>
+                </div>
+            </div>
+            <p class="custom-help-text">
+                題號範圍可留空（代表全章），或輸入如 <code>1-15, 20, 30-40</code>（支援逗號與 <code>-</code> / <code>~</code>）。
+            </p>
+
+            <div id="customChapterList" class="custom-ch-list">
+                <!-- Checkboxes & range inputs populated by JS -->
+            </div>
+
+            <div class="custom-options-row">
+                <label for="customLimitInput">
+                    <strong>題數上限：</strong>
+                    <input type="number" id="customLimitInput" min="1" placeholder="全部" style="width: 80px; padding: 5px 8px; border-radius: 4px; border: 1px solid #ccc;">
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" id="customShuffleCheckbox" checked>
+                    <span>隨機打亂題目</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Name Input -->
+        <div style="margin-bottom: 20px;">
+            <label for="userNameInput" style="display: block; font-size: 1rem; color: var(--dark); margin-bottom: 8px;"><strong>Your Name:</strong></label>
+            <input type="text" id="userNameInput" placeholder="Enter your name" style="padding: 10px 15px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; width: 80%; max-width: 300px;">
+        </div>
+
+        <button onclick="startQuiz()" style="background: var(--primary); color: white; border: none; padding: 15px 30px; font-size: 1.1rem; border-radius: 5px;">Start Chapter Test</button>
+
+        <br>
+        <div class="topic-file-bar">
+            <span id="topicStatusText">正在檢查外部分析檔...</span>
+            <button type="button" class="custom-mini-btn" onclick="triggerTopicUpload()">匯入額外分析檔 (.json/.csv/.txt)</button>
+            <button type="button" id="clearTopicsBtn" class="custom-mini-btn" onclick="clearImportedTopics()" style="display: none;">清除匯入</button>
+        </div>
+    </div>
+
+    <!-- Quiz Area -->
+    <div id="quizInterface" style="display: none;">
+        <div style="text-align: center; margin-bottom: 10px; font-size: 0.9rem; color: #666;">
+            Source: <span id="qSourceTag" style="background: #eee; padding: 2px 8px; border-radius: 4px; font-weight: bold;"></span>
+        </div>
+
+        <div class="question-area">
+            <div class="canvas-container" id="canvasContainer">
+                <img id="questionImage" src="" alt="Question" class="question-img">
+                <canvas id="drawingCanvas"></canvas>
+            </div>
+
+            <div class="drawing-controls">
+                <button type="button" id="btnDraw" class="tool-btn active" onclick="setDrawMode('draw')">Pen</button>
+                <button type="button" id="btnErase" class="tool-btn" onclick="setDrawMode('erase')">Eraser</button>
+                <button type="button" class="tool-btn" onclick="clearCanvas()">Clear</button>
+                <input type="color" id="penColor" value="#e74c3c" title="Pick Color">
+                <label for="penSize" style="font-size: 14px; font-weight: bold;">Size:</label>
+                <input type="range" id="penSize" min="1" max="10" value="3" style="width: 80px;">
+            </div>
+        </div>
+
+        <div class="options-grid">
+            <button class="option-btn" onclick="checkAnswer('A')">A</button>
+            <button class="option-btn" onclick="checkAnswer('B')">B</button>
+            <button class="option-btn" onclick="checkAnswer('C')">C</button>
+            <button class="option-btn" onclick="checkAnswer('D')">D</button>
+        </div>
+
+        <div id="feedback" class="feedback-area">
+            <div id="feedbackText" class="feedback-text"></div>
+            <div id="feedbackMetaBox" class="feedback-meta-box" style="display: none;"></div>
+            <p><strong>Explanation / Correct Answer:</strong></p>
+            <img id="answerImage" src="" alt="Answer Explanation" class="answer-img">
+            <br>
+            <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next Question ➜</button>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="result-screen">
+        <h2 id="resultTitle" style="margin-top: 0; color: var(--dark);">Test Completed!</h2>
+        <p id="resultSubtitle" style="color: #666; margin-bottom: 10px;"></p>
+
+        <div class="result-stats">
+            <div class="stat-card">
+                <div id="resScore" class="stat-value">0 / 0</div>
+                <div class="stat-label">得分</div>
+            </div>
+            <div class="stat-card">
+                <div id="resAccuracy" class="stat-value">0%</div>
+                <div class="stat-label">正確率</div>
+            </div>
+            <div class="stat-card">
+                <div id="resWrongCount" class="stat-value" style="color: var(--danger);">0</div>
+                <div class="stat-label">錯題數</div>
+            </div>
+            <div class="stat-card">
+                <div id="resTime" class="stat-value">00:00</div>
+                <div class="stat-label">總用時</div>
+            </div>
+        </div>
+
+        <div id="topicAnalysisPanel" class="analysis-panel">
+            <div class="analysis-header">
+                <h3>個人化強弱項診斷報告</h3>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" class="custom-mini-btn" onclick="triggerTopicUpload()">匯入分析檔</button>
+                    <button type="button" id="copyReportBtn" class="custom-mini-btn" onclick="copyAnalysisReport()">複製完整文字報告</button>
+                </div>
+            </div>
+            <div id="topicAnalysisBody">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <div id="wrongListBox" class="wrong-list-box" style="display: none;">
+            <strong>本次答錯題目：</strong>
+            <div id="wrongTags" class="wrong-tags"></div>
+        </div>
+
+        <div id="retryShuffleWrap" class="retry-shuffle-wrap" style="display: none;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="checkbox" id="retryShuffleCheckbox" checked>
+                <span>重做錯題 / 重測時隨機打亂順序</span>
+            </label>
+        </div>
+
+        <div class="result-actions">
+            <button type="button" id="retryWrongBtn" class="btn-retry-wrong" onclick="retryWrongQuestions()" style="display: none;">
+                🔁 重做錯題 (0 題)
+            </button>
+            <button type="button" class="btn-retry-all" onclick="retryCurrentRound()">
+                🔄 重測本輪全部
+            </button>
+            <button type="button" class="btn-back-setup" onclick="resetQuiz()">
+                ⚙️ 返回設定
+            </button>
+        </div>
+    </div>
+
+    <!-- History Log -->
+    <div id="historySection" class="history-container" style="display: none;">
+        <h3>Session History</h3>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>File / Source</th>
+                    <th>My Answer</th>
+                    <th>Correct</th>
+                    <th>Result</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <!-- Rows added by JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ==========================================
+     外部分析檔載入區（方案 A：本機雙擊與網站皆適用）
+     未來做好 Ch 1、Ch 3、Ch 5 後，把對應的註解取消即可
+     ========================================== -->
+<script>window.CHAPTER_ANALYSIS = window.CHAPTER_ANALYSIS || {};</script>
+<script src="ch1/ch1_analysis.js"></script>
+<script src="ch2/ch2_analysis.js"></script>
+<script src="ch3/ch3_analysis.js"></script>
+<script src="ch5/ch5_analysis_part1.js"></script>
+<script src="ch5/ch5_analysis_part2.js"></script>
+
+<script>
+    // ==========================================
+    // 1. IMAGE PATH CONFIG
+    // ==========================================
+    const IMAGE_CONFIG = {
+        baseFolder: "",     // "" for ch1/ch1_q01.png | "images" for images/ch1/ch1_q01.png
+        extension: ".png"
+    };
+
+    function buildImagePath(chNum, fileName) {
+        const base = IMAGE_CONFIG.baseFolder ? `${IMAGE_CONFIG.baseFolder}/` : "";
+        return `${base}ch${chNum}/${fileName}${IMAGE_CONFIG.extension}`;
+    }
+
+    function makePlaceholderSVG(title, subtitle, bg = "#f8f9fa") {
+        const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300">
+                <rect width="700" height="300" fill="${bg}" stroke="#bdc3c7" stroke-width="2" rx="8"/>
+                <text x="350" y="130" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="bold" fill="#2c3e50">${title}</text>
+                <text x="350" y="170" text-anchor="middle" font-family="monospace" font-size="16" fill="#7f8c8d">${subtitle}</text>
+                <text x="350" y="210" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#95a5a6">(Placeholder — add .png file or draw here to test canvas)</text>
+            </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // ==========================================
+    // 2. DATA STORAGE (CHAPTER & QUESTION BASED)
+    // ==========================================
+    const dbAnswers = {
+        "1": {
+            1: "B",  2: "D",  3: "C",  4: "B",  5: "B",  6: "B",  7: "D",  8: "C",  9: "B",  10: "C",
+            11: "D", 12: "D", 13: "C", 14: "A", 15: "C", 16: "C", 17: "D", 18: "A", 19: "B", 20: "C",
+            21: "B", 22: "A", 23: "A", 24: "B", 25: "C", 26: "B", 27: "A", 28: "C", 29: "A", 30: "A",
+            31: "A", 32: "A", 33: "A", 34: "B", 35: "C", 36: "D", 37: "A", 38: "C", 39: "B", 40: "B",
+            41: "C", 42: "A", 43: "C", 44: "D", 45: "C", 46: "A", 47: "C", 48: "C"
+        },
+        "2": {
+            1: "B",  2: "A",  3: "B",  4: "D",  5: "C",  6: "A",  7: "B",  8: "D",  9: "D",  10: "C",
+            11: "B", 12: "D", 13: "B", 14: "C", 15: "C", 16: "C", 17: "A", 18: "D", 19: "D", 20: "C",
+            21: "D", 22: "A", 23: "B", 24: "C", 25: "A", 26: "D", 27: "B", 28: "B", 29: "D", 30: "D",
+            31: "D", 32: "B", 33: "C", 34: "C", 35: "D"
+        },
+        "3": {
+            1: "D",  2: "C",  3: "A",  4: "D",  5: "D",  6: "B",  7: "A",  8: "C",  9: "A",  10: "D",
+            11: "A", 12: "A", 13: "A", 14: "A", 15: "A", 16: "C", 17: "C", 18: "A", 19: "B", 20: "B",
+            21: "D", 22: "D", 23: "B", 24: "A", 25: "A", 26: "A", 27: "A", 28: "C", 29: "B", 30: "B",
+            31: "B", 32: "C", 33: "C", 34: "C", 35: "B", 36: "B", 37: "A", 38: "B", 39: "D", 40: "D",
+            41: "A", 42: "C", 43: "A", 44: "C", 45: "D", 46: "B", 47: "D", 48: "B", 49: "D", 50: "B",
+            51: "A", 52: "C", 53: "A", 54: "B", 55: "D", 56: "C", 57: "B", 58: "A", 59: "D", 60: "D",
+            61: "A", 62: "D", 63: "B", 64: "D", 65: "A", 66: "A", 67: "D", 68: "C", 69: "D", 70: "C",
+            71: "B", 72: "B", 73: "D", 74: "D", 75: "A"
+        },
+        "5": {
+             1: "D",  2: "A",  3: "D",  4: "D",  5: "B",  6: "D",  7: "C",  8: "C",  9: "B",  10: "C",
+            11: "B", 12: "B", 13: "D", 14: "B", 15: "B", 16: "D", 17: "A", 18: "C", 19: "A", 20: "B",
+            21: "C", 22: "D", 23: "B", 24: "B", 25: "C", 26: "D", 27: "C", 28: "D", 29: "B", 30: "C",
+            31: "B", 32: "B", 33: "B", 34: "C", 35: "B", 36: "A", 37: "C",
+            38: "D", 39: "A", 40: "D", 41: "B", 42: "A", 43: "B", 44: "B", 45: "B", 46: "A", 47: "C",
+            48: "B", 49: "D", 50: "A", 51: "A", 52: "A", 53: "D", 54: "A", 55: "C", 56: "A", 57: "C",
+            58: "C", 59: "C", 60: "A"
+        }
+    };
+
+    const dbChapterTitles = {
+        "1": "Chapter 1 Temperature and Heat",
+        "2": "Chapter 2 Transfer process",
+        "3": "Chapter 3 Change of state",
+        "5": "Chapter 5 Motion"
+    };
+
+    // ==========================================
+    // 2B. EXTERNAL ANALYSIS LOADER (SCHEMA v1.0 + LEGACY TXT/CSV FALLBACK)
+    // ==========================================
+    const IMPORTED_ANALYSIS_KEY = "mcq_imported_analysis_v1";
+    let questionMetaMap = {};       // { "ch2_q01": { ...schemaFields, mapped: true } }
+    let chapterAnalysisMeta = {};   // { "2": { chapterTitle, overview, defaultTargetTimeSec, masteryThresholds, summaryPoints } }
+
+    function normalizeQuestionEntry(raw, fallbackTargetSec) {
+        return {
+            part: raw.part || "",
+            source: raw.source || "",
+            title: raw.title || "",
+            topic: raw.topic || "",
+            subtopic: raw.subtopic || "",
+            type: raw.type || "",
+            skills: Array.isArray(raw.skills) ? raw.skills : (raw.skills ? String(raw.skills).split(/[;；]/).map(s => s.trim()).filter(Boolean) : []),
+            difficulty: raw.difficulty || "",
+            estTimeSec: Number(raw.estTimeSec) > 0 ? Number(raw.estTimeSec) : (Number(fallbackTargetSec) > 0 ? Number(fallbackTargetSec) : 0),
+            focus: raw.focus || "",
+            trap: raw.trap || "",
+            distractors: (raw.distractors && typeof raw.distractors === "object") ? raw.distractors : {},
+            relatedQs: Array.isArray(raw.relatedQs) ? raw.relatedQs : (raw.relatedQs ? String(raw.relatedQs).split(/[;；,，]/).map(s => s.trim()).filter(Boolean) : []),
+            mapped: Boolean(raw.topic || raw.title || raw.focus)
+        };
+    }
+
+    function applyAnalysisJsonObject(obj) {
+        if (!obj || typeof obj !== "object") return 0;
+        let added = 0;
+        const chKey = obj.chapter != null ? String(obj.chapter) : "";
+        const targetSec = Number(obj.defaultTargetTimeSec) || 0;
+
+        if (chKey) {
+            chapterAnalysisMeta[chKey] = {
+                chapterTitle: obj.chapterTitle || dbChapterTitles[chKey] || `Chapter ${chKey}`,
+                overview: obj.overview || "",
+                defaultTargetTimeSec: targetSec,
+                masteryThresholds: obj.masteryThresholds || { strong: 80, mid: 50 },
+                summaryPoints: Array.isArray(obj.summaryPoints) ? obj.summaryPoints : []
+            };
+        }
+
+        if (obj.questions && typeof obj.questions === "object") {
+            for (const [k, rawQ] of Object.entries(obj.questions)) {
+                const m = k.match(/^ch(\d+)[_\-\s]*q(\d+)$/i);
+                const normKey = m ? `ch${Number(m[1])}_q${String(Number(m[2])).padStart(2, '0')}` : k.trim();
+                const entry = normalizeQuestionEntry(rawQ, targetSec);
+                if (entry.mapped) {
+                    questionMetaMap[normKey] = entry;
+                    added++;
+                }
+            }
+        }
+        return added;
+    }
+
+    function parseCsvLine(line) {
+        const result = [];
+        let current = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (inQuotes) {
+                if (ch === '"' && line[i + 1] === '"') {
+                    current += '"';
+                    i++;
+                } else if (ch === '"') {
+                    inQuotes = false;
+                } else {
+                    current += ch;
+                }
+            } else {
+                if (ch === '"') {
+                    inQuotes = true;
+                } else if (ch === ',') {
+                    result.push(current);
+                    current = "";
+                } else {
+                    current += ch;
+                }
+            }
+        }
+        result.push(current);
+        return result;
+    }
+
+    function applyLegacyTopicsText(rawText) {
+        if (!rawText) return 0;
+        const cleanText = rawText.replace(/^\uFEFF/, '');
+        const lines = cleanText.split(/\r?\n/);
+        let added = 0;
+
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+
+            let parts;
+            if (line.includes('|')) {
+                parts = line.split('|');
+            } else if (line.includes('\t')) {
+                parts = line.split('\t');
+            } else if (line.includes(',')) {
+                parts = parseCsvLine(line);
+            } else {
+                continue;
+            }
+            parts = parts.map(p => p.trim());
+            if (parts.length < 2) continue;
+
+            let key = "";
+            let offset = 1;
+            const m1 = parts[0].match(/^ch(\d+)[_\-\s]*q(\d+)$/i);
+            if (m1) {
+                key = `ch${Number(m1[1])}_q${String(Number(m1[2])).padStart(2, '0')}`;
+                offset = 1;
+            } else if (/^(?:ch)?(\d+)$/i.test(parts[0]) && /^q?(\d+)$/i.test(parts[1]) && parts.length >= 3) {
+                key = `ch${Number(parts[0].replace(/^ch/i, ''))}_q${String(Number(parts[1].replace(/^q/i, ''))).padStart(2, '0')}`;
+                offset = 2;
+            } else {
+                continue;
+            }
+
+            // Support both 8-col legacy format & 17-col extended flat format
+            if (parts.length - offset >= 10) {
+                // qFileName|part|source|title|topic|subtopic|type|skills|difficulty|estTimeSec|focus|trap|mA|mB|mC|mD|relatedQs
+                const distractors = {};
+                const opts = ["A", "B", "C", "D"];
+                opts.forEach((opt, idx) => {
+                    const tag = parts[offset + 11 + idx] || "";
+                    if (tag) distractors[opt] = { reason: "", misconceptionTag: tag };
+                });
+                questionMetaMap[key] = normalizeQuestionEntry({
+                    part: parts[offset],
+                    source: parts[offset + 1],
+                    title: parts[offset + 2],
+                    topic: parts[offset + 3],
+                    subtopic: parts[offset + 4],
+                    type: parts[offset + 5],
+                    skills: parts[offset + 6],
+                    difficulty: parts[offset + 7],
+                    estTimeSec: parts[offset + 8],
+                    focus: parts[offset + 9],
+                    trap: parts[offset + 10],
+                    distractors,
+                    relatedQs: parts[offset + 15] || ""
+                }, 0);
+                added++;
+            } else {
+                // qFileName | topic | type | difficulty | part | title | focus | trap
+                const topic = parts[offset] || "";
+                if (!topic) continue;
+                questionMetaMap[key] = normalizeQuestionEntry({
+                    topic,
+                    type: parts[offset + 1] || "",
+                    difficulty: parts[offset + 2] || "",
+                    part: parts[offset + 3] || "",
+                    title: parts[offset + 4] || "",
+                    focus: parts[offset + 5] || "",
+                    trap: parts[offset + 6] || ""
+                }, 0);
+                added++;
+            }
+        }
+        return added;
+    }
+
+    function loadAllAnalysisData() {
+        questionMetaMap = {};
+        chapterAnalysisMeta = {};
+
+        // 1. Load external chX_analysis.js files from window.CHAPTER_ANALYSIS
+        const externalChapters = Object.keys(window.CHAPTER_ANALYSIS || {}).sort((a, b) => Number(a) - Number(b));
+        externalChapters.forEach(chKey => {
+            applyAnalysisJsonObject(window.CHAPTER_ANALYSIS[chKey]);
+        });
+
+        // 2. Merge optional user-imported files saved in localStorage
+        let importedList = [];
+        try {
+            const raw = localStorage.getItem(IMPORTED_ANALYSIS_KEY);
+            if (raw) importedList = JSON.parse(raw);
+        } catch (e) {
+            importedList = [];
+        }
+
+        if (Array.isArray(importedList)) {
+            importedList.forEach(item => {
+                if (item.kind === "json") {
+                    try { applyAnalysisJsonObject(JSON.parse(item.content)); } catch (e) {}
+                } else {
+                    applyLegacyTopicsText(item.content);
+                }
+            });
+        }
+
+        updateTopicStatusUI(externalChapters, importedList.length);
+    }
+
+    function updateTopicStatusUI(externalChapters, importedCount) {
+        const statusEl = document.getElementById('topicStatusText');
+        const clearBtn = document.getElementById('clearTopicsBtn');
+        const totalMetaQs = Object.keys(questionMetaMap).length;
+
+        if (totalMetaQs > 0) {
+            const chLabel = externalChapters.length > 0 ? `已載入 Ch ${externalChapters.join(", ")}` : "";
+            const impLabel = importedCount > 0 ? `｜額外匯入 ${importedCount} 檔` : "";
+            statusEl.innerHTML = `<span style="color:var(--success); font-weight:bold;">✔ 外部分析檔已啟用</span>：${escapeHtml(chLabel)}（共 ${totalMetaQs} 題詳解${escapeHtml(impLabel)}）`;
+        } else {
+            statusEl.innerText = "分析檔：尚未偵測到 chX_analysis.js（將暫以章節統計）";
+        }
+        clearBtn.style.display = importedCount > 0 ? "inline-block" : "none";
+    }
+
+    function triggerTopicUpload() {
+        const input = document.getElementById('topicFileInput');
+        input.value = "";
+        input.click();
+    }
+
+    function handleTopicFileUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            const text = String(reader.result || "").replace(/^\uFEFF/, '');
+            const isJson = file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{');
+            let count = 0;
+
+            if (isJson) {
+                try {
+                    const obj = JSON.parse(text);
+                    count = applyAnalysisJsonObject(obj);
+                } catch (err) {
+                    alert("JSON 格式解析失敗，請檢查檔案內容。");
+                    return;
+                }
+            } else {
+                count = applyLegacyTopicsText(text);
+            }
+
+            if (count === 0) {
+                alert("檔案內找不到符合格式的題目分析資料。");
+                return;
+            }
+
+            try {
+                const raw = localStorage.getItem(IMPORTED_ANALYSIS_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                list.push({ name: file.name, kind: isJson ? "json" : "text", content: text });
+                localStorage.setItem(IMPORTED_ANALYSIS_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.warn("Unable to persist imported analysis:", e);
+            }
+
+            loadAllAnalysisData();
+            if (document.getElementById('resultScreen').style.display === 'block') {
+                renderTopicAnalysis();
+            }
+            alert(`已成功合併匯入 ${file.name}（${count} 題）！`);
+        };
+        reader.readAsText(file, "UTF-8");
+    }
+
+    function clearImportedTopics() {
+        try { localStorage.removeItem(IMPORTED_ANALYSIS_KEY); } catch (e) {}
+        loadAllAnalysisData();
+        if (document.getElementById('resultScreen').style.display === 'block') {
+            renderTopicAnalysis();
+        }
+    }
+
+    function getQuestionMeta(q) {
+        const info = questionMetaMap[q.qFileName];
+        if (info && info.mapped) return info;
+        return normalizeQuestionEntry({ topic: q.chapterTitle }, 0);
+    }
+
+    function getDifficultyPillClass(diff) {
+        if (diff === "易") return "diff-easy";
+        if (diff === "難") return "diff-hard";
+        return "diff-mid";
+    }
+
+    // ==========================================
+    // 3. DATA PROCESSING
+    // ==========================================
+    let fullQuestionBank = [];
+    let questionByFileName = {};
+
+    function initializeData() {
+        fullQuestionBank = [];
+        questionByFileName = {};
+        for (const [chNum, questions] of Object.entries(dbAnswers)) {
+            for (const [qNum, correctAns] of Object.entries(questions)) {
+                if (correctAns) {
+                    const num = Number(qNum);
+                    const qPad = String(num).padStart(2, '0');
+                    const qObj = {
+                        ch: chNum,
+                        qNum: num,
+                        id: qPad,
+                        chapterTitle: dbChapterTitles[chNum] || `Chapter ${chNum}`,
+                        qFileName: `ch${chNum}_q${qPad}`,
+                        aFileName: `ch${chNum}_a${qPad}`,
+                        answer: correctAns.toUpperCase()
+                    };
+                    fullQuestionBank.push(qObj);
+                    questionByFileName[qObj.qFileName] = qObj;
+                }
+            }
+        }
+        fullQuestionBank.sort((a, b) => Number(a.ch) - Number(b.ch) || a.qNum - b.qNum);
+        populateChapterDropdown();
+    }
+
+    // ==========================================
+    // 4. STATE VARIABLES
+    // ==========================================
+    let activeQuestionSet = [];
+    let lastRoundQuestions = [];
+    let wrongQuestions = [];
+    let attemptRecords = [];
+    let lastRetryGroups = [];
+    let lastReportText = "";
+    let isRetryMode = false;
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+    let timerInterval = null;
+    let totalSeconds = 0;
+    let questionSeconds = 0;
+
+    let userName = "";
+    const GOOGLE_SHEET_URL = "";
+
+    // ==========================================
+    // 5. UI INITIALIZATION & CUSTOM RANGE PARSER
+    // ==========================================
+    const chapterSelect = document.getElementById('chapterSelect');
+
+    function populateChapterDropdown() {
+        const uniqueChapters = [...new Set(fullQuestionBank.map(q => q.ch))]
+            .sort((a, b) => Number(a) - Number(b));
+
+        chapterSelect.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+        defaultOption.text = "-- Select a Chapter --";
+        defaultOption.value = "";
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        chapterSelect.appendChild(defaultOption);
+
+        const allOption = document.createElement("option");
+        allOption.value = "ALL";
+        allOption.text = `All Chapters (${fullQuestionBank.length})`;
+        chapterSelect.appendChild(allOption);
+
+        const customOption = document.createElement("option");
+        customOption.value = "CUSTOM";
+        customOption.text = "Custom... (自訂章節 / 題號 / 題數)";
+        chapterSelect.appendChild(customOption);
+
+        const customList = document.getElementById('customChapterList');
+        customList.innerHTML = "";
+
+        uniqueChapters.forEach(chNum => {
+            const chQuestions = fullQuestionBank.filter(q => q.ch === chNum);
+            const count = chQuestions.length;
+            const minQ = chQuestions[0].qNum;
+            const maxQ = chQuestions[count - 1].qNum;
+            const labelText = dbChapterTitles[chNum] || `Chapter ${chNum}`;
+            const hasExt = Boolean(window.CHAPTER_ANALYSIS && window.CHAPTER_ANALYSIS[chNum]);
+
+            const option = document.createElement("option");
+            option.value = chNum;
+            option.text = `${labelText} (${count})${hasExt ? " ★" : ""}`;
+            chapterSelect.appendChild(option);
+
+            const row = document.createElement("div");
+            row.className = "custom-ch-item";
+            row.innerHTML = `
+                <label class="custom-ch-label">
+                    <input type="checkbox" class="custom-ch-cb" value="${chNum}" onchange="updateCustomSelectedInfo()">
+                    <span>${escapeHtml(labelText)} <small style="color:#7f8c8d;">(${minQ}-${maxQ}, 共 ${count} 題${hasExt ? ", 含詳解分析" : ""})</small></span>
+                </label>
+                <div class="custom-range-wrap">
+                    <input type="text"
+                           id="rangeInput_ch${chNum}"
+                           class="custom-range-input"
+                           placeholder="全部 (例: 1-15, 20)"
+                           oninput="onRangeInputChange('${chNum}')">
+                    <span id="rangeCount_ch${chNum}" class="custom-range-count">全章</span>
+                </div>
+            `;
+            customList.appendChild(row);
+        });
+
+        updateCustomSelectedInfo();
+    }
+
+    function toggleCustomPanel() {
+        const panel = document.getElementById('customPanel');
+        panel.style.display = (chapterSelect.value === "CUSTOM") ? "block" : "none";
+        if (chapterSelect.value === "CUSTOM") {
+            updateCustomSelectedInfo();
+        }
+    }
+
+    function selectAllCustomChapters(checked) {
+        document.querySelectorAll('.custom-ch-cb').forEach(cb => {
+            cb.checked = checked;
+            if (!checked) {
+                const input = document.getElementById(`rangeInput_ch${cb.value}`);
+                if (input) input.value = "";
+            }
+        });
+        updateCustomSelectedInfo();
+    }
+
+    function onRangeInputChange(chNum) {
+        const input = document.getElementById(`rangeInput_ch${chNum}`);
+        const cb = document.querySelector(`.custom-ch-cb[value="${chNum}"]`);
+        if (input && input.value.trim() !== "" && cb && !cb.checked) {
+            cb.checked = true;
+        }
+        updateCustomSelectedInfo();
+    }
+
+    function parseQuestionRange(rangeStr) {
+        const trimmed = rangeStr.trim();
+        if (trimmed === "") return { valid: true, isAll: true, set: null };
+
+        const tokens = trimmed.split(/[,，]+/).map(t => t.trim()).filter(Boolean);
+        if (tokens.length === 0) return { valid: true, isAll: true, set: null };
+
+        const resultSet = new Set();
+        for (const token of tokens) {
+            if (/^\d+$/.test(token)) {
+                resultSet.add(Number(token));
+            } else {
+                const rangeMatch = token.match(/^(\d+)\s*[-~～]\s*(\d+)$/);
+                if (!rangeMatch) return { valid: false, isAll: false, set: null };
+                let start = Number(rangeMatch[1]);
+                let end = Number(rangeMatch[2]);
+                if (start > end) [start, end] = [end, start];
+                for (let n = start; n <= end; n++) resultSet.add(n);
+            }
+        }
+        return { valid: true, isAll: false, set: resultSet };
+    }
+
+    function getCustomSelectedQuestions() {
+        const checkedChs = Array.from(document.querySelectorAll('.custom-ch-cb:checked')).map(cb => cb.value);
+        let selected = [];
+        let hasError = false;
+        let errorChapters = [];
+
+        document.querySelectorAll('.custom-ch-cb').forEach(cb => {
+            const chNum = cb.value;
+            const input = document.getElementById(`rangeInput_ch${chNum}`);
+            const badge = document.getElementById(`rangeCount_ch${chNum}`);
+            const chPool = fullQuestionBank.filter(q => q.ch === chNum);
+            const parsed = parseQuestionRange(input.value);
+
+            input.classList.remove('invalid');
+            badge.classList.remove('error');
+
+            if (!parsed.valid) {
+                input.classList.add('invalid');
+                badge.classList.add('error');
+                badge.innerText = "格式錯誤";
+                if (cb.checked) {
+                    hasError = true;
+                    errorChapters.push(`Ch ${chNum}`);
+                }
+                return;
+            }
+
+            if (parsed.isAll) {
+                badge.innerText = `全章 (${chPool.length})`;
+                if (cb.checked) selected = selected.concat(chPool);
+            } else {
+                const matched = chPool.filter(q => parsed.set.has(q.qNum));
+                badge.innerText = `配對 ${matched.length} 題`;
+                if (cb.checked) selected = selected.concat(matched);
+            }
+        });
+
+        return { checkedChs, selected, hasError, errorChapters };
+    }
+
+    function updateCustomSelectedInfo() {
+        const { checkedChs, selected, hasError } = getCustomSelectedQuestions();
+        const infoEl = document.getElementById('customSelectedInfo');
+        if (hasError) {
+            infoEl.innerHTML = `<span style="color: var(--danger);">範圍格式錯誤，請檢查紅框欄位</span>`;
+        } else {
+            infoEl.innerText = `已選 ${checkedChs.length} 章，共 ${selected.length} 題`;
+        }
+    }
+
+    initializeData();
+    loadAllAnalysisData();
+
+    // ==========================================
+    // 6. CORE QUIZ LOGIC
+    // ==========================================
+    function resetQuiz() {
+        stopTimer();
+        document.getElementById('startScreen').style.display = 'block';
+        document.getElementById('quizInterface').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'none';
+        document.getElementById('historySection').style.display = 'none';
+        document.getElementById('progress').innerText = "Question 0 / 0";
+        document.getElementById('timerBox').innerText = "Total: 00:00 | Q: 00s";
+        document.getElementById('historyBody').innerHTML = "";
+        toggleCustomPanel();
+    }
+
+    function startQuiz() {
+        const nameInput = document.getElementById('userNameInput').value.trim();
+        if (nameInput === "") {
+            alert("Please enter your name before starting!");
+            return;
+        }
+        userName = nameInput;
+
+        const selectedChapter = chapterSelect.value;
+        if (!selectedChapter) {
+            alert("Please select a chapter first!");
+            return;
+        }
+
+        let questionsToRun = [];
+        let shouldShuffle = true;
+
+        if (selectedChapter === "ALL") {
+            questionsToRun = [...fullQuestionBank];
+        } else if (selectedChapter === "CUSTOM") {
+            const { checkedChs, selected, hasError, errorChapters } = getCustomSelectedQuestions();
+            if (checkedChs.length === 0) {
+                alert("請至少勾選一個章節！");
+                return;
+            }
+            if (hasError) {
+                alert(`題號範圍格式錯誤：${errorChapters.join(", ")}\n請輸入如：1-15, 20, 30-40`);
+                return;
+            }
+            if (selected.length === 0) {
+                alert("你輸入的題號範圍內沒有找到任何題目，請檢查題號！");
+                return;
+            }
+
+            questionsToRun = [...selected];
+            shouldShuffle = document.getElementById('customShuffleCheckbox').checked;
+            if (shouldShuffle) shuffleArray(questionsToRun);
+
+            const limitVal = parseInt(document.getElementById('customLimitInput').value, 10);
+            if (!isNaN(limitVal) && limitVal > 0 && limitVal < questionsToRun.length) {
+                questionsToRun = questionsToRun.slice(0, limitVal);
+            }
+            shouldShuffle = false;
+        } else {
+            questionsToRun = fullQuestionBank.filter(q => q.ch === selectedChapter);
+        }
+
+        if (questionsToRun.length === 0) {
+            alert("No questions found for this selection.");
+            return;
+        }
+        if (shouldShuffle) shuffleArray(questionsToRun);
+
+        beginRound(questionsToRun, false);
+    }
+
+    function beginRound(questions, retryFlag) {
+        activeQuestionSet = [...questions];
+        lastRoundQuestions = [...questions];
+        wrongQuestions = [];
+        attemptRecords = [];
+        isRetryMode = retryFlag;
+
+        currentIndex = 0;
+        score = 0;
+        totalSeconds = 0;
+        questionSeconds = 0;
+
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'none';
+        document.getElementById('quizInterface').style.display = 'block';
+        document.getElementById('historySection').style.display = 'block';
+        document.getElementById('historyBody').innerHTML = "";
+
+        loadQuestion();
+        startTimer();
+    }
+
+    function registerRetryGroup(qs) {
+        return lastRetryGroups.push(qs) - 1;
+    }
+
+    function runRetryGroup(groupIndex) {
+        const qs = lastRetryGroups[groupIndex];
+        if (!qs || qs.length === 0) return;
+        const nextSet = [...qs];
+        if (document.getElementById('retryShuffleCheckbox').checked) {
+            shuffleArray(nextSet);
+        }
+        beginRound(nextSet, true);
+    }
+
+    function retryWrongQuestions() {
+        if (wrongQuestions.length === 0) return;
+        const nextSet = [...wrongQuestions];
+        if (document.getElementById('retryShuffleCheckbox').checked) shuffleArray(nextSet);
+        beginRound(nextSet, true);
+    }
+
+    function retryCurrentRound() {
+        if (lastRoundQuestions.length === 0) return;
+        const nextSet = [...lastRoundQuestions];
+        if (document.getElementById('retryShuffleCheckbox').checked) shuffleArray(nextSet);
+        beginRound(nextSet, isRetryMode);
+    }
+
+    function loadQuestion() {
+        if (currentIndex >= activeQuestionSet.length) {
+            showResultScreen();
+            return;
+        }
+
+        isAnswered = false;
+        questionSeconds = 0;
+
+        const currentQ = activeQuestionSet[currentIndex];
+        const qSrc = buildImagePath(currentQ.ch, currentQ.qFileName);
+        const aSrc = buildImagePath(currentQ.ch, currentQ.aFileName);
+
+        const modePrefix = isRetryMode ? "錯題重做 | " : "";
+        document.getElementById('progress').innerText = `${modePrefix}Question ${currentIndex + 1} / ${activeQuestionSet.length}`;
+        document.getElementById('qSourceTag').innerText = `${qSrc} (${currentQ.chapterTitle} #${currentQ.qNum})`;
+
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.innerText = (currentIndex === activeQuestionSet.length - 1) ? "查看結果 ➜" : "Next Question ➜";
+        nextBtn.style.display = 'none';
+
+        document.getElementById('feedbackMetaBox').style.display = 'none';
+        document.getElementById('feedbackMetaBox').innerHTML = '';
+
+        clearCanvas();
+
+        const qImg = document.getElementById('questionImage');
+        const aImg = document.getElementById('answerImage');
+
+        qImg.onload = () => { setupCanvasSize(); };
+        qImg.onerror = () => {
+            qImg.onerror = null;
+            qImg.src = makePlaceholderSVG(currentQ.qFileName, `Expected: ${qSrc}`);
+        };
+        qImg.src = qSrc;
+
+        aImg.onerror = () => {
+            aImg.onerror = null;
+            aImg.src = makePlaceholderSVG(
+                `${currentQ.aFileName} — Answer: ${currentQ.answer}`,
+                `Expected: ${aSrc}`,
+                "#eefaf2"
+            );
+        };
+        aImg.src = aSrc;
+
+        document.getElementById('feedback').classList.remove('show');
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove('correct', 'wrong');
+        });
+    }
+
+    function renderMetaPills(meta) {
+        let pills = `<div class="meta-pills">`;
+        if (meta.part) pills += `<span class="meta-pill part">${escapeHtml(meta.part)}</span>`;
+        if (meta.topic) pills += `<span class="meta-pill topic">${escapeHtml(meta.topic)}</span>`;
+        if (meta.subtopic) pills += `<span class="meta-pill subtopic">${escapeHtml(meta.subtopic)}</span>`;
+        if (meta.type) pills += `<span class="meta-pill">${escapeHtml(meta.type)}</span>`;
+        if (meta.difficulty) pills += `<span class="meta-pill ${getDifficultyPillClass(meta.difficulty)}">難度：${escapeHtml(meta.difficulty)}</span>`;
+        if (meta.skills && meta.skills.length > 0) {
+            meta.skills.forEach(sk => { pills += `<span class="meta-pill skill">${escapeHtml(sk)}</span>`; });
+        }
+        pills += `</div>`;
+        return pills;
+    }
+
+    function renderFeedbackMeta(currentQ, selectedOption, isCorrect) {
+        const box = document.getElementById('feedbackMetaBox');
+        const meta = getQuestionMeta(currentQ);
+
+        if (!meta.mapped || (!meta.title && !meta.focus && !meta.trap)) {
+            box.style.display = 'none';
+            return;
+        }
+
+        let html = "";
+        const sourceTag = meta.source ? `＜${meta.source}＞ ` : "";
+        html += `<div class="meta-title-row">Q${currentQ.qNum}｜${escapeHtml(sourceTag + (meta.title || currentQ.qFileName))}</div>`;
+        html += renderMetaPills(meta);
+
+        if (!isCorrect && meta.distractors && meta.distractors[selectedOption]) {
+            const d = meta.distractors[selectedOption];
+            const tagText = d.misconceptionTag ? `（盲點：${d.misconceptionTag}）` : "";
+            const reasonText = d.reason || "此選項反映常見錯誤概念，請對照下方考核重點。";
+            html += `<div class="meta-my-mistake"><strong>你選了 ${escapeHtml(selectedOption)} — 選項迷思診斷${escapeHtml(tagText)}：</strong>${escapeHtml(reasonText)}</div>`;
+        }
+
+        if (meta.focus) html += `<div class="meta-focus"><strong>考核重點：</strong>${escapeHtml(meta.focus)}</div>`;
+        if (meta.trap) html += `<div class="meta-trap"><strong>⚠️ 易錯陷阱：</strong>${escapeHtml(meta.trap)}</div>`;
+        if (meta.relatedQs && meta.relatedQs.length > 0) {
+            html += `<div class="meta-related">相關延伸題：<code>${meta.relatedQs.map(escapeHtml).join(", ")}</code></div>`;
+        }
+
+        box.innerHTML = html;
+        box.style.display = 'block';
+    }
+
+    function showResultScreen() {
+        stopTimer();
+        document.getElementById('quizInterface').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'block';
+
+        const total = activeQuestionSet.length;
+        const wrongCount = wrongQuestions.length;
+        const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+
+        document.getElementById('progress').innerText = isRetryMode ? "錯題重做完成" : "Test Completed";
+        document.getElementById('resultTitle').innerText =
+            (wrongCount === 0) ? "全部答對！太棒了！" : (isRetryMode ? "錯題重做完成" : "Test Completed!");
+        document.getElementById('resultSubtitle').innerText =
+            (wrongCount === 0) ? `${userName}，本輪所有題目都已完全掌握。` : `${userName}，以下為根據作答與錯誤選項生成的個人化強弱項診斷。`;
+
+        document.getElementById('resScore').innerText = `${score} / ${total}`;
+        document.getElementById('resAccuracy').innerText = `${accuracy}%`;
+        document.getElementById('resWrongCount').innerText = `${wrongCount}`;
+        document.getElementById('resTime').innerText = formatTime(totalSeconds);
+
+        const wrongBox = document.getElementById('wrongListBox');
+        const wrongTags = document.getElementById('wrongTags');
+        const retryWrongBtn = document.getElementById('retryWrongBtn');
+        const retryShuffleWrap = document.getElementById('retryShuffleWrap');
+
+        retryShuffleWrap.style.display = (total > 1) ? 'flex' : 'none';
+
+        if (wrongCount > 0) {
+            wrongBox.style.display = 'block';
+            wrongTags.innerHTML = "";
+            wrongQuestions.forEach(q => {
+                const tag = document.createElement('span');
+                tag.className = 'wrong-tag';
+                tag.innerText = `Ch ${q.ch} #${q.id} (${q.qFileName})`;
+                wrongTags.appendChild(tag);
+            });
+            retryWrongBtn.style.display = 'inline-block';
+            retryWrongBtn.innerText = `🔁 重做錯題 (${wrongCount} 題)`;
+        } else {
+            wrongBox.style.display = 'none';
+            retryWrongBtn.style.display = 'none';
+        }
+
+        renderTopicAnalysis();
+    }
+
+    // ==========================================
+    // 6B. ADVANCED DIAGNOSTIC REPORT ENGINE
+    // ==========================================
+    function getLevelInfo(accuracy, thresholds) {
+        const strong = (thresholds && thresholds.strong) || 80;
+        const mid = (thresholds && thresholds.mid) || 50;
+        if (accuracy >= strong) return { label: "熟練", badgeClass: "level-strong", fillClass: "fill-strong" };
+        if (accuracy >= mid) return { label: "尚可", badgeClass: "level-mid", fillClass: "fill-mid" };
+        return { label: "需加強", badgeClass: "level-weak", fillClass: "fill-weak" };
+    }
+
+    function aggregateGroups(records, keyFn) {
+        const groups = {};
+        records.forEach(r => {
+            const keysRaw = keyFn(r);
+            const keys = Array.isArray(keysRaw) ? keysRaw : (keysRaw ? [keysRaw] : []);
+            keys.forEach(key => {
+                if (!key) return;
+                if (!groups[key]) {
+                    groups[key] = { name: key, total: 0, correct: 0, wrong: 0, sumTime: 0, sumTarget: 0, targetCount: 0, wrongQs: [], relatedSet: new Set() };
+                }
+                const g = groups[key];
+                g.total++;
+                g.sumTime += r.timeTaken;
+                if (r.meta && r.meta.estTimeSec > 0) {
+                    g.sumTarget += r.meta.estTimeSec;
+                    g.targetCount++;
+                }
+                if (r.isCorrect) {
+                    g.correct++;
+                } else {
+                    g.wrong++;
+                    g.wrongQs.push(r.q);
+                    if (r.meta && Array.isArray(r.meta.relatedQs)) {
+                        r.meta.relatedQs.forEach(fq => {
+                            if (questionByFileName[fq]) g.relatedSet.add(fq);
+                        });
+                    }
+                }
+            });
+        });
+
+        return Object.values(groups)
+            .map(g => ({
+                ...g,
+                accuracy: Math.round((g.correct / g.total) * 100),
+                avgTime: Math.round(g.sumTime / g.total),
+                avgTarget: g.targetCount > 0 ? Math.round(g.sumTarget / g.targetCount) : 0
+            }))
+            .sort((a, b) => a.accuracy - b.accuracy || b.wrong - a.wrong || b.total - a.total);
+    }
+
+    function buildDetailCardHtml(r) {
+        const meta = r.meta;
+        const cardClass = r.isCorrect ? "is-correct" : "is-wrong";
+        const statusMark = r.isCorrect
+            ? `<span style="color:var(--success); font-weight:bold;">✔ 答對</span>`
+            : `<span style="color:var(--danger); font-weight:bold;">✘ 答錯</span>`;
+        const sourceTag = meta.source ? `＜${meta.source}＞ ` : "";
+        const titleText = meta.title ? `${r.q.qFileName}｜${sourceTag}${meta.title}` : `${r.q.qFileName}（${r.q.chapterTitle} #${r.q.qNum}）`;
+        const targetText = meta.estTimeSec > 0 ? ` / 建議 ${meta.estTimeSec}s` : "";
+
+        let mistakeHtml = "";
+        if (!r.isCorrect && meta.distractors && meta.distractors[r.myAns]) {
+            const d = meta.distractors[r.myAns];
+            const tagText = d.misconceptionTag ? `（盲點：${d.misconceptionTag}）` : "";
+            mistakeHtml = `<div class="meta-my-mistake"><strong>你選了 ${escapeHtml(r.myAns)}${escapeHtml(tagText)}：</strong>${escapeHtml(d.reason || "")}</div>`;
+        }
+
+        let relHtml = "";
+        if (!r.isCorrect && meta.relatedQs && meta.relatedQs.length > 0) {
+            const relObjs = meta.relatedQs.map(f => questionByFileName[f]).filter(Boolean);
+            const btn = relObjs.length > 0
+                ? `<button type="button" class="mini-related-btn" onclick="runRetryGroup(${registerRetryGroup([r.q, ...relObjs.filter(x => x.qFileName !== r.q.qFileName)])})">連同關聯題重練</button>`
+                : "";
+            relHtml = `<div class="analysis-row-sub"><span>同概念關聯題：<code>${meta.relatedQs.map(escapeHtml).join(", ")}</code></span>${btn}</div>`;
+        }
+
+        return `
+            <div class="detail-card ${cardClass}">
+                <div class="detail-card-head">
+                    <div class="detail-card-title">${statusMark} ${escapeHtml(titleText)}</div>
+                    <div class="detail-card-ans">你選：${escapeHtml(r.myAns)}｜正解：${escapeHtml(r.correctAns)}｜${r.timeTaken}s${escapeHtml(targetText)}</div>
+                </div>
+                ${renderMetaPills(meta)}
+                ${mistakeHtml}
+                ${meta.focus ? `<div class="meta-focus"><strong>考核重點：</strong>${escapeHtml(meta.focus)}</div>` : ""}
+                ${meta.trap ? `<div class="meta-trap"><strong>⚠️ 易錯陷阱：</strong>${escapeHtml(meta.trap)}</div>` : ""}
+                ${relHtml}
+            </div>
+        `;
+    }
+
+    function renderTopicAnalysis() {
+        const body = document.getElementById('topicAnalysisBody');
+        lastRetryGroups = [];
+
+        if (attemptRecords.length === 0) {
+            body.innerHTML = `<p style="color:#7f8c8d; margin:0;">沒有作答紀錄。</p>`;
+            lastReportText = "";
+            return;
+        }
+
+        const enriched = attemptRecords.map(r => ({ ...r, meta: getQuestionMeta(r.q) }));
+        const mappedCount = enriched.filter(r => r.meta.mapped).length;
+        const anyMapped = mappedCount > 0;
+        const testedChs = [...new Set(enriched.map(r => r.q.ch))].sort((a, b) => Number(a) - Number(b));
+        const thresholds = (testedChs.length === 1 && chapterAnalysisMeta[testedChs[0]])
+            ? chapterAnalysisMeta[testedChs[0]].masteryThresholds
+            : { strong: 80, mid: 50 };
+
+        // 1. Recurring Misconceptions from chosen distractors
+        const misconceptionMap = {};
+        enriched.forEach(r => {
+            if (!r.isCorrect && r.meta.distractors && r.meta.distractors[r.myAns]) {
+                const tag = r.meta.distractors[r.myAns].misconceptionTag;
+                if (!tag) return;
+                if (!misconceptionMap[tag]) misconceptionMap[tag] = { tag, count: 0, qs: [] };
+                misconceptionMap[tag].count++;
+                misconceptionMap[tag].qs.push(r.q);
+            }
+        });
+        const misconceptionStats = Object.values(misconceptionMap)
+            .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-Hant'));
+
+        const topicStats = aggregateGroups(enriched, r => r.meta.topic);
+        const subtopicStats = aggregateGroups(enriched, r => r.meta.subtopic);
+        const partStats = aggregateGroups(enriched, r => r.meta.part).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+        const typeStats = aggregateGroups(enriched, r => r.meta.type);
+        const skillStats = aggregateGroups(enriched, r => r.meta.skills);
+        const diffOrder = { "易": 1, "中": 2, "難": 3 };
+        const diffStats = aggregateGroups(enriched, r => r.meta.difficulty)
+            .sort((a, b) => (diffOrder[a.name] || 99) - (diffOrder[b.name] || 99));
+
+        const totalTimeSum = enriched.reduce((sum, r) => sum + r.timeTaken, 0);
+        const overallAvg = totalTimeSum / enriched.length;
+
+        const hasTargets = enriched.some(r => r.meta.estTimeSec > 0);
+        const slowWrong = enriched.filter(r => {
+            if (r.isCorrect) return false;
+            const limit = r.meta.estTimeSec > 0 ? r.meta.estTimeSec * 1.25 : Math.max(overallAvg * 1.3, 15);
+            return r.timeTaken > limit;
+        });
+        const fastWrong = enriched.filter(r => {
+            if (r.isCorrect) return false;
+            const limit = r.meta.estTimeSec > 0 ? r.meta.estTimeSec * 0.45 : (overallAvg >= 8 ? overallAvg * 0.6 : 0);
+            return limit > 0 && r.timeTaken < limit;
+        });
+        const slowCorrect = enriched.filter(r => {
+            if (!r.isCorrect || !r.meta.estTimeSec) return false;
+            return r.timeTaken > r.meta.estTimeSec * 1.4;
+        });
+
+        let html = "";
+
+        if (!anyMapped) {
+            html += `
+                <div class="analysis-notice">
+                    尚未載入這批題目的外部分析檔（如 <code>chX_analysis.js</code>），目前暫以<strong>章節</strong>進行統計。
+                </div>
+            `;
+        } else if (mappedCount < enriched.length) {
+            html += `
+                <div class="analysis-notice">
+                    已配對 ${mappedCount} / ${enriched.length} 題的詳細分析；其餘未設定題目暫以所屬章節歸類。
+                </div>
+            `;
+        }
+
+        // Section 1: High-Frequency Misconceptions
+        if (misconceptionStats.length > 0) {
+            html += `<div class="analysis-section-title">🚨 個人高頻盲點排行（依據你實際選錯的選項統計）</div>`;
+            html += `<div class="analysis-list">`;
+            misconceptionStats.forEach(m => {
+                const idx = registerRetryGroup(m.qs);
+                const qLabels = m.qs.map(q => escapeHtml(q.qFileName)).join(", ");
+                html += `
+                    <div class="analysis-row misconception">
+                        <div class="analysis-row-top">
+                            <div class="analysis-topic-name">
+                                <span>${escapeHtml(m.tag)}</span>
+                                <span class="level-badge level-weak">踩中 ${m.count} 次</span>
+                            </div>
+                            <button type="button" class="mini-retry-btn" onclick="runRetryGroup(${idx})">重做這 ${m.qs.length} 題</button>
+                        </div>
+                        <div class="analysis-row-sub" style="margin-top:2px;">
+                            <span>對應題目：<code>${qLabels}</code></span>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        // Section 2: Topic Ranking
+        html += `<div class="analysis-section-title">${anyMapped ? "大課題掌握度排行（由弱至強）" : "章節掌握度排行（由弱至強）"}</div>`;
+        html += `<div class="analysis-list">`;
+        topicStats.forEach(g => {
+            const lvl = getLevelInfo(g.accuracy, thresholds);
+            const targetNote = g.avgTarget > 0 ? ` / 建議 ${g.avgTarget}s` : "";
+            let subHtml = "";
+            if (g.wrongQs.length > 0) {
+                const idx = registerRetryGroup(g.wrongQs);
+                const qLabels = g.wrongQs.map(q => escapeHtml(q.qFileName)).join(", ");
+                subHtml = `
+                    <div class="analysis-row-sub">
+                        <span>錯題：<code>${qLabels}</code></span>
+                        <button type="button" class="mini-retry-btn" onclick="runRetryGroup(${idx})">重做這 ${g.wrongQs.length} 題</button>
+                    </div>
+                `;
+            }
+            html += `
+                <div class="analysis-row">
+                    <div class="analysis-row-top">
+                        <div class="analysis-topic-name">
+                            <span>${escapeHtml(g.name)}</span>
+                            <span class="level-badge ${lvl.badgeClass}">${lvl.label}</span>
+                        </div>
+                        <div class="analysis-meta">${g.accuracy}% (${g.correct}/${g.total})｜均 ${g.avgTime}s${targetNote}</div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill ${lvl.fillClass}" style="width: ${g.accuracy}%;"></div>
+                    </div>
+                    ${subHtml}
+                </div>
+            `;
+        });
+        html += `</div>`;
+
+        // Section 3: Subtopic Precision Weaknesses
+        if (subtopicStats.length > 0) {
+            html += `<div class="analysis-section-title">子課題精準弱點定位</div>`;
+            html += `<div class="type-grid">`;
+            subtopicStats.forEach(g => {
+                const lvl = getLevelInfo(g.accuracy, thresholds);
+                const retryBtn = g.wrongQs.length > 0
+                    ? `<button type="button" class="mini-retry-btn" style="margin-top:6px;" onclick="runRetryGroup(${registerRetryGroup(g.wrongQs)})">重做 ${g.wrongQs.length} 題</button>`
+                    : "";
+                html += `
+                    <div class="type-card">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:5px;">
+                            <strong>${escapeHtml(g.name)}</strong>
+                            <span class="level-badge ${lvl.badgeClass}">${g.accuracy}%</span>
+                        </div>
+                        <div class="progress-track" style="height:7px; margin-bottom:4px;">
+                            <div class="progress-fill ${lvl.fillClass}" style="width: ${g.accuracy}%;"></div>
+                        </div>
+                        <div style="font-size:0.79rem; color:#666;">${g.correct}/${g.total} 題｜平均 ${g.avgTime}s</div>
+                        ${retryBtn}
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        // Section 4: Skills Breakdown
+        if (skillStats.length > 0) {
+            html += `<div class="analysis-section-title">解題能力表現分析</div>`;
+            html += `<div class="type-grid">`;
+            skillStats.forEach(g => {
+                const lvl = getLevelInfo(g.accuracy, thresholds);
+                html += `
+                    <div class="type-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                            <strong>${escapeHtml(g.name)}</strong>
+                            <span class="level-badge ${lvl.badgeClass}">${g.accuracy}%</span>
+                        </div>
+                        <div class="progress-track" style="height:7px; margin-bottom:4px;">
+                            <div class="progress-fill ${lvl.fillClass}" style="width: ${g.accuracy}%;"></div>
+                        </div>
+                        <div style="font-size:0.79rem; color:#666;">${g.correct}/${g.total} 題｜平均 ${g.avgTime}s</div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        // Section 5: Part / Type / Difficulty Compact Grids
+        if (partStats.length > 0) {
+            html += `<div class="analysis-section-title">卷別／練習分區表現</div><div class="type-grid">`;
+            partStats.forEach(g => {
+                const lvl = getLevelInfo(g.accuracy, thresholds);
+                html += `
+                    <div class="type-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                            <strong>${escapeHtml(g.name)}</strong>
+                            <span class="level-badge ${lvl.badgeClass}">${g.accuracy}%</span>
+                        </div>
+                        <div class="progress-track" style="height:7px; margin-bottom:4px;"><div class="progress-fill ${lvl.fillClass}" style="width: ${g.accuracy}%;"></div></div>
+                        <div style="font-size:0.79rem; color:#666;">${g.correct}/${g.total} 題｜平均 ${g.avgTime}s</div>
+                    </div>`;
+            });
+            html += `</div>`;
+        }
+
+        if (typeStats.length > 0 || diffStats.length > 0) {
+            html += `<div class="analysis-section-title">題型與難度分析</div><div class="type-grid">`;
+            typeStats.forEach(g => {
+                const lvl = getLevelInfo(g.accuracy, thresholds);
+                html += `
+                    <div class="type-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                            <strong>題型：${escapeHtml(g.name)}</strong>
+                            <span class="level-badge ${lvl.badgeClass}">${g.accuracy}%</span>
+                        </div>
+                        <div class="progress-track" style="height:7px; margin-bottom:4px;"><div class="progress-fill ${lvl.fillClass}" style="width: ${g.accuracy}%;"></div></div>
+                        <div style="font-size:0.79rem; color:#666;">${g.correct}/${g.total} 題｜平均 ${g.avgTime}s</div>
+                    </div>`;
+            });
+            diffStats.forEach(g => {
+                const lvl = getLevelInfo(g.accuracy, thresholds);
+                html += `
+                    <div class="type-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                            <strong>難度：${escapeHtml(g.name)}</strong>
+                            <span class="level-badge ${lvl.badgeClass}">${g.accuracy}%</span>
+                        </div>
+                        <div class="progress-track" style="height:7px; margin-bottom:4px;"><div class="progress-fill ${lvl.fillClass}" style="width: ${g.accuracy}%;"></div></div>
+                        <div style="font-size:0.79rem; color:#666;">${g.correct}/${g.total} 題｜平均 ${g.avgTime}s</div>
+                    </div>`;
+            });
+            html += `</div>`;
+        }
+
+        // Section 6: Time Efficiency Diagnosis
+        html += `<div class="analysis-section-title">答題時間診斷（本輪平均 ${Math.round(overallAvg)}s / 題${hasTargets ? "；已對照每題建議用時" : ""}）</div>`;
+        html += `<div class="diagnosis-grid">`;
+        if (slowWrong.length > 0) {
+            html += `<div class="diagnosis-card slow"><strong>🐢 超時且答錯（觀念或審題卡關）</strong>${slowWrong.map(r => `<code>${escapeHtml(r.q.qFileName)}</code> (${r.timeTaken}s)`).join("、")}</div>`;
+        }
+        if (fastWrong.length > 0) {
+            html += `<div class="diagnosis-card fast"><strong>⚡ 作答太快卻答錯（疑審題粗心）</strong>${fastWrong.map(r => `<code>${escapeHtml(r.q.qFileName)}</code> (${r.timeTaken}s)`).join("、")}</div>`;
+        }
+        if (slowCorrect.length > 0) {
+            html += `<div class="diagnosis-card pace"><strong>⏱ 答對但偏慢（建議提升熟練度）</strong>${slowCorrect.map(r => `<code>${escapeHtml(r.q.qFileName)}</code> (${r.timeTaken}s)`).join("、")}</div>`;
+        }
+        if (slowWrong.length === 0 && fastWrong.length === 0 && slowCorrect.length === 0) {
+            html += `<div class="diagnosis-card"><strong>作答節奏穩定</strong>${wrongQuestions.length === 0 ? "所有題目皆於合理時間內答對！" : "時間分配平穩，重點檢討上面標示的弱項與高頻盲點即可。"}</div>`;
+        }
+        html += `</div>`;
+
+        // Section 7: Wrong Question Detailed Review Cards
+        const wrongDetailed = enriched.filter(r => !r.isCorrect && (r.meta.title || r.meta.focus || r.meta.trap));
+        if (wrongDetailed.length > 0) {
+            const sortedWrong = [...wrongDetailed].sort((a, b) => Number(a.q.ch) - Number(b.q.ch) || a.q.qNum - b.q.qNum);
+            html += `<div class="analysis-section-title">錯題詳解與選項迷思回顧（${sortedWrong.length} 題）</div><div class="detail-review-list">`;
+            sortedWrong.forEach(r => { html += buildDetailCardHtml(r); });
+            html += `</div>`;
+        }
+
+        const allDetailed = enriched.filter(r => r.meta.title || r.meta.focus || r.meta.trap);
+        if (allDetailed.length > 0) {
+            const sortedAll = [...allDetailed].sort((a, b) => Number(a.q.ch) - Number(b.q.ch) || a.q.qNum - b.q.qNum);
+            html += `
+                <details class="all-review-details">
+                    <summary>展開檢視本輪全部題目的考核重點（${sortedAll.length} 題）</summary>
+                    <div class="detail-review-list" style="margin-top:10px;">
+                        ${sortedAll.map(r => buildDetailCardHtml(r)).join("")}
+                    </div>
+                </details>
+            `;
+        }
+
+        // Section 8: Chapter Summary Cheat Sheets from chX_analysis.js
+        testedChs.forEach(chNum => {
+            const chMeta = chapterAnalysisMeta[chNum];
+            if (!chMeta || !chMeta.summaryPoints || chMeta.summaryPoints.length === 0) return;
+            html += `
+                <div class="summary-box">
+                    <h4>📌 ${escapeHtml(chMeta.chapterTitle)} — 溫習重點與常見陷阱總結</h4>
+                    ${chMeta.overview ? `<p>${escapeHtml(chMeta.overview)}</p>` : ""}
+                    <ol>
+                        ${chMeta.summaryPoints.map(pt => {
+                            const rels = (pt.relatedQs && pt.relatedQs.length > 0) ? ` <small style="color:#3e6889;">（相關題：${pt.relatedQs.map(q => q.replace(/^ch\d+_q0?/i, '#')).join(', ')}）</small>` : "";
+                            return `<li><strong>${escapeHtml(pt.label)}：</strong>${escapeHtml(pt.text)}${rels}</li>`;
+                        }).join("")}
+                    </ol>
+                </div>
+            `;
+        });
+
+        body.innerHTML = html;
+
+        // Build plain-text report for clipboard copy
+        const total = activeQuestionSet.length;
+        const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+        const lines = [
+            `【物理 MCQ 個人化強弱項診斷報告】`,
+            `考生：${userName}`,
+            `模式：${isRetryMode ? "錯題重做" : "一般測驗"}`,
+            `得分：${score} / ${total}（${accuracy}%）`,
+            `總用時：${formatTime(totalSeconds)}（平均 ${Math.round(overallAvg)}s / 題）`
+        ];
+
+        if (misconceptionStats.length > 0) {
+            lines.push(``, `[個人高頻盲點]`);
+            misconceptionStats.forEach(m => {
+                lines.push(`- ${m.tag}（踩中 ${m.count} 次）：${m.qs.map(q => q.qFileName).join(", ")}`);
+            });
+        }
+        lines.push(``, `[大課題掌握度（由弱至強）]`);
+        topicStats.forEach(g => {
+            const wrongText = g.wrongQs.length > 0 ? `｜錯題: ${g.wrongQs.map(q => q.qFileName).join(", ")}` : "";
+            lines.push(`- ${g.name}: ${g.accuracy}% (${g.correct}/${g.total}) [${getLevelInfo(g.accuracy, thresholds).label}] avg ${g.avgTime}s${wrongText}`);
+        });
+        if (subtopicStats.length > 0) {
+            lines.push(``, `[子課題精準定位]`);
+            subtopicStats.forEach(g => lines.push(`- ${g.name}: ${g.accuracy}% (${g.correct}/${g.total})`));
+        }
+        if (skillStats.length > 0) {
+            lines.push(``, `[解題能力分析]`);
+            skillStats.forEach(g => lines.push(`- ${g.name}: ${g.accuracy}% (${g.correct}/${g.total})`));
+        }
+        if (slowWrong.length > 0) lines.push(``, `超時且答錯：${slowWrong.map(r => `${r.q.qFileName}(${r.timeTaken}s)`).join(", ")}`);
+        if (fastWrong.length > 0) lines.push(`快速答錯（疑粗心）：${fastWrong.map(r => `${r.q.qFileName}(${r.timeTaken}s)`).join(", ")}`);
+        if (wrongDetailed.length > 0) {
+            const sortedWrong = [...wrongDetailed].sort((a, b) => Number(a.q.ch) - Number(b.q.ch) || a.q.qNum - b.q.qNum);
+            lines.push(``, `[錯題詳解與迷思提醒]`);
+            sortedWrong.forEach(r => {
+                lines.push(`• ${r.q.qFileName}${r.meta.title ? `｜${r.meta.title}` : ""}（你選 ${r.myAns}／正解 ${r.correctAns}／${r.timeTaken}s）`);
+                const d = r.meta.distractors && r.meta.distractors[r.myAns];
+                if (d) lines.push(`  你選 ${r.myAns} 的迷思：${d.reason}${d.misconceptionTag ? ` [${d.misconceptionTag}]` : ""}`);
+                if (r.meta.focus) lines.push(`  考核重點：${r.meta.focus}`);
+                if (r.meta.trap) lines.push(`  易錯陷阱：${r.meta.trap}`);
+            });
+        }
+        lastReportText = lines.join("\n");
+    }
+
+    function copyAnalysisReport() {
+        if (!lastReportText) return;
+        const btn = document.getElementById('copyReportBtn');
+        const done = () => {
+            const orig = btn.innerText;
+            btn.innerText = "已複製 ✔";
+            setTimeout(() => { btn.innerText = orig; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastReportText).then(done).catch(() => fallbackCopy(lastReportText, done));
+        } else {
+            fallbackCopy(lastReportText, done);
+        }
+    }
+
+    function fallbackCopy(text, onDone) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            onDone();
+        } catch (e) {
+            alert("複製失敗，請手動選取內容。");
+        }
+        document.body.removeChild(ta);
+    }
+
+    function checkAnswer(selectedOption) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const currentQ = activeQuestionSet[currentIndex];
+        const correctOption = currentQ.answer;
+
+        const feedbackDiv = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedbackText');
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            const label = btn.innerText.trim();
+            btn.disabled = true;
+            if (label === correctOption) btn.classList.add('correct');
+            if (label === selectedOption && selectedOption !== correctOption) btn.classList.add('wrong');
+        });
+
+        const isCorrect = (selectedOption === correctOption);
+        if (isCorrect) {
+            score++;
+            feedbackText.innerHTML = `<span style="color:var(--success)">✔ Correct!</span>`;
+            feedbackDiv.style.border = "2px solid var(--success)";
+        } else {
+            wrongQuestions.push(currentQ);
+            feedbackText.innerHTML = `<span style="color:var(--danger)">✘ Incorrect. The answer was ${correctOption}.</span>`;
+            feedbackDiv.style.border = "2px solid var(--danger)";
+        }
+
+        renderFeedbackMeta(currentQ, selectedOption, isCorrect);
+
+        attemptRecords.push({
+            q: currentQ,
+            myAns: selectedOption,
+            correctAns: correctOption,
+            isCorrect: isCorrect,
+            timeTaken: questionSeconds
+        });
+
+        feedbackDiv.classList.add('show');
+        document.getElementById('nextBtn').style.display = 'inline-block';
+
+        addToHistory(currentQ, selectedOption, correctOption, isCorrect, questionSeconds);
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        loadQuestion();
+    }
+
+    // ==========================================
+    // 7. UTILITIES
+    // ==========================================
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[ch]));
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        document.getElementById('timerBox').innerHTML = `Total: ${formatTime(totalSeconds)} | Q: ${questionSeconds}s`;
+        timerInterval = setInterval(() => {
+            totalSeconds++;
+            if (!isAnswered) questionSeconds++;
+            document.getElementById('timerBox').innerHTML = `Total: ${formatTime(totalSeconds)} | Q: ${questionSeconds}s`;
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function formatTime(secs) {
+        const m = Math.floor(secs / 60).toString().padStart(2, '0');
+        const s = (secs % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function addToHistory(currentQ, myAns, correctAns, isCorrect, timeTaken) {
+        const tbody = document.getElementById('historyBody');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${escapeHtml(currentQ.qFileName)}</td>
+            <td>${escapeHtml(myAns)}</td>
+            <td>${escapeHtml(correctAns)}</td>
+            <td class="${isCorrect ? 'status-correct' : 'status-wrong'}">
+                ${isCorrect ? '✔ Correct' : '✘ Wrong'}
+            </td>
+            <td>${timeTaken}s</td>
+        `;
+        tbody.prepend(row);
+
+        const recordData = {
+            userName: userName,
+            chapter: currentQ.ch,
+            qId: currentQ.id,
+            qFileName: currentQ.qFileName,
+            aFileName: currentQ.aFileName,
+            myAns: myAns,
+            correctAns: correctAns,
+            isCorrect: isCorrect,
+            timeTaken: timeTaken,
+            isRetryMode: isRetryMode
+        };
+
+        if (GOOGLE_SHEET_URL) {
+            fetch(GOOGLE_SHEET_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(recordData)
+            })
+            .then(() => console.log(`[${currentQ.qFileName}] record uploaded`))
+            .catch(error => console.error("Upload failed:", error));
+        }
+    }
+
+    // ==========================================
+    // 8. DRAWING LOGIC (Canvas Feature)
+    // ==========================================
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let isDrawing = false;
+    let drawMode = 'draw';
+    let lastX = 0;
+    let lastY = 0;
+
+    function setupCanvasSize() {
+        const imgElement = document.getElementById('questionImage');
+        canvas.width = imgElement.offsetWidth;
+        canvas.height = imgElement.offsetHeight;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+    }
+
+    window.addEventListener('resize', () => {
+        if (document.getElementById('quizInterface').style.display === 'block') {
+            setupCanvasSize();
+        }
+    });
+
+    function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        let clientX = e.clientX;
+        let clientY = e.clientY;
+        if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        }
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+        };
+    }
+
+    function startDrawing(e) {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPointerPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+
+        const pos = getPointerPos(e);
+        const penColor = document.getElementById('penColor').value;
+        const penSize = document.getElementById('penSize').value;
+
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+
+        if (drawMode === 'erase') {
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.lineWidth = penSize * 4;
+        } else {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.strokeStyle = penColor;
+            ctx.lineWidth = penSize;
+        }
+
+        ctx.stroke();
+        lastX = pos.x;
+        lastY = pos.y;
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+        ctx.beginPath();
+    }
+
+    function setDrawMode(mode) {
+        drawMode = mode;
+        document.getElementById('btnDraw').classList.remove('active');
+        document.getElementById('btnErase').classList.remove('active');
+        if (mode === 'draw') {
+            document.getElementById('btnDraw').classList.add('active');
+            canvas.style.cursor = 'crosshair';
+        } else {
+            document.getElementById('btnErase').classList.add('active');
+            canvas.style.cursor = 'cell';
+        }
+    }
+
+    function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+
+    canvas.addEventListener('touchstart', startDrawing, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    canvas.addEventListener('touchend', stopDrawing);
+    canvas.addEventListener('touchcancel', stopDrawing);
+</script>
+
+</body>
+</html>
